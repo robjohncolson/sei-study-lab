@@ -1,0 +1,1908 @@
+{
+  "lessons": [],
+  "tasks": [
+    {
+      "id": "task.obj0010.text-discussion-design",
+      "version": 1,
+      "kind": "mc",
+      "title": "Plan student talk about a science article",
+      "prompt": "Original unaided check; synthetic illustrative scenario, not an official examination item. After a sixth-grade SEI science class reads a short article about why some animals migrate, the teacher usually asks a series of quick factual questions, which students answer in a word or two. The developing-level English learners answer these questions correctly, but in later work they list the causes of migration one by one without relating them. The teacher wants to use student talk about the article to help these students understand how the causes are connected. Which of the following changes is likely to be most effective in achieving this goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "having small groups discuss which animal in the article interested them most, using sentence starters for giving opinions"
+        },
+        {
+          "id": "b",
+          "text": "having each student write an explanation of how the causes are connected, using a paragraph frame"
+        },
+        {
+          "id": "c",
+          "text": "having small groups discuss how one cause leads to the next, using the article and a cause-and-effect organizer"
+        },
+        {
+          "id": "d",
+          "text": "having partners name each cause in the article to each other, using picture cards and an illustrated word bank"
+        }
+      ],
+      "answerKey": {
+        "accepted": [
+          "c"
+        ],
+        "feedback": "These students recall the facts but have not related them. Discussing how one cause leads to the next puts that reasoning into their talk. A federal practice guide on adolescent literacy recommends \"extended discussion of text meaning and interpretation\" [source.obj0010-0013.s12.2026-11-08], and a lesson in the federal practice guide for teaching English learners in grades K-8 has partners summarize a cause/effect organizer [source.obj0004-0006.s5.2026-11-08].",
+        "wrongFeedback": {
+          "a": "Asking which animal interested them most gets students talking and may raise interest in the topic. But the talk is about preferences, so no one has to work out how one cause leads to another. A federal practice guide on adolescent literacy recommends discussion \"of text meaning and interpretation\" [source.obj0010-0013.s12.2026-11-08].",
+          "b": "A paragraph frame is a sound writing support, but the teacher's aim is to use student talk, and here no one talks. The test objectives include using oral language to promote literacy [source.framework.2026-11-08]. The federal practice guide for teaching English learners in grades K-8 asks for daily talk \"in pairs or small groups\" [source.obj0004-0006.s5.2026-11-08].",
+          "d": "Picture cards and an illustrated word bank support naming, and these students already answer factual questions correctly. Naming the causes repeats what they can do and leaves the links between causes unexplained. WIDA's 2020 standards framework says the choice of scaffolding should rest on factors that include \"the student's level of language proficiency\" [source.obj0004-0006.s2.2026-11-08]."
+        }
+      },
+      "reviewState": "source_checked",
+      "sourceRefs": [
+        "source.framework.2026-11-08",
+        "source.obj0010-0013.s12.2026-11-08",
+        "source.obj0004-0006.s5.2026-11-08",
+        "source.obj0004-0006.s2.2026-11-08"
+      ],
+      "skillIds": [
+        "sei.skill.rigorous-scaffolds"
+      ],
+      "familyId": "family.obj0010.text-discussion-design",
+      "noveltyKind": "familiar",
+      "lessonId": "lesson.obj0010.reading-diagnosis.v1"
+    },
+    {
+      "id": "task.obj0010.print-support-oral-retelling",
+      "version": 1,
+      "kind": "mc",
+      "title": "Help students finish an oral story retelling",
+      "prompt": "Original unaided check; synthetic illustrative scenario, not an official examination item. A second-grade SEI teacher reads a folktale aloud twice and then asks students to retell it to a partner. The emerging-level English learners in the class can read simple English words but are not yet reading stories on their own. They remember the events of the folktale, but they stop after a few words because they cannot recall the English words for its characters, objects, and actions. The teacher wants to use written language to support these students' oral retelling. Which of the following supports is likely to be most effective for this purpose?",
+      "options": [
+        {
+          "id": "a",
+          "text": "posting the story's key words with pictures in order and prompting students to use them as they retell"
+        },
+        {
+          "id": "b",
+          "text": "giving each pair the printed text of the folktale for finding the words they need as they retell"
+        },
+        {
+          "id": "c",
+          "text": "giving each pair picture cards of the story's events to put in order and use as they retell"
+        },
+        {
+          "id": "d",
+          "text": "having the students write the story's events in their notebooks and then read their writing to a partner"
+        }
+      ],
+      "answerKey": {
+        "accepted": [
+          "a"
+        ],
+        "feedback": "These students know the story; what they lack as they speak is the English words. Key words with pictures, in story order, keep those words in view. In a small-group lesson in the federal practice guide for teaching English learners in grades K-8, the teacher writes \"key words and phrases for students to see\" and draws story maps; the guide says this fosters \"sequencing and retelling\" [source.obj0004-0006.s5.2026-11-08].",
+        "wrongFeedback": {
+          "b": "The printed folktale contains the words, but these students are not yet reading stories, so searching the text while speaking would stall the retelling or turn it into reading aloud. In the federal practice guide for teaching English learners in grades K-8, a teacher writes \"key words and phrases for students to see\" [source.obj0004-0006.s5.2026-11-08].",
+          "c": "Sequenced pictures are sound practice for retelling: the federal practice guide for teaching English learners in grades K-8 describes \"pictures sequenced in a way that facilitates rich retellings\" [source.obj0004-0006.s5.2026-11-08]. But pictures prompt the events, which these students already remember. They supply no English words and no written language, the support the teacher wants.",
+          "d": "Writing the events first calls for the same English words that these students cannot recall, and reading their writing aloud would take the place of retelling. The teacher wants written language to support speech. The test objectives include using written language to promote oral language as well as the reverse [source.framework.2026-11-08]."
+        }
+      },
+      "reviewState": "source_checked",
+      "sourceRefs": [
+        "source.framework.2026-11-08",
+        "source.obj0004-0006.s5.2026-11-08"
+      ],
+      "skillIds": [
+        "sei.skill.domain-profiles"
+      ],
+      "familyId": "family.obj0010.print-support-oral-retelling",
+      "noveltyKind": "familiar",
+      "lessonId": "lesson.obj0010.reading-diagnosis.v1"
+    },
+    {
+      "id": "task.obj0010.classroom-library-selection",
+      "version": 1,
+      "kind": "mc",
+      "title": "Choose books for a classroom library",
+      "prompt": "Original unaided check; synthetic illustrative scenario, not an official examination item. A fifth-grade SEI teacher is adding books to a classroom library that already offers texts at a wide range of difficulty levels. The developing- and expanding-level English learners in the class can find books that they are able to read, but they seldom choose to read during independent reading time. The teacher wants the new books to encourage these students to read more on their own. Which of the following approaches to selecting the books is likely to be most effective?",
+      "options": [
+        {
+          "id": "a",
+          "text": "selecting picture books that have large illustrations and one or two short sentences on each page"
+        },
+        {
+          "id": "b",
+          "text": "selecting informational books that extend what the class is learning in its current science and social studies units"
+        },
+        {
+          "id": "c",
+          "text": "selecting more books by the authors whose books the class has borrowed most often this year"
+        },
+        {
+          "id": "d",
+          "text": "selecting books on topics the students say interest them, from varied genres and cultures including their own"
+        }
+      ],
+      "answerKey": {
+        "accepted": [
+          "d"
+        ],
+        "feedback": "These students can already find readable books; what they lack is a reason to choose one. Books on topics they name, across genres and cultures, supply it. The Massachusetts ELA and Literacy Framework wants libraries to let students \"pursue their own interests\", wants texts from \"a broad range of cultures and periods\", and says instruction for English learners leverages their \"cultural assets\" [source.gaps.ela2017.2026-11-19].",
+        "wrongFeedback": {
+          "a": "Picture books with one or two short sentences a page are easier to read, but these students can already find readable books, so easier books do not address why they seldom choose one. The Massachusetts ELA and Literacy Framework tells educators choosing materials to weigh students' \"motivation, and interests\" along with reading ability [source.gaps.ela2017.2026-11-19].",
+          "b": "Unit-related informational books serve the curriculum, which is half of what the Massachusetts ELA and Literacy Framework asks of text selection: texts should \"complement a well-rounded curriculum\" and also appeal to readers' interests [source.gaps.ela2017.2026-11-19]. Here the current units, not these students, set the topics, so the approach never finds out what would lead them to pick up a book on their own.",
+          "c": "More books by popular authors serve students who already read; the Massachusetts ELA and Literacy Framework values libraries that let students \"develop a preference for certain authors\" [source.gaps.ela2017.2026-11-19]. But the borrowing record reflects classmates who already read, and these students seldom choose books from the same shelves. The test objectives name multicultural and high-interest reading materials [source.framework.2026-11-08]. The interest has to be these students' own, and this approach never asks them."
+        }
+      },
+      "reviewState": "source_checked",
+      "sourceRefs": [
+        "source.framework.2026-11-08",
+        "source.gaps.ela2017.2026-11-19"
+      ],
+      "skillIds": [
+        "sei.skill.rigorous-scaffolds"
+      ],
+      "familyId": "family.obj0010.classroom-library-selection",
+      "noveltyKind": "familiar",
+      "lessonId": "lesson.obj0010.reading-diagnosis.v1"
+    },
+    {
+      "id": "task.obj0010.metacognitive-awareness-move",
+      "version": 1,
+      "kind": "mc",
+      "title": "Promote readers' metacognitive awareness",
+      "prompt": "Original unaided check; synthetic illustrative scenario, not an official examination item. While the developing-level English learners in a fourth-grade SEI class read a social studies chapter, the teacher notices that they read to the end of each section without stopping, although they say afterward that parts of it confused them. The teacher wants to promote these students' metacognitive awareness. Which of the following teacher actions would most directly promote this goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "asking the students to compare \"settlement\" with \"settle\" and explain what the ending \"-ment\" adds to the word"
+        },
+        {
+          "id": "b",
+          "text": "asking the students to pause after each section, note what was unclear, and choose a way to fix it"
+        },
+        {
+          "id": "c",
+          "text": "asking the students to answer the teacher's questions after each section and then listen as the teacher clarifies the section"
+        },
+        {
+          "id": "d",
+          "text": "asking the students to study the chapter's key terms with pictures and short definitions before they begin reading"
+        }
+      ],
+      "answerKey": {
+        "accepted": [
+          "b"
+        ],
+        "feedback": "WIDA's 2020 standards framework defines metacognitive awareness as people's ability to reflect on \"how they think and learn\", including examining strategies and \"adjusting strategies as needed\" [source.obj0004-0006.s2.2026-11-08]. Pausing to note what was unclear and to choose a way to fix it makes the students check their understanding as they read and act on what they notice, which is what they are not yet doing. The test objectives name this awareness [source.framework.2026-11-08].",
+        "wrongFeedback": {
+          "a": "Comparing \"settlement\" with \"settle\" makes word structure the object of attention. That builds metalinguistic awareness, which WIDA's 2020 standards framework defines as the ability \"to reflect about language and how it works\" [source.obj0004-0006.s2.2026-11-08]. It is valuable, but it does not ask the students to notice whether they have understood a section.",
+          "c": "Here the teacher finds the gaps and repairs them, while the students answer and listen. WIDA's 2020 standards framework defines metacognitive awareness as people's ability to reflect on \"how they think and learn\" [source.obj0004-0006.s2.2026-11-08]. Teacher questions check comprehension, but they do not ask students to notice their own confusion or choose a remedy.",
+          "d": "Studying key terms before reading is sound preparation for a chapter, but it builds word knowledge, not the awareness the teacher wants. WIDA's 2020 standards framework defines metacognitive awareness as people's ability to reflect on \"how they think and learn\" [source.obj0004-0006.s2.2026-11-08]. Nothing here asks the students to notice when their understanding breaks down."
+        }
+      },
+      "reviewState": "source_checked",
+      "sourceRefs": [
+        "source.framework.2026-11-08",
+        "source.obj0004-0006.s2.2026-11-08"
+      ],
+      "skillIds": [
+        "sei.skill.rigorous-scaffolds"
+      ],
+      "familyId": "family.obj0010.metacognitive-awareness-move",
+      "noveltyKind": "familiar",
+      "lessonId": "lesson.obj0010.reading-diagnosis.v1"
+    },
+    {
+      "id": "task.obj0010.after-think-aloud-modeling",
+      "version": 1,
+      "kind": "mc",
+      "title": "Next step after modeling a reading strategy",
+      "prompt": "Original unaided check; synthetic illustrative scenario, not an official examination item. For several days, a middle school SEI science teacher has used think-alouds to model how to identify the most important information in a section of the science textbook. The expanding-level English learners in the class can describe the steps the teacher followed, but they do not yet use the strategy when they read a new section. Which of the following next steps is likely to be most effective in helping these students use the strategy themselves?",
+      "options": [
+        {
+          "id": "a",
+          "text": "having student pairs apply the strategy to another section, thinking aloud while the teacher gives feedback"
+        },
+        {
+          "id": "b",
+          "text": "modeling the strategy again with a different section, adding pictures and a slower pace to the think-aloud"
+        },
+        {
+          "id": "c",
+          "text": "having each student use the strategy with the next chapter as homework and hand in the information identified"
+        },
+        {
+          "id": "d",
+          "text": "having student pairs take turns explaining each step of the strategy while the teacher gives feedback"
+        }
+      ],
+      "answerKey": {
+        "accepted": [
+          "a"
+        ],
+        "feedback": "These students understood the modeling; what they need next is supported practice with feedback. In a lesson example in the federal practice guide for teaching English learners in grades K-8, the teacher thinks aloud while modeling and then has students practice with a partner, and its glossary describes support that teachers \"gradually reduce\" until students work independently [source.obj0004-0006.s5.2026-11-08].",
+        "wrongFeedback": {
+          "b": "Pictures and a slower pace help learners who cannot yet follow a demonstration. These expanding-level students can already describe the steps, so more modeling gives them no turn at using the strategy. WIDA's 2020 standards framework says the choice of scaffolding should rest on factors that include \"the student's level of language proficiency\" [source.obj0004-0006.s2.2026-11-08].",
+          "c": "Independent use is the aim, but homework skips guided practice: these students do not yet use the strategy on new text. In a lesson in the federal practice guide for teaching English learners in grades K-8, students practice comprehension strategies \"with the teacher providing feedback, and with a partner\" [source.obj0004-0006.s5.2026-11-08].",
+          "d": "Explaining the steps rehearses what these students can already do; what they do not yet do is apply them. The federal practice guide for teaching English learners in grades K-8 calls for scaffolded instruction \"that includes frequent opportunities for students to practice\" new skills [source.obj0004-0006.s5.2026-11-08]. The test objectives cover use of reading strategies, not just understanding [source.framework.2026-11-08]."
+        }
+      },
+      "reviewState": "source_checked",
+      "sourceRefs": [
+        "source.framework.2026-11-08",
+        "source.obj0004-0006.s5.2026-11-08",
+        "source.obj0004-0006.s2.2026-11-08"
+      ],
+      "skillIds": [
+        "sei.skill.rigorous-scaffolds"
+      ],
+      "familyId": "family.obj0010.after-think-aloud-modeling",
+      "noveltyKind": "familiar",
+      "lessonId": "lesson.obj0010.reading-diagnosis.v1"
+    },
+    {
+      "id": "task.obj0010.strategy-for-locating-facts",
+      "version": 1,
+      "kind": "mc",
+      "title": "Match a reading strategy to a research task",
+      "prompt": "Original unaided check; synthetic illustrative scenario, not an official examination item. Second-grade students in an SEI class are using informational books about insects to answer specific questions, such as what a particular insect eats. The books have the usual features of informational texts for this grade. The developing-level English learners can read the short paragraphs in the books with the help of the pictures, but they begin on the first page and read every sentence, so few of them find the answers in the time available. Which of the following reading strategies would be most appropriate for the teacher to model for this task?",
+      "options": [
+        {
+          "id": "a",
+          "text": "reading the first sentence of each paragraph to get a general idea of the whole book"
+        },
+        {
+          "id": "b",
+          "text": "sounding out each unfamiliar word and then rereading the sentence to read it more smoothly"
+        },
+        {
+          "id": "c",
+          "text": "stopping after each section to restate its most important ideas in their own words"
+        },
+        {
+          "id": "d",
+          "text": "using the index, headings, and bold words to go directly to the information needed"
+        }
+      ],
+      "answerKey": {
+        "accepted": [
+          "d"
+        ],
+        "feedback": "The task is to find particular facts. The grade 2 standard in the Massachusetts ELA and Literacy Framework has students use text features such as bold print, subheadings, and indexes \"to locate key facts or information\" efficiently [source.gaps.ela2017.2026-11-19]. Modeling that search fits the strategy to the purpose. The test objectives list scanning and using visual/graphic features among reading strategies [source.framework.2026-11-08].",
+        "wrongFeedback": {
+          "a": "Reading the first sentence of every paragraph gives a general impression of a whole book, which serves a reader who wants an overview. These students need one fact for each question. For that, the Massachusetts ELA and Literacy Framework has second graders use text features \"to locate key facts or information\" [source.gaps.ela2017.2026-11-19].",
+          "b": "Sounding out words and rereading for smoothness help a reader who cannot yet read the sentences. These students can read the paragraphs; their difficulty is that they read all of them. The test objectives list scanning and using visual/graphic features among reading strategies [source.framework.2026-11-08]. Those are the strategies that shorten a search.",
+          "c": "Restating main ideas is summarizing, which the glossary of the Massachusetts ELA and Literacy Framework says consolidates understanding of a text's \"overall meaning\" [source.gaps.ela2017.2026-11-19]. That is a different purpose: the students would still read every section, and each question asks for a single detail."
+        }
+      },
+      "reviewState": "source_checked",
+      "sourceRefs": [
+        "source.framework.2026-11-08",
+        "source.gaps.ela2017.2026-11-19"
+      ],
+      "skillIds": [
+        "sei.skill.rigorous-scaffolds"
+      ],
+      "familyId": "family.obj0010.strategy-for-locating-facts",
+      "noveltyKind": "familiar",
+      "lessonId": "lesson.obj0010.reading-diagnosis.v1"
+    },
+    {
+      "id": "task.obj0010.poem-text-complexity",
+      "version": 1,
+      "kind": "mc",
+      "title": "Judge the complexity of a short poem",
+      "prompt": "Original unaided check; synthetic illustrative scenario, not an official examination item. A seventh-grade SEI English language arts teacher will teach a short poem that the district curriculum requires. A readability formula rates the poem as easy because its words are common and its sentences are brief. The expanding-level English learners in the class read the poem aloud accurately and know the meanings of its words, but they have not heard the traditional fable to which the poem alludes, and the poem never states its theme directly. Which of the following conclusions is most consistent with the description of text complexity in the Massachusetts Curriculum Framework for English Language Arts and Literacy?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The poem's rating and familiar words indicate that it will make few demands on these students."
+        },
+        {
+          "id": "b",
+          "text": "The poem's knowledge demands and levels of meaning make it harder than its rating suggests."
+        },
+        {
+          "id": "c",
+          "text": "The poem's vocabulary and sentence structure make it harder than its rating suggests."
+        },
+        {
+          "id": "d",
+          "text": "The poem's demands indicate that it is better suited to English learners at the bridging level."
+        }
+      ],
+      "answerKey": {
+        "accepted": [
+          "b"
+        ],
+        "feedback": "The Massachusetts ELA and Literacy Framework measures text complexity with three factors, and a readability score reflects the quantitative one alone. Its qualitative criteria include \"Knowledge Demands\" and \"Levels of Meaning\", and it notes that in poetry simple words can \"convey very complex ideas\" [source.gaps.ela2017.2026-11-19]. An unrecognized allusion is a knowledge demand; an unstated theme adds a level of meaning.",
+        "wrongFeedback": {
+          "a": "This conclusion rests on the quantitative score and on word knowledge. The Massachusetts ELA and Literacy Framework says readability scores are \"not reliable as a sole measure\" and are often unreliable for poetry [source.gaps.ela2017.2026-11-19]. These students know the words, yet they have not heard the fable behind the allusion, and the theme is left for them to infer.",
+          "c": "Word and sentence features are what the formula rated as easy: the Massachusetts ELA and Literacy Framework lists \"word length or frequency, sentence length, and text cohesion\" as typical quantitative criteria [source.gaps.ela2017.2026-11-19]. These students know the poem's words; what they lack is the fable behind the allusion.",
+          "d": "Reserving the poem for more proficient students would withhold a text that the district curriculum requires. The Massachusetts ELA and Literacy Framework expects \"complex and challenging texts\" with \"extra support and scaffolding as needed\" [source.gaps.ela2017.2026-11-19]. The test objectives pair identifying demanding areas with exposure to literary text types such as poetry [source.framework.2026-11-08]."
+        }
+      },
+      "reviewState": "source_checked",
+      "sourceRefs": [
+        "source.framework.2026-11-08",
+        "source.gaps.ela2017.2026-11-19"
+      ],
+      "skillIds": [
+        "sei.skill.academic-language"
+      ],
+      "familyId": "family.obj0010.poem-text-complexity",
+      "noveltyKind": "familiar",
+      "lessonId": "lesson.obj0010.reading-diagnosis.v1"
+    },
+    {
+      "id": "task.obj0010.fluency-practice-format",
+      "version": 1,
+      "kind": "mc",
+      "title": "Choose a reading format for a small group",
+      "prompt": "Original unaided check; synthetic illustrative scenario, not an official examination item. A third-grade SEI teacher meets daily with a small group of developing-level English learners who recognize individual words quickly and accurately but read connected text one word at a time and without expression. The teacher has read a short passage aloud to the group and discussed its meaning with them. The teacher now wants to help these students read at an appropriate rate and with expression. The teacher could most effectively pursue this goal by:",
+      "options": [
+        {
+          "id": "a",
+          "text": "having the students take turns reading one sentence of the passage aloud while the group follows along."
+        },
+        {
+          "id": "b",
+          "text": "having the students read the passage's words aloud from flash cards as quickly as they can."
+        },
+        {
+          "id": "c",
+          "text": "having the students read the passage aloud several times in pairs, taking turns as reader and listener."
+        },
+        {
+          "id": "d",
+          "text": "having the students follow along in the text while the teacher reads the passage aloud again."
+        }
+      ],
+      "answerKey": {
+        "accepted": [
+          "c"
+        ],
+        "feedback": "In pairs, half of the group reads aloud at any moment, and each student rereads a passage already heard and discussed. The grade 3 standard in the Massachusetts ELA and Literacy Framework describes reading orally with appropriate rate and expression \"on successive readings\" [source.gaps.ela2017.2026-11-19], and a lesson in the federal practice guide for teaching English learners in grades K-8 uses partner reading [source.obj0004-0006.s5.2026-11-08].",
+        "wrongFeedback": {
+          "a": "With one sentence each, every student reads for a few seconds and then waits, so no student reads the whole passage aloud or rereads it. Rereading in pairs gives each reader far more time. The grade 3 standard in the Massachusetts ELA and Literacy Framework describes reading orally with appropriate rate and expression \"on successive readings\" [source.gaps.ela2017.2026-11-19].",
+          "b": "Timed word cards build speed with single words, and these students already recognize words quickly and accurately. Their difficulty is with connected text, which word cards leave out. The grade 3 standard in the Massachusetts ELA and Literacy Framework concerns reading \"prose and poetry orally\" with appropriate rate and expression [source.gaps.ela2017.2026-11-19].",
+          "d": "Following along while the teacher reads again repeats modeling that the students have already received. Hearing fluent reading is useful, but the students themselves do not read aloud, so they get no practice. The test objectives refer to the purposes of different types of reading [source.framework.2026-11-08]."
+        }
+      },
+      "reviewState": "source_checked",
+      "sourceRefs": [
+        "source.framework.2026-11-08",
+        "source.gaps.ela2017.2026-11-19",
+        "source.obj0004-0006.s5.2026-11-08"
+      ],
+      "skillIds": [
+        "sei.skill.rigorous-scaffolds"
+      ],
+      "familyId": "family.obj0010.fluency-practice-format",
+      "noveltyKind": "familiar",
+      "lessonId": "lesson.obj0010.reading-diagnosis.v1"
+    },
+    {
+      "id": "task.obj0011.lab-procedure-feature",
+      "version": 1,
+      "kind": "mc",
+      "title": "What a lab procedure section needs",
+      "prompt": "Original unaided check; synthetic illustrative scenario, not an official examination item. A high school SEI science class has tested how the height of a ramp affects the distance a cart rolls. The teacher is reviewing the lab reports written by the English learners in the class. Their data tables are complete and accurate, but the following procedure section is typical.\n\n\"First, we put the cart on the ramp and let it go. Then we made the ramp higher and did it again.\"\n\nGiven this evidence, which of the following features of lab report writing would be most appropriate for the teacher to teach these students explicitly?",
+      "options": [
+        {
+          "id": "a",
+          "text": "sequence words (e.g., first, then) that show readers the order of the steps"
+        },
+        {
+          "id": "b",
+          "text": "specific amounts, methods, and conditions that would let others repeat the investigation"
+        },
+        {
+          "id": "c",
+          "text": "an opening claim and supporting reasons that persuade readers to accept the group's results"
+        },
+        {
+          "id": "d",
+          "text": "labeled tables and units that display each measurement that the group recorded during the trials"
+        }
+      ],
+      "answerKey": {
+        "accepted": [
+          "b"
+        ],
+        "feedback": "The sample gives the order of the steps but not the ramp heights, the release point, or how distance was measured, so no reader could repeat the test. The Massachusetts ELA and Literacy Framework says students must describe procedures precisely enough \"that others can replicate them\" [source.gaps.ela2017.2026-11-19]. The test objectives name lab reports as an informational text type calling for explicit instruction [source.framework.2026-11-08].",
+        "wrongFeedback": {
+          "a": "Sequence words do belong in a procedure: the Massachusetts ELA and Literacy Framework's content-area writing standards call for transitions that clarify relationships among \"ideas, concepts, or procedures\" [source.gaps.ela2017.2026-11-19]. This sample, however, already uses \"First\" and \"Then\"; what it lacks is the detail a reader would need to repeat the investigation.",
+          "c": "In the Massachusetts ELA and Literacy Framework, a claim supported by reasons and evidence marks argument writing, while accounts of \"scientific procedures/experiments\" belong to informative/explanatory writing [source.gaps.ela2017.2026-11-19]. The sample's weakness is missing detail about what the group did, and nothing in it calls for a persuasive claim.",
+          "d": "Tables are a genuine feature of informative writing: the Massachusetts ELA and Literacy Framework's content-area writing standards list them among graphics that aid comprehension [source.gaps.ela2017.2026-11-19]. These students' data tables, however, are already complete and accurate, so teaching them would leave the vague procedure steps unchanged."
+        }
+      },
+      "reviewState": "source_checked",
+      "sourceRefs": [
+        "source.framework.2026-11-08",
+        "source.gaps.ela2017.2026-11-19"
+      ],
+      "skillIds": [
+        "sei.skill.academic-language"
+      ],
+      "familyId": "family.obj0011.lab-procedure-feature",
+      "noveltyKind": "familiar",
+      "lessonId": "lesson.obj0011.writing-process.v1"
+    },
+    {
+      "id": "task.obj0011.poem-models",
+      "version": 1,
+      "kind": "mc",
+      "title": "Open a fourth-grade poetry writing unit",
+      "prompt": "Original unaided check; synthetic illustrative scenario, not an official examination item. A fourth-grade SEI teacher is beginning a unit in which students will write poems. The developing-level English learners in the class enjoy listening to poems read aloud, but they have not yet written poems in English. The teacher wants the students to understand how reading poems can help them write their own. Which of the following activities would be most effective for achieving this goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "having students rehearse a favorite poem aloud in pairs several times, then perform it for the class"
+        },
+        {
+          "id": "b",
+          "text": "having students read a poem and answer questions about its meaning, then write a summary of it"
+        },
+        {
+          "id": "c",
+          "text": "having students read several published poems during independent reading, then write poems on topics of their choice"
+        },
+        {
+          "id": "d",
+          "text": "having students chart how several poets use line breaks and repeated sounds, then write poems using those techniques"
+        }
+      ],
+      "answerKey": {
+        "accepted": [
+          "d"
+        ],
+        "feedback": "Charting how poets break lines and repeat sounds makes reading a study of how poems are built; trying the techniques carries that into students' writing. The Massachusetts ELA and Literacy Framework says that, to develop \"flexibility and nuance in their own writing\", students \"need to engage with a wide range of complex model texts\" [source.gaps.ela2017.2026-11-19]. The test objectives call this the \"writing-reading connection\" [source.framework.2026-11-08].",
+        "wrongFeedback": {
+          "a": "Rehearsing and performing a poem aloud is sound practice for a different goal: the Massachusetts ELA and Literacy Framework lists reading poetry orally \"with accuracy, appropriate rate, and expression on successive readings\" under fluency [source.gaps.ela2017.2026-11-19]. The activity does not ask students to notice how a poem is built, so little carries into writing one.",
+          "b": "Questions and a summary build comprehension of one poem, which is worthwhile, but the writing is about the poem and is not a poem. The activity passes over what a writer must notice, such as the \"patterns of sound\" and \"visual patterns\" that the Massachusetts grade 4 writing standards expect in students' own poems [source.gaps.ela2017.2026-11-19].",
+          "c": "Reading poems before writing them is a start, but these students, who have not yet written poems in English, are left to work out for themselves what the poets did. WIDA's 2020 standards framework describes a teacher who analyzed a mentor text with her students \"to make visible how the text is structured\" [source.obj0004-0006.s2.2026-11-08]."
+        }
+      },
+      "reviewState": "source_checked",
+      "sourceRefs": [
+        "source.framework.2026-11-08",
+        "source.gaps.ela2017.2026-11-19",
+        "source.obj0004-0006.s2.2026-11-08"
+      ],
+      "skillIds": [
+        "sei.skill.rigorous-scaffolds"
+      ],
+      "familyId": "family.obj0011.poem-models",
+      "noveltyKind": "familiar",
+      "lessonId": "lesson.obj0011.writing-process.v1"
+    },
+    {
+      "id": "task.obj0011.run-on-instruction",
+      "version": 1,
+      "kind": "mc",
+      "title": "Address run-on sentences in grade 7 essays",
+      "prompt": "Original unaided check; synthetic illustrative scenario, not an official examination item. A seventh-grade SEI English language arts teacher notices that several expanding-level English learners often write run-on sentences when they develop complex ideas in their essays. In the Massachusetts language standards, recognizing and correcting run-on sentences is introduced in grade 4. The teacher wants these students to gain control of this convention. Which of the following approaches would be most appropriate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "explaining and modeling how to repair run-on sentences from the students' essays, guiding practice, and having them edit their drafts"
+        },
+        {
+          "id": "b",
+          "text": "correcting each run-on sentence in the students' essays, noting the rule in the margin, and returning the essays for review"
+        },
+        {
+          "id": "c",
+          "text": "teaching the run-on sentence lessons from a grade 4 grammar workbook, guiding practice with its exercises, and checking the students' answers"
+        },
+        {
+          "id": "d",
+          "text": "providing sentence frames for the students to fill in as they draft essays, demonstrating their use, and reviewing the completed frames"
+        }
+      ],
+      "answerKey": {
+        "accepted": [
+          "a"
+        ],
+        "feedback": "The test objectives name a \"Language Progressive Skills chart\" [source.framework.2026-11-08]. Its nearest counterpart in the 2017 Massachusetts ELA and Literacy Framework, the chart of key cumulative language standards, lists correcting run-on sentences among skills needing \"continued attention through grade 12\", so returning to it in grade 7 is anticipated [source.gaps.ela2017.2026-11-19]. Explaining, modeling, guided practice, and editing of students' drafts make the instruction explicit and systematic.",
+        "wrongFeedback": {
+          "b": "Correcting the run-ons for the students, even with the rule noted, keeps the recognizing and correcting with the teacher, and reviewing a corrected essay asks little of the writer. The Massachusetts ELA and Literacy Framework's language standard for this skill has students themselves \"recognize and correct\" run-on sentences [source.gaps.ela2017.2026-11-19].",
+          "c": "Lessons written for grade 4 do teach this skill, but with sentences written for fourth graders, and the practice does not reach the students' own essays, where the run-ons occur. The Massachusetts ELA and Literacy Framework says such skills need continued attention \"as they are applied to increasingly sophisticated writing and speaking\" [source.gaps.ela2017.2026-11-19].",
+          "d": "Sentence frames are a sound support for learners at earlier proficiency levels. For these expanding-level writers, frames would supply the sentence boundaries instead of teaching the convention. WIDA's 2020 standards framework says the choice of scaffolding should rest on factors that include \"the student's level of language proficiency\" [source.obj0004-0006.s2.2026-11-08]."
+        }
+      },
+      "reviewState": "source_checked",
+      "sourceRefs": [
+        "source.framework.2026-11-08",
+        "source.gaps.ela2017.2026-11-19",
+        "source.obj0004-0006.s2.2026-11-08"
+      ],
+      "skillIds": [
+        "sei.skill.rigorous-scaffolds",
+        "sei.skill.academic-language"
+      ],
+      "familyId": "family.obj0011.run-on-instruction",
+      "noveltyKind": "familiar",
+      "lessonId": "lesson.obj0011.writing-process.v1"
+    },
+    {
+      "id": "task.obj0011.comparison-structure",
+      "version": 1,
+      "kind": "mc",
+      "title": "Choose an instructional focus before drafting",
+      "prompt": "Original unaided check; synthetic illustrative scenario, not an official examination item. A sixth-grade SEI social studies class has studied daily life in two ancient civilizations. The teacher asks the students to write an explanation of how the two civilizations were alike and how they were different. The expanding-level English learners in the class have detailed notes on each civilization, but the texts they have written in English so far have been stories. Which of the following would be the most appropriate focus for explicit instruction before these students begin drafting?",
+      "options": [
+        {
+          "id": "a",
+          "text": "how to arrange the details of daily life in each civilization in time order (e.g., from morning to night)"
+        },
+        {
+          "id": "b",
+          "text": "how to check each sentence for capitalization, end punctuation, and subject-verb agreement before sharing a draft"
+        },
+        {
+          "id": "c",
+          "text": "how to organize ideas by points of comparison and link them with signal words (e.g., similarly, in contrast)"
+        },
+        {
+          "id": "d",
+          "text": "how to locate additional facts about each civilization in class texts and add them to their notes"
+        }
+      ],
+      "answerKey": {
+        "accepted": [
+          "c"
+        ],
+        "feedback": "The task asks how two civilizations were alike and different, so its organizing pattern is comparison, a pattern new to these students' writing in English, which so far has been stories. The Massachusetts grade 6 writing standards name \"comparison/contrast\" among strategies for organizing informative/explanatory writing and call for transitions that clarify relationships among ideas [source.gaps.ela2017.2026-11-19]. The test objectives call for explicit instruction in text structures such as narrative and expository [source.framework.2026-11-08].",
+        "wrongFeedback": {
+          "a": "Time order is the pattern of the stories these students already write; the Massachusetts grade 6 writing standards tie an \"appropriate narrative sequence\" to narratives [source.gaps.ela2017.2026-11-19]. Arranged that way, the notes would describe each civilization in turn without showing how the two were alike or different.",
+          "b": "Checking capitalization, punctuation, and agreement is worthwhile work on conventions, which the Massachusetts ELA and Literacy Framework's language standards expect students to command [source.gaps.ela2017.2026-11-19]. It belongs to editing a draft, though, and would not show these writers how to arrange their notes before they begin drafting.",
+          "d": "Finding more facts helps writers who lack content, but these students already have detailed notes on each civilization. The Massachusetts grade 6 writing standards also ask writers to \"organize ideas, concepts, and information\", and more notes would not show these students how to arrange what they know as a comparison [source.gaps.ela2017.2026-11-19]."
+        }
+      },
+      "reviewState": "source_checked",
+      "sourceRefs": [
+        "source.framework.2026-11-08",
+        "source.gaps.ela2017.2026-11-19"
+      ],
+      "skillIds": [
+        "sei.skill.academic-language"
+      ],
+      "familyId": "family.obj0011.comparison-structure",
+      "noveltyKind": "familiar",
+      "lessonId": "lesson.obj0011.writing-process.v1"
+    },
+    {
+      "id": "task.obj0011.write-to-comprehend",
+      "version": 1,
+      "kind": "mc",
+      "title": "Choose a writing task after a novel chapter",
+      "prompt": "Original unaided check; synthetic illustrative scenario, not an official examination item. A fifth-grade SEI class has just read and discussed a chapter of a novel in which the main character makes a difficult decision. The teacher wants to use a writing task to deepen the expanding-level English learners' comprehension of the chapter. The teacher could most effectively accomplish this goal by having the students:",
+      "options": [
+        {
+          "id": "a",
+          "text": "write a paragraph about a time when they, like the main character, had to make a difficult decision."
+        },
+        {
+          "id": "b",
+          "text": "write one-sentence answers to questions about who is in the chapter and where it takes place."
+        },
+        {
+          "id": "c",
+          "text": "write a sentence about an everyday topic for each new vocabulary word from the chapter."
+        },
+        {
+          "id": "d",
+          "text": "write a paragraph explaining why the main character makes the decision, citing events from the text."
+        }
+      ],
+      "answerKey": {
+        "accepted": [
+          "d"
+        ],
+        "feedback": "Explaining why the character makes the decision sends students back into the chapter to find and weigh events, so the writing itself is comprehension work. The Massachusetts ELA and Literacy Framework has students draw \"evidence from literary or informational texts\" in their writing [source.gaps.ela2017.2026-11-19]. The test objectives include knowing how to \"use writing to promote reading\" [source.framework.2026-11-08].",
+        "wrongFeedback": {
+          "a": "Connecting a text to one's own life is widely taught and may motivate readers, but this task can be written without rereading or understanding the chapter. The federal practice guide for teaching English learners in grades K-8 notes that personal writing \"captures only what a student already knows\" [source.obj0004-0006.s5.2026-11-08].",
+          "b": "One-sentence answers about who and where check literal recall, a reasonable task for learners at earlier proficiency levels. These expanding-level students have already discussed the chapter, so the task adds little. The Massachusetts ELA and Literacy Framework ties writing about readings to developing \"critical thinking skills\" [source.gaps.ela2017.2026-11-19].",
+          "c": "Writing sentences with new words is sound vocabulary practice, a different goal. Because the sentences are about everyday topics, students need not return to the chapter or explain anything in it, whereas the Massachusetts ELA and Literacy Framework's writing standards have students draw evidence from the texts they read [source.gaps.ela2017.2026-11-19]."
+        }
+      },
+      "reviewState": "source_checked",
+      "sourceRefs": [
+        "source.framework.2026-11-08",
+        "source.gaps.ela2017.2026-11-19",
+        "source.obj0004-0006.s5.2026-11-08"
+      ],
+      "skillIds": [
+        "sei.skill.rigorous-scaffolds"
+      ],
+      "familyId": "family.obj0011.write-to-comprehend",
+      "noveltyKind": "familiar",
+      "lessonId": "lesson.obj0011.writing-process.v1"
+    },
+    {
+      "id": "task.obj0011.essay-organization",
+      "version": 1,
+      "kind": "mc",
+      "title": "Respond to an unfamiliar essay organization",
+      "prompt": "Original unaided check; synthetic illustrative scenario, not an official examination item. A bridging-level English learner in a high school SEI history class writes essays with accurate sentences and precise vocabulary. The assignments call for a claim stated at the outset and then supported with evidence, but each of the student's essays opens with general background and states its main claim only in the final paragraph. The student explains that this organization was taught in earlier schooling in the first language. Which of the following teacher responses would be most appropriate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "comparing the pattern the student learned earlier with a model essay for this assignment and guiding practice in the expected pattern"
+        },
+        {
+          "id": "b",
+          "text": "giving written feedback on sentence structure and word choice in each essay, with model sentences for the student to imitate"
+        },
+        {
+          "id": "c",
+          "text": "having the student draft each essay in the first language and then translate the finished draft into English for submission"
+        },
+        {
+          "id": "d",
+          "text": "grading the essays on the strength of their evidence, whether the main claim is stated at the outset or at the end"
+        }
+      ],
+      "answerKey": {
+        "accepted": [
+          "a"
+        ],
+        "feedback": "The essays follow a pattern the student was taught, not a weakness in reasoning or English. Comparing that pattern with a model essay makes the expected one explicit and builds on prior writing knowledge; WIDA's guiding principles of language development call learners' languages and cultures \"valuable resources\" [source.obj0004-0006.s3.2026-11-08]. The test objectives list \"organizational patterns\" among written discourse structures that differ across cultures [source.framework.2026-11-08].",
+        "wrongFeedback": {
+          "b": "Feedback on sentence structure and word choice is sound practice when sentences show a need. This student's sentences are accurate and the vocabulary is precise; what does not yet match the assignments is how the whole essay is arranged. WIDA's 2020 standards framework treats a text's \"organizational pattern\" as part of the discourse dimension of language [source.obj0004-0006.s2.2026-11-08].",
+          "c": "Drafting in the first language can help writers who cannot yet compose in English. This bridging-level writer can, and translating would carry the earlier pattern over unchanged. The Massachusetts ELA and Literacy Framework says instruction \"leverages ELs' home language(s), cultural assets, and prior knowledge\" [source.gaps.ela2017.2026-11-19]. For this student, that means comparing the earlier pattern with the one the assignments expect.",
+          "d": "Grading only the evidence respects the student's earlier schooling but leaves the assignment's expectation untaught. The Massachusetts ELA and Literacy Framework holds English learners to \"the same high expectations\" as all students [source.gaps.ela2017.2026-11-19]. The student can keep the earlier pattern as knowledge and still learn the one this assignment requires."
+        }
+      },
+      "reviewState": "source_checked",
+      "sourceRefs": [
+        "source.framework.2026-11-08",
+        "source.obj0004-0006.s3.2026-11-08",
+        "source.gaps.ela2017.2026-11-19",
+        "source.obj0004-0006.s2.2026-11-08"
+      ],
+      "skillIds": [
+        "sei.skill.academic-language"
+      ],
+      "familyId": "family.obj0011.essay-organization",
+      "noveltyKind": "familiar",
+      "lessonId": "lesson.obj0011.writing-process.v1"
+    },
+    {
+      "id": "task.obj0011.technology-use",
+      "version": 1,
+      "kind": "mc",
+      "title": "Put technology to work for writing",
+      "prompt": "Original unaided check; unofficial practice question, not an official examination item. Which of the following uses of technology would be most effective for an SEI teacher who wants both to build English learners' writing skills and to encourage the students to write?",
+      "options": [
+        {
+          "id": "a",
+          "text": "having students type their finished handwritten drafts, add images, and post them on a class website for families to read"
+        },
+        {
+          "id": "b",
+          "text": "having students paste their drafts into a grammar-correction program, accept its changes, and submit the corrected drafts"
+        },
+        {
+          "id": "c",
+          "text": "having students draft in a shared online document, revise in response to comments, and publish the pieces for families"
+        },
+        {
+          "id": "d",
+          "text": "having students complete online grammar quizzes, check their automatic scores, and repeat each quiz to raise the score"
+        }
+      ],
+      "answerKey": {
+        "accepted": [
+          "c"
+        ],
+        "feedback": "This use puts technology inside the writing process: students compose, get comments, revise, and reach real readers, which builds skill and gives a reason to write. The Massachusetts ELA and Literacy Framework has students use technology to \"produce and publish writing and to interact and collaborate with others\" [source.gaps.ela2017.2026-11-19]. The test objectives name \"using technology to build and encourage writing skills\" [source.framework.2026-11-08].",
+        "wrongFeedback": {
+          "a": "Typing and posting finished drafts applies technology to the product alone. Readers at home may encourage writers, but composing and revising are already over, so little writing skill is built. The federal practice guide for teaching English learners in grades K-8 advises teachers to emphasize \"writing as a process rather than a product\" [source.obj0004-0006.s5.2026-11-08].",
+          "b": "A program whose changes students accept does the correcting for the writer and hides what the writer can and cannot yet do. The federal practice guide for teaching English learners in grades K-8 describes in-depth analysis of a student's writing as useful \"in identifying students' strengths and weaknesses and in providing them with feedback\" [source.obj0004-0006.s5.2026-11-08].",
+          "d": "Automatically scored grammar quizzes drill isolated items, which can support accuracy, but they involve no composing for a reader. The Massachusetts ELA and Literacy Framework's writing standard has students use technology to \"produce and publish writing and to interact and collaborate with others\", and repeating a quiz does none of these [source.gaps.ela2017.2026-11-19]."
+        }
+      },
+      "reviewState": "source_checked",
+      "sourceRefs": [
+        "source.framework.2026-11-08",
+        "source.gaps.ela2017.2026-11-19",
+        "source.obj0004-0006.s5.2026-11-08"
+      ],
+      "skillIds": [
+        "sei.skill.rigorous-scaffolds"
+      ],
+      "familyId": "family.obj0011.technology-use",
+      "noveltyKind": "familiar",
+      "lessonId": "lesson.obj0011.writing-process.v1"
+    },
+    {
+      "id": "task.obj0011.writing-method-fit",
+      "version": 1,
+      "kind": "mc",
+      "title": "Match a writing method to learners",
+      "prompt": "Original unaided check; synthetic illustrative scenario, not an official examination item. A third-grade SEI teacher works with a small group of emerging-level English learners. After the teacher reads aloud an article about how bees make honey, the students can tell what they learned in short spoken sentences, but they have not yet written a paragraph on their own. The teacher wants to show the students, on chart paper, how their spoken ideas can be shaped into an organized paragraph before asking them to write one independently. Which of the following methods would be most appropriate for this purpose?",
+      "options": [
+        {
+          "id": "a",
+          "text": "journal writing"
+        },
+        {
+          "id": "b",
+          "text": "shared writing"
+        },
+        {
+          "id": "c",
+          "text": "process writing"
+        },
+        {
+          "id": "d",
+          "text": "collaborative writing"
+        }
+      ],
+      "answerKey": {
+        "accepted": [
+          "b"
+        ],
+        "feedback": "In shared writing, as the term is generally used, the teacher writes the text while the students help compose it. The students can supply ideas in short spoken sentences while the teacher shows how they form an organized paragraph. WIDA's 2020 standards framework describes a teacher and students who \"jointly constructed\" a text [source.obj0004-0006.s2.2026-11-08]. The test objectives name shared writing among writing methods [source.framework.2026-11-08].",
+        "wrongFeedback": {
+          "a": "Journal writing, as the term is generally used, is regular, independent writing, often on topics students choose; a sample in WIDA's 2020 standards framework comes from a class asked \"to write every day in a journal\" [source.obj0004-0006.s2.2026-11-08]. It gives practice, but students writing alone are not shown how ideas are shaped into an organized paragraph, which is the teacher's purpose.",
+          "c": "Process writing, as the term is generally used, takes each writer's own piece through stages; the Massachusetts ELA and Literacy Framework speaks of strengthening writing \"by planning, revising, editing, rewriting, or trying a new approach\" [source.gaps.ela2017.2026-11-19]. These students have not yet written a paragraph on their own, so they first need to see how one is composed.",
+          "d": "Collaborative writing, as the term is generally used, has students compose together; the federal practice guide for teaching English learners in grades K-8 suggests pairs or small groups for writing [source.obj0004-0006.s5.2026-11-08]. In this group, however, none of the students has yet written a paragraph independently, so the partners would have no model of how to organize one."
+        }
+      },
+      "reviewState": "source_checked",
+      "sourceRefs": [
+        "source.framework.2026-11-08",
+        "source.obj0004-0006.s2.2026-11-08",
+        "source.gaps.ela2017.2026-11-19",
+        "source.obj0004-0006.s5.2026-11-08"
+      ],
+      "skillIds": [
+        "sei.skill.oral-to-writing"
+      ],
+      "familyId": "family.obj0011.writing-method-fit",
+      "noveltyKind": "familiar",
+      "lessonId": "lesson.obj0011.writing-process.v1"
+    },
+    {
+      "id": "task.obj0012.framework-anticipated-need",
+      "version": 1,
+      "kind": "mc",
+      "title": "Anticipate a need under a reading standard",
+      "prompt": "Original unaided check; synthetic illustrative scenario, not an official examination item. A seventh-grade SEI teacher is planning an English language arts unit built on a grade-level standard for reading informational text from the 2017 Massachusetts Curriculum Framework for English Language Arts and Literacy. The class includes developing-level English learners who converse comfortably with classmates and who studied the unit's history topic in depth during extensive schooling in their first language. Based on what the Framework says about English learners, which of the following needs should the teacher anticipate as these students work to comprehend the unit's texts?",
+      "options": [
+        {
+          "id": "a",
+          "text": "instruction in general academic words that are used across subjects"
+        },
+        {
+          "id": "b",
+          "text": "instruction that builds background knowledge of the unit's history topic"
+        },
+        {
+          "id": "c",
+          "text": "instruction in the spelling and punctuation conventions of written English"
+        },
+        {
+          "id": "d",
+          "text": "instruction in the everyday words used in conversation with classmates"
+        }
+      ],
+      "answerKey": {
+        "accepted": [
+          "a"
+        ],
+        "feedback": "The Massachusetts ELA and Literacy Framework stresses general academic vocabulary for all students, \"particularly English learners\", and describes such words as \"broadly used across disciplines\" [source.gaps.ela2017.2026-11-19]. These students already have the topic's concepts and everyday English, so these words are the need to anticipate. The test objective asks teachers to anticipate such needs from the frameworks [source.framework.2026-11-08].",
+        "wrongFeedback": {
+          "b": "Building background knowledge is sound practice when a topic is new, and the Massachusetts ELA and Literacy Framework notes that students with limited or interrupted schooling may need more of it. These students studied this topic in depth; the Framework says those with extensive schooling can use conceptual knowledge developed in another language [source.gaps.ela2017.2026-11-19].",
+          "c": "Conventions are a real area of continuing work: the Massachusetts ELA and Literacy Framework says English learners can meet grade-level standards while still working toward proficiency with English \"vocabulary and conventions\" [source.gaps.ela2017.2026-11-19]. But spelling and punctuation serve the students' own writing. For comprehending the unit's texts, vocabulary is the need to anticipate.",
+          "d": "These students already converse comfortably with classmates, so everyday words are not what will stop them in the unit's texts. The emphasis in the Massachusetts ELA and Literacy Framework, for all students \"and particularly English learners\", is on general academic vocabulary, sometimes called \"Tier Two\" words [source.gaps.ela2017.2026-11-19]."
+        }
+      },
+      "reviewState": "source_checked",
+      "sourceRefs": [
+        "source.framework.2026-11-08",
+        "source.gaps.ela2017.2026-11-19"
+      ],
+      "skillIds": [
+        "sei.skill.academic-language"
+      ],
+      "familyId": "family.academic-concept",
+      "noveltyKind": "familiar",
+      "lessonId": "lesson.obj0012.content-language.v1"
+    },
+    {
+      "id": "task.obj0012.content-area-writing-standard",
+      "version": 1,
+      "kind": "mc",
+      "title": "Literacy standards and an engineering write-up",
+      "prompt": "Original unaided check; synthetic illustrative scenario, not an official examination item. A ninth-grade SEI teacher of a technology and engineering course plans a project in which students build a model bridge and then write an explanation of how their design carries a load. The teacher sees that the 2017 Massachusetts Curriculum Framework for English Language Arts and Literacy includes writing standards for literacy in the content areas, one of which covers informative/explanatory texts. The developing-level English learners in the class can show how their bridges carry a load and can name the parts in English. Which of the following statements about this standard should guide the teacher's planning for these students?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The standard is taught in English class, so the teacher should arrange with the English teacher to have the explanation written there."
+        },
+        {
+          "id": "b",
+          "text": "The standard calls for domain-specific vocabulary, so the teacher should teach the terms for the bridge's parts before students write."
+        },
+        {
+          "id": "c",
+          "text": "The standard applies alongside the content standards, so the teacher should teach how to link ideas in a precise explanation."
+        },
+        {
+          "id": "d",
+          "text": "The standard applies to the whole class as written, so the teacher should explain the class rubric and then assign the explanation."
+        }
+      ],
+      "answerKey": {
+        "accepted": [
+          "c"
+        ],
+        "feedback": "The Massachusetts ELA and Literacy Framework says its content-area literacy standards \"apply to subjects other than English\" and \"complement but do not take the place of\" a course's content standards [source.gaps.ela2017.2026-11-19]. These students can show the design and name its parts, so the need to anticipate is the writing: transitions and precise wording that link ideas. The test objective describes anticipating such needs [source.framework.2026-11-08].",
+        "wrongFeedback": {
+          "a": "The Massachusetts ELA and Literacy Framework says these literacy standards \"apply to subjects other than English\" and gives teachers in other disciplines a particular role in developing students' reading and writing of informational text [source.gaps.ela2017.2026-11-19]. Working with the English teacher can help, but this explanation is taught and written in the engineering course.",
+          "b": "The standard in the Massachusetts ELA and Literacy Framework does ask for \"precise language and domain-specific vocabulary\" [source.gaps.ela2017.2026-11-19], and teaching a course's terms is sound practice. These students can already name the parts; what they have not shown is linking those ideas in writing, which the same standard requires.",
+          "d": "Holding the whole class to the standard is right, and explaining the rubric makes the target clear. But the Massachusetts ELA and Literacy Framework says standards-aligned instruction for English learners \"provides deliberate, appropriate, and nuanced scaffolds\" [source.gaps.ela2017.2026-11-19]. Developing-level writers also need to be taught how to link ideas in order to reach the target."
+        }
+      },
+      "reviewState": "source_checked",
+      "sourceRefs": [
+        "source.framework.2026-11-08",
+        "source.gaps.ela2017.2026-11-19"
+      ],
+      "skillIds": [
+        "sei.skill.academic-language",
+        "sei.skill.shared-responsibility"
+      ],
+      "familyId": "family.obj0012.content-area-writing-standard",
+      "noveltyKind": "familiar",
+      "lessonId": "lesson.obj0012.content-language.v1"
+    },
+    {
+      "id": "task.obj0012.social-instructional-scope",
+      "version": 1,
+      "kind": "mc",
+      "title": "Social and instructional language in a civics class",
+      "prompt": "Original unaided check; synthetic illustrative scenario, not an official examination item. A tenth-grade SEI civics teacher has several expanding-level English learners who chat easily with classmates. In small-group policy discussions, however, these students rarely ask a partner to clarify a point or build on a classmate's idea. The teacher has planned language support from the WIDA ELD standard for the language of social studies and is deciding whether the standard for social and instructional language should also inform planning for these students. Which of the following statements about social and instructional language is accurate and should guide the teacher's planning?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It consists of routine classroom expressions, so the teacher should review phrases for greetings and directions before group discussions."
+        },
+        {
+          "id": "b",
+          "text": "It applies across proficiency levels and grades, so the teacher should plan support for it in these policy discussions."
+        },
+        {
+          "id": "c",
+          "text": "It is the language of settings such as the cafeteria, so the teacher should encourage these students to socialize more outside class."
+        },
+        {
+          "id": "d",
+          "text": "It is a prerequisite for academic language, so the teacher should teach it first and social studies language later."
+        }
+      ],
+      "answerKey": {
+        "accepted": [
+          "b"
+        ],
+        "feedback": "WIDA's 2020 standards framework says the standard for social and instructional language \"is not just for newcomers\" and covers all proficiency levels, grade levels, and content areas; its examples include asking for clarification and discussing with peers [source.obj0004-0006.s2.2026-11-08]. These students need that language inside civics discussions. The test objective ties social and instructional language to the content areas [source.framework.2026-11-08].",
+        "wrongFeedback": {
+          "a": "Reviewing routine phrases suits learners at the earliest levels. These expanding-level students already chat easily, and WIDA's 2020 standards framework says this standard \"is not just for newcomers\"; its examples include \"asking for clarification\" and \"discussing with peers\" [source.obj0004-0006.s2.2026-11-08]. Those discussion moves are the gap here.",
+          "c": "Friendships outside class are worth encouraging, but these students already chat easily; the gap shows up inside lessons. WIDA's 2020 standards framework describes the standard as communication for social and instructional purposes \"within the school setting\", applying across educational settings and in all content areas [source.obj0004-0006.s2.2026-11-08]. A civics discussion is one such setting.",
+          "d": "This treats social and instructional language as a stage to finish first. WIDA's 2020 standards framework says the standard \"is not a precursor to learning disciplinary language\" and works \"in conjunction with\" the content-area standards [source.obj0004-0006.s2.2026-11-08]. Support for both kinds of language belongs in the same discussions."
+        }
+      },
+      "reviewState": "source_checked",
+      "sourceRefs": [
+        "source.framework.2026-11-08",
+        "source.obj0004-0006.s2.2026-11-08"
+      ],
+      "skillIds": [
+        "sei.skill.academic-language"
+      ],
+      "familyId": "family.obj0012.social-instructional-language",
+      "noveltyKind": "familiar",
+      "lessonId": "lesson.obj0012.content-language.v1"
+    },
+    {
+      "id": "task.obj0012.standard-for-language-need",
+      "version": 1,
+      "kind": "mc",
+      "title": "Classify a language need in a science investigation",
+      "prompt": "Original unaided check; synthetic illustrative scenario, not an official examination item. During a fourth-grade science investigation of plant growth, small groups measure stem heights and record them in a shared table. An English learner in one group measures and records accurately and, with sentence frames the class has practiced, can state what the group found. However, the student does not yet have the English to ask the group to slow down, to check whose turn it is to record, or to ask the teacher to repeat a direction. Which of the following WIDA ELD Standards most directly addresses this language need?",
+      "options": [
+        {
+          "id": "a",
+          "text": "the language of language arts"
+        },
+        {
+          "id": "b",
+          "text": "the language of mathematics"
+        },
+        {
+          "id": "c",
+          "text": "the language of science"
+        },
+        {
+          "id": "d",
+          "text": "social and instructional language"
+        }
+      ],
+      "answerKey": {
+        "accepted": [
+          "d"
+        ],
+        "feedback": "The unmet need is language for taking part in the lesson itself: managing pace and turns and asking for a direction again. WIDA's first standard covers communicating \"for Social and Instructional purposes within the school setting\", and WIDA's 2020 standards framework gives following procedures and asking for clarification as examples [source.obj0004-0006.s2.2026-11-08]. The test objective names this language alongside the four content areas [source.framework.2026-11-08].",
+        "wrongFeedback": {
+          "a": "Speaking and listening happen in all subjects, so they do not make this a language arts need. In WIDA's 2020 standards framework, the language arts standard concerns the ideas and concepts needed for success \"in the content area of Language Arts\" [source.obj0004-0006.s2.2026-11-08], and nothing in the investigation involves language arts content.",
+          "b": "Measuring and recording in a table draw on mathematics, but the student does both accurately. In WIDA's 2020 standards framework, the mathematics standard is about communicating the ideas needed for success \"in the content area of Mathematics\" [source.obj0004-0006.s2.2026-11-08], which is not where this student is stuck.",
+          "c": "The lesson is science, but the student can state the findings with the practiced frames. In WIDA's 2020 standards framework, the science standard concerns communicating the \"information, ideas, and concepts\" of science [source.obj0004-0006.s2.2026-11-08]. The subject of the lesson does not settle the question; the unmet need is language for working with others and following directions."
+        }
+      },
+      "reviewState": "source_checked",
+      "sourceRefs": [
+        "source.framework.2026-11-08",
+        "source.obj0004-0006.s2.2026-11-08"
+      ],
+      "skillIds": [
+        "sei.skill.academic-language"
+      ],
+      "familyId": "family.obj0012.social-instructional-language",
+      "noveltyKind": "familiar",
+      "lessonId": "lesson.obj0012.content-language.v1"
+    },
+    {
+      "id": "task.obj0012.level-descriptions-use",
+      "version": 1,
+      "kind": "mc",
+      "title": "Put proficiency level descriptions to use",
+      "prompt": "Original unaided check; unofficial practice question, not an official examination item. An SEI teacher is planning a grade-level content task for a class that includes English learners at several proficiency levels. According to WIDA, which of the following is an appropriate use of its descriptions of the language that students understand and produce at each proficiency level?",
+      "options": [
+        {
+          "id": "a",
+          "text": "adjusting the content objective of the task to match each student's proficiency level"
+        },
+        {
+          "id": "b",
+          "text": "judging how well each student understands the content from the student's proficiency level"
+        },
+        {
+          "id": "c",
+          "text": "choosing supports that let students at each level take part in the task"
+        },
+        {
+          "id": "d",
+          "text": "choosing one set of supports, suited to the entering level, for all the English learners"
+        }
+      ],
+      "answerKey": {
+        "accepted": [
+          "c"
+        ],
+        "feedback": "WIDA's 2020 standards framework lists helping to \"design and scaffold classroom instruction and assessment tasks\" among the uses of its proficiency level descriptors, as one tool among others, and names the student's level as a factor in choosing scaffolding [source.obj0004-0006.s2.2026-11-08]. The task stays the same while the supports differ by level. The test objective applies the WIDA standards to communicating content-area ideas [source.framework.2026-11-08].",
+        "wrongFeedback": {
+          "a": "Matching the content objective to a proficiency level changes what students are expected to learn. WIDA's 2020 standards framework says its proficiency level descriptors \"should not be used to lower expectations\" or to limit access to grade-level materials and rigorous learning [source.obj0004-0006.s2.2026-11-08]. The descriptions guide the support; the content objective stays the same.",
+          "b": "A proficiency level describes language, not understanding of the content. WIDA's 2020 standards framework warns against relying on its proficiency level descriptors alone as a description of cognitive ability [source.obj0004-0006.s2.2026-11-08]. Evidence of what a student understands has to come from the student's work on the content itself.",
+          "d": "Supports are the right idea, but one set pitched at the entering level does not fit learners at other levels. WIDA's 2020 standards framework says the choice of scaffolding should reflect \"the student's level of language proficiency\" and contrasts scaffolding with a fixed, \"one size fits all\" set of supports [source.obj0004-0006.s2.2026-11-08]."
+        }
+      },
+      "reviewState": "source_checked",
+      "sourceRefs": [
+        "source.framework.2026-11-08",
+        "source.obj0004-0006.s2.2026-11-08"
+      ],
+      "skillIds": [
+        "sei.skill.rigorous-scaffolds"
+      ],
+      "familyId": "family.obj0012.level-descriptions-use",
+      "noveltyKind": "familiar",
+      "lessonId": "lesson.obj0012.content-language.v1"
+    },
+    {
+      "id": "task.obj0012.language-objective-fit",
+      "version": 1,
+      "kind": "mc",
+      "title": "Choose a language objective for a science lesson",
+      "prompt": "Original unaided check; synthetic illustrative scenario, not an official examination item. A third-grade SEI teacher has written this content objective for a science lesson:\n\nStudents will compare the life cycles of a butterfly and a frog.\n\nThe lesson is for a small group of emerging-level English learners. They can name the stages of each life cycle and say short sentences about one animal at a time, but they do not yet join two ideas in one sentence. Which of the following language objectives is most appropriate to pair with the content objective for this group?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Students will use a Venn diagram and the linking words \"whereas\" and \"although\" to write a paragraph comparing the two life cycles."
+        },
+        {
+          "id": "b",
+          "text": "Students will use sentence frames with \"both\" and \"but\" to tell a partner how the life cycles are alike and different."
+        },
+        {
+          "id": "c",
+          "text": "Students will use the sentence frame \"A ... has ...\" to tell a partner one fact about each of the animals."
+        },
+        {
+          "id": "d",
+          "text": "Students will use sentence frames with \"so\" to tell a partner why each animal's body changes as the animal grows."
+        }
+      ],
+      "answerKey": {
+        "accepted": [
+          "b"
+        ],
+        "feedback": "The content objective is to compare, and these students speak in short single-idea sentences. Frames with \"both\" and \"but\" carry that comparison one step beyond their current speech. The federal practice guide for teaching English learners in grades K-8 shows a third-grade lesson whose language objective has students orally compare and contrast using sentence frames [source.obj0004-0006.s5.2026-11-08]. The test objective pairs language and content objectives [source.framework.2026-11-08].",
+        "wrongFeedback": {
+          "a": "This objective serves the comparison but not the group, who do not yet join two ideas in speech. WIDA's 2020 standards framework describes teachers setting the language targeted in daily lessons with students' proficiency levels in mind [source.obj0004-0006.s2.2026-11-08]. A written paragraph with \"whereas\" and \"although\" is many steps away, even with a Venn diagram.",
+          "c": "Sentence frames are a sound support, but this one asks for single-idea sentences about one animal at a time, which these students can already say, and nothing is compared. WIDA's 2020 standards framework describes language goals as stating \"the language necessary for meeting academic content standards\" [source.obj0004-0006.s2.2026-11-08]; here that is the language of comparing.",
+          "d": "Joining two ideas with \"so\" is within this group's reach, and frames are sound practice. But this objective has students explain why, and the content objective asks them to compare. A sample language objective in the federal practice guide for teaching English learners in grades K-8 has students \"orally compare and contrast\" using frames [source.obj0004-0006.s5.2026-11-08]."
+        }
+      },
+      "reviewState": "source_checked",
+      "sourceRefs": [
+        "source.framework.2026-11-08",
+        "source.obj0004-0006.s2.2026-11-08",
+        "source.obj0004-0006.s5.2026-11-08"
+      ],
+      "skillIds": [
+        "sei.skill.academic-language",
+        "sei.skill.rigorous-scaffolds"
+      ],
+      "familyId": "family.obj0012.language-objective-fit",
+      "noveltyKind": "familiar",
+      "lessonId": "lesson.obj0012.content-language.v1"
+    },
+    {
+      "id": "task.obj0012.background-before-reading",
+      "version": 1,
+      "kind": "mc",
+      "title": "Prepare students to read about a town vote",
+      "prompt": "Original unaided check; synthetic illustrative scenario, not an official examination item. A fifth-grade SEI class will read a grade-level article about a vote that residents took at a New England town meeting. In a brief discussion, the teacher finds that three developing-level English learners who recently arrived in the United States have never seen or heard of a town meeting. The teacher wants these students to understand the article's main ideas. Which of the following steps before reading would be most effective for these students?",
+      "options": [
+        {
+          "id": "a",
+          "text": "having the students discuss with one another what they already know about town meetings"
+        },
+        {
+          "id": "b",
+          "text": "giving the students an encyclopedia entry about town meetings to read before they read the article"
+        },
+        {
+          "id": "c",
+          "text": "giving the students a labeled photograph of a town meeting to study before they read"
+        },
+        {
+          "id": "d",
+          "text": "showing the students a short video of a town meeting and discussing what is happening"
+        }
+      ],
+      "answerKey": {
+        "accepted": [
+          "d"
+        ],
+        "feedback": "These students have never seen or heard of a town meeting, so that background must be built first. The video and discussion prepare them for the article; they do not replace it. The Massachusetts ELA and Literacy Framework ties finding main ideas to background knowledge [source.gaps.ela2017.2026-11-19], and the federal practice guide for teaching English learners in grades K-8 recommends short videos to anchor instruction [source.obj0004-0006.s5.2026-11-08].",
+        "wrongFeedback": {
+          "a": "Activating prior knowledge helps when students have some to recall. These three have never seen or heard of a town meeting, so they would have almost nothing to share. The test objective names both activating and building background knowledge [source.framework.2026-11-08]; this situation calls for building.",
+          "b": "Background knowledge is the right target, but an encyclopedia entry is more dense English text about an idea these developing-level students have never met. WIDA's 2020 standards framework says the choice of scaffolding should reflect the student's level of language proficiency [source.obj0004-0006.s2.2026-11-08]. Seeing a meeting and talking it through fits that level.",
+          "c": "A labeled photograph is a useful visual, but on its own it shows a room of people, not how a town meeting works. The federal practice guide for teaching English learners in grades K-8 recommends visuals \"to anchor instruction and help students make sense of content\" [source.obj0004-0006.s5.2026-11-08]; talk about what is happening does that."
+        }
+      },
+      "reviewState": "source_checked",
+      "sourceRefs": [
+        "source.framework.2026-11-08",
+        "source.gaps.ela2017.2026-11-19",
+        "source.obj0004-0006.s5.2026-11-08",
+        "source.obj0004-0006.s2.2026-11-08"
+      ],
+      "skillIds": [
+        "sei.skill.rigorous-scaffolds"
+      ],
+      "familyId": "family.obj0005.context-before-text",
+      "noveltyKind": "familiar",
+      "lessonId": "lesson.obj0012.content-language.v1"
+    },
+    {
+      "id": "task.obj0012.supplementary-material-choice",
+      "version": 1,
+      "kind": "mc",
+      "title": "Select supplementary material for an entering-level reader",
+      "prompt": "Original unaided check; synthetic illustrative scenario, not an official examination item. An eighth-grade SEI science class will read a magazine article about how coral reefs form. A newly arrived entering-level English learner reads well in the first language and studied science regularly before arriving. The teacher wants this student to understand the article's key ideas and to begin reading parts of the article in English with support. Which of the following supplementary materials would best support this goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "a short first-language overview of the topic to read before working with the English article"
+        },
+        {
+          "id": "b",
+          "text": "a complete first-language translation of the article to serve as the student's text for the unit"
+        },
+        {
+          "id": "c",
+          "text": "a student dictionary with simple English definitions for looking up the article's unfamiliar words"
+        },
+        {
+          "id": "d",
+          "text": "an audio recording of the English article to play while the student follows the printed text"
+        }
+      ],
+      "answerKey": {
+        "accepted": [
+          "a"
+        ],
+        "feedback": "This student can draw on first-language literacy and science schooling. A short overview read in the first language builds the ideas, so supported reading of the English article becomes possible; both aims are met. The Massachusetts ELA and Literacy Framework says instruction leverages English learners' \"home language(s), cultural assets, and prior knowledge\" [source.gaps.ela2017.2026-11-19]. The test objective lists first-language materials among supplementary materials [source.framework.2026-11-08].",
+        "wrongFeedback": {
+          "b": "A complete translation delivers the ideas, but as the student's text for the unit it removes the English reading the teacher wants. First-language material works here as a bridge into the English article; WIDA's 2020 standards framework ties the choice of scaffolding to the purpose of the situation as well as the student's level [source.obj0004-0006.s2.2026-11-08].",
+          "c": "A dictionary with English definitions explains English words in more English, which an entering-level reader cannot yet use. WIDA's 2020 standards framework says the choice of scaffolding should reflect the student's level of language proficiency [source.obj0004-0006.s2.2026-11-08]. This tool fits readers who already manage a good deal of English.",
+          "d": "Audio with print is a sound support once spoken English is understood. For an entering-level learner the recording delivers the same dense English, so the key ideas stay out of reach. WIDA's 2020 standards framework says scaffolding should fit the purpose of the situation and the student's level of language proficiency [source.obj0004-0006.s2.2026-11-08]."
+        }
+      },
+      "reviewState": "source_checked",
+      "sourceRefs": [
+        "source.framework.2026-11-08",
+        "source.gaps.ela2017.2026-11-19",
+        "source.obj0004-0006.s2.2026-11-08"
+      ],
+      "skillIds": [
+        "sei.skill.rigorous-scaffolds"
+      ],
+      "familyId": "family.obj0010.l1-transfer",
+      "noveltyKind": "familiar",
+      "lessonId": "lesson.obj0012.content-language.v1"
+    },
+    {
+      "id": "task.obj0001.endorsement-assignment-rule",
+      "version": 1,
+      "kind": "mc",
+      "title": "An unendorsed teacher assigned an English learner",
+      "prompt": "Original unaided check; synthetic illustrative scenario, not an official examination item. A high school science teacher does not hold the SEI Teacher Endorsement. For the coming school year, the teacher is assigned, for the first time, a class that includes an English learner, and the teacher will provide sheltered English instruction to this student. The student will also receive ESL instruction from a licensed ESL teacher. According to the Massachusetts Education of English Learners Regulations (603 CMR 14.00), which of the following requirements applies to the science teacher?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The teacher must earn the SEI Teacher Endorsement before the first day of teaching the assigned class."
+        },
+        {
+          "id": "b",
+          "text": "The teacher needs no SEI Teacher Endorsement, because a licensed ESL teacher also instructs the student."
+        },
+        {
+          "id": "c",
+          "text": "The teacher must obtain an English as a Second Language license within one year from the date of the assignment."
+        },
+        {
+          "id": "d",
+          "text": "The teacher must hold the SEI Teacher Endorsement or earn it within one year from the date of the assignment."
+        }
+      ],
+      "answerKey": {
+        "accepted": [
+          "d"
+        ],
+        "feedback": "The regulation, as most recently amended in 2018, says a core academic teacher assigned to provide sheltered English instruction to an English learner 'shall either hold an SEI Teacher Endorsement' or earn it 'within one year from the date of the assignment'; science teachers count as core academic teachers [source.gaps.cmr14.2026-11-19]. The official test objectives list 603 CMR 14.00 among the laws to know [source.framework.2026-11-08].",
+        "wrongFeedback": {
+          "a": "The assignment rule in 603 CMR 14.07 does not require the endorsement before teaching begins. It gives two ways to comply: already hold the endorsement, or earn it 'within one year from the date of the assignment' [source.gaps.cmr14.2026-11-19]. The class may start while the teacher works toward the endorsement.",
+          "b": "Under 603 CMR 14.07, the requirement falls on the core academic teacher who provides the sheltered English instruction: such teachers 'must earn an SEI Teacher Endorsement' [source.gaps.cmr14.2026-11-19]. The quoted rule contains no exception for a student who also receives ESL instruction, so the ESL teacher's license does not cover the science teacher.",
+          "c": "An endorsement is not a license: the educator licensure regulations (603 CMR 7.14) say that endorsements 'do not constitute educator licenses', and they list possession of an English as a Second Language license as one of several routes to the SEI Teacher Endorsement [source.gaps.cmr7-14.2026-11-19]. The assignment rule in 603 CMR 14.07 asks for the endorsement itself [source.gaps.cmr14.2026-11-19]."
+        }
+      },
+      "reviewState": "source_checked",
+      "sourceRefs": [
+        "source.framework.2026-11-08",
+        "source.gaps.cmr14.2026-11-19",
+        "source.gaps.cmr7-14.2026-11-19"
+      ],
+      "skillIds": [
+        "sei.skill.shared-responsibility"
+      ],
+      "familyId": "family.obj0001.endorsement-assignment-rule",
+      "noveltyKind": "familiar",
+      "lessonId": "lesson.obj0001.identification-shared.v1"
+    },
+    {
+      "id": "task.obj0001.parent-program-choice",
+      "version": 1,
+      "kind": "mc",
+      "title": "A parent asks about another program",
+      "prompt": "Original unaided check; synthetic illustrative scenario, not an official examination item. An elementary school has two programs for English learners in each grade: sheltered English immersion and transitional bilingual education for speakers of one first language. The parent of a newly identified second-grade English learner who speaks that language asks an SEI teacher about enrolling the child in the bilingual program or in a dual language program, which the district does not have. Under Chapter 71A of the Massachusetts General Laws, which of the following statements accurately describes the parent's options?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The parent must give written informed consent to a waiver each school year before the child may enter the bilingual program."
+        },
+        {
+          "id": "b",
+          "text": "The parent may select any available English learner program the district offers that is appropriate for the child's age and grade."
+        },
+        {
+          "id": "c",
+          "text": "The parent may require the district to start a dual language program for the child's grade if the parent prefers that model."
+        },
+        {
+          "id": "d",
+          "text": "The parent may select the bilingual program after the child has spent a temporary transition period of one school year in sheltered English immersion."
+        }
+      ],
+      "answerKey": {
+        "accepted": [
+          "b"
+        ],
+        "feedback": "Current section 5(a) of Chapter 71A says the parent of a student eligible to enroll in an English learner program 'may select any available English learner program offered by the school district', provided it is appropriate for the student's age and grade level [source.gaps.mgl71a-s5.2026-11-19]. The LOOK Act (enacted 2017) put this section in place of the earlier waiver section [source.gaps.acts2017-c138.2026-11-19]. The official test objectives still name the 2002 (Question 2) amendments [source.framework.2026-11-08].",
+        "wrongFeedback": {
+          "a": "A yearly written waiver is the 2002 (Question 2) mechanism: section 5 of the 2002 text let its section 4 requirements be 'waived with the prior written informed consent, to be provided annually' [source.gaps.acts2002-c386.2026-11-19]. The LOOK Act (enacted 2017) struck that waiver section and inserted a new section 5 on parental program selection [source.gaps.acts2017-c138.2026-11-19].",
+          "c": "The right is a choice among programs that exist: current section 5(a) of Chapter 71A speaks of 'any available English learner program offered by the school district' [source.gaps.mgl71a-s5.2026-11-19]. This district has no dual language program, and nothing in that sentence lets one parent oblige the district to start one.",
+          "d": "The one-year idea echoes the 2002 text, which made sheltered English immersion a transition period 'not normally intended to exceed one school year' [source.gaps.acts2002-c386.2026-11-19]. Current section 4 speaks instead of 'timelines established by the department' [source.gaps.mgl71a-s4.2026-11-19]. Current section 5(a) sets no waiting period before a parent's choice [source.gaps.mgl71a-s5.2026-11-19]."
+        }
+      },
+      "reviewState": "source_checked",
+      "sourceRefs": [
+        "source.framework.2026-11-08",
+        "source.gaps.mgl71a-s5.2026-11-19",
+        "source.gaps.mgl71a-s4.2026-11-19",
+        "source.gaps.acts2002-c386.2026-11-19",
+        "source.gaps.acts2017-c138.2026-11-19"
+      ],
+      "skillIds": [
+        "sei.skill.identification"
+      ],
+      "familyId": "family.obj0001.parent-program-choice",
+      "noveltyKind": "familiar",
+      "lessonId": "lesson.obj0001.identification-shared.v1"
+    },
+    {
+      "id": "task.obj0001.iep-team-language",
+      "version": 1,
+      "kind": "mc",
+      "title": "The IEP team and an English learner",
+      "prompt": "Original unaided check; synthetic illustrative scenario, not an official examination item. An emerging-level English learner who receives daily ESL instruction has been found eligible for special education after an appropriate evaluation. The student's team is now meeting to develop the student's first individualized education program (IEP). Under the Individuals with Disabilities Education Act (IDEA), which of the following actions is the IEP team required to take in developing this IEP?",
+      "options": [
+        {
+          "id": "a",
+          "text": "considering the student's language needs as those needs relate to the student's IEP"
+        },
+        {
+          "id": "b",
+          "text": "including measurable annual goals for English language proficiency in the student's IEP"
+        },
+        {
+          "id": "c",
+          "text": "replacing the student's daily ESL instruction with the special education services in the IEP"
+        },
+        {
+          "id": "d",
+          "text": "delivering all of the student's special education services in the student's first language"
+        }
+      ],
+      "answerKey": {
+        "accepted": [
+          "a"
+        ],
+        "feedback": "IDEA tells the IEP team, 'in the case of a child with limited English proficiency,' to 'consider the language needs of the child as such needs relate to the child's IEP' [source.gaps.idea-1414.2026-11-19]. The verb is consider. Massachusetts special education law, as amended effective August 5, 2025, uses the same verb [source.gaps.mgl71b-s3.2026-11-19]. The official test objectives name IDEA among the laws to know [source.framework.2026-11-08].",
+        "wrongFeedback": {
+          "b": "IDEA does require an IEP to state 'measurable annual goals', but those goals address needs 'that result from the child's disability' [source.gaps.idea-1414.2026-11-19]. For a child with limited English proficiency, IDEA has the team 'consider the language needs of the child as such needs relate to the child's IEP' [source.gaps.idea-1414.2026-11-19]. The verb is consider: neither provision tells the team to write an English proficiency goal into the IEP.",
+          "c": "For an English learner, IDEA has the IEP team 'consider the language needs of the child'; that provision does not make special education a substitute for ESL instruction [source.gaps.idea-1414.2026-11-19]. DESE's January 2019 SEI guidance says English learners with disabilities 'must be provided services in both special education and ELD' (English language development) [source.obj0004-0006.s7.2026-11-08].",
+          "d": "IDEA's rule about 'the language and form most likely to yield accurate information on what the child knows and can do' is about evaluating the child [source.gaps.idea-1414.2026-11-19]. The IEP team is to 'consider the language needs of the child'; that provision does not prescribe the language in which special education services are delivered [source.gaps.idea-1414.2026-11-19]."
+        }
+      },
+      "reviewState": "source_checked",
+      "sourceRefs": [
+        "source.framework.2026-11-08",
+        "source.gaps.idea-1414.2026-11-19",
+        "source.gaps.mgl71b-s3.2026-11-19",
+        "source.obj0004-0006.s7.2026-11-08"
+      ],
+      "skillIds": [
+        "sei.skill.shared-responsibility"
+      ],
+      "familyId": "family.obj0001.iep-team-language",
+      "noveltyKind": "familiar",
+      "lessonId": "lesson.obj0001.identification-shared.v1"
+    },
+    {
+      "id": "task.obj0005.shared-proficiency-planning",
+      "version": 1,
+      "kind": "mc",
+      "title": "Planning from the dual iceberg idea",
+      "prompt": "Original unaided check; synthetic illustrative scenario, not an official examination item. A ninth-grade SEI biology class includes an emerging-level English learner who learned about cell structure in previous schooling in the first language and can label and explain a cell diagram accurately in that language, but not yet in English. The teacher is guided by the idea, sometimes pictured as a \"dual iceberg,\" that a learner's two languages differ on the surface but share underlying knowledge and skills. Which of the following approaches to supporting this student in the upcoming unit on cells would best apply this idea?",
+      "options": [
+        {
+          "id": "a",
+          "text": "having the student take an English pretest on cells, then reteaching the concepts that the pretest shows as missing"
+        },
+        {
+          "id": "b",
+          "text": "having the student complete each of the unit's labeled diagrams and written explanations in the first language"
+        },
+        {
+          "id": "c",
+          "text": "having the student list known concepts in the first language, then teaching the English needed to explain them"
+        },
+        {
+          "id": "d",
+          "text": "having the student complete the unit's tasks in English as assigned, with a bilingual glossary as the added support"
+        }
+      ],
+      "answerKey": {
+        "accepted": [
+          "c"
+        ],
+        "feedback": "A 1981 chapter by James Cummins pictures bilingual proficiency as a dual iceberg in which 'common cross-lingual proficiencies underlie the obviously different surface manifestations of each language' [source.gaps.cummins1981.2026-11-19]. The student already has the concepts; what is missing is English. Listing them in the first language reactivates what is known, and explicit English teaching supplies the rest. The official test objectives name this hypothesis [source.framework.2026-11-08].",
+        "wrongFeedback": {
+          "a": "Pretesting is sound practice, but a pretest in English shows this student's English, not the student's knowledge of cells. The Massachusetts ELA and Literacy Framework notes that English learners with extensive schooling 'can use conceptual knowledge developed in another language when learning academic content in English' [source.gaps.ela2017.2026-11-19]. Reteaching those concepts repeats what the student knows.",
+          "b": "Drawing on the first language is sound: the Massachusetts ELA and Literacy Framework says instruction leverages English learners' 'home language(s), cultural assets, and prior knowledge' [source.gaps.ela2017.2026-11-19]. Used for a whole unit's work, though, it applies half of the idea: the languages differ on the surface, so the English for explaining cells must still be taught.",
+          "d": "A bilingual glossary is a sound support, but it supplies words, and an emerging-level learner who cannot yet explain in English needs more than a word list. WIDA's 2020 standards framework says all classrooms with multilingual learners 'must incorporate content and language development' [source.obj0004-0006.s2.2026-11-08]. The English for explaining cells must still be taught."
+        }
+      },
+      "reviewState": "source_checked",
+      "sourceRefs": [
+        "source.framework.2026-11-08",
+        "source.gaps.cummins1981.2026-11-19",
+        "source.gaps.ela2017.2026-11-19",
+        "source.obj0004-0006.s2.2026-11-08"
+      ],
+      "skillIds": [
+        "sei.skill.rigorous-scaffolds"
+      ],
+      "familyId": "family.obj0010.l1-transfer",
+      "noveltyKind": "familiar",
+      "lessonId": "lesson.obj0005.profiles-environments.v1"
+    },
+    {
+      "id": "task.obj0005.conversation-to-text-task",
+      "version": 1,
+      "kind": "mc",
+      "title": "Adjusting a science lesson on erosion",
+      "prompt": "Original unaided check; synthetic illustrative scenario, not an official examination item. A sixth-grade SEI class includes a developing-level English learner who chats easily in English with classmates but has had difficulty in earlier lessons when the information came only from a textbook or from the teacher's spoken explanation. For a science lesson on erosion, the teacher plans to have students read a passage that has no illustrations and then write an explanation of how moving water changes the shape of land. Which of the following adjustments to the lesson would be most appropriate for this student?",
+      "options": [
+        {
+          "id": "a",
+          "text": "keeping the passage and the written explanation and closing the lesson with a stream model demonstration that students discuss as a review"
+        },
+        {
+          "id": "b",
+          "text": "keeping the passage and the written explanation and first demonstrating a stream model that students discuss using the passage's terms"
+        },
+        {
+          "id": "c",
+          "text": "keeping the passage and the written explanation and first reading the passage aloud slowly to the whole class while students follow the text"
+        },
+        {
+          "id": "d",
+          "text": "keeping the passage and the written explanation and allowing the student as much extra class time as needed to complete both of them"
+        }
+      ],
+      "answerKey": {
+        "accepted": [
+          "b"
+        ],
+        "feedback": "Conversation carries clues to meaning that this passage lacks. A 1981 chapter by James Cummins holds that language skills for context-reduced situations are best developed from 'initial instruction which maximizes the degree of context-embeddedness' [source.gaps.cummins1981.2026-11-19]. Demonstrating the model first supplies those clues, and the discussion puts the passage's terms to use. The official test objectives list social versus academic language among key theories [source.framework.2026-11-08].",
+        "wrongFeedback": {
+          "a": "The model is the right tool at the wrong time. A 1981 chapter by James Cummins holds that language skills for context-reduced situations are best developed from 'initial instruction which maximizes the degree of context-embeddedness' [source.gaps.cummins1981.2026-11-19]. Within one lesson, that points to the demonstration first; saved for a closing review, it comes after the student has had to read and write from the passage alone.",
+          "c": "Reading aloud changes the channel, not the language: the same sentences arrive with no object, picture, or shared action to give clues to their meaning, and teacher talk alone has already been hard for this student. A 1981 chapter by James Cummins calls instead for 'initial instruction which maximizes the degree of context-embeddedness' [source.gaps.cummins1981.2026-11-19].",
+          "d": "Extra time is a sound accommodation: the Massachusetts ELA and Literacy Framework says English learners 'may require additional time, support, and assessment' [source.gaps.ela2017.2026-11-19]. Time alone, though, leaves the passage as it is, with the same few clues to meaning. This student needs the support as well, before the reading begins."
+        }
+      },
+      "reviewState": "source_checked",
+      "sourceRefs": [
+        "source.framework.2026-11-08",
+        "source.gaps.cummins1981.2026-11-19",
+        "source.gaps.ela2017.2026-11-19"
+      ],
+      "skillIds": [
+        "sei.skill.academic-language",
+        "sei.skill.rigorous-scaffolds"
+      ],
+      "familyId": "family.obj0005.context-before-text",
+      "noveltyKind": "familiar",
+      "lessonId": "lesson.obj0005.profiles-environments.v1"
+    },
+    {
+      "id": "task.obj0005.remark-about-verbs",
+      "version": 1,
+      "kind": "mc",
+      "title": "A student's remark about verbs",
+      "prompt": "Original unaided check; synthetic illustrative scenario, not an official examination item. During a history lesson in an SEI class, a developing-level English learner writes three sentences about past events, each with a correctly formed past-tense verb. The student then tells the teacher:\n\n\"In English, the verb changes to show that something already happened. In my first language, the verb stays the same, and another word tells when.\"\n\nThe teacher is deciding how to respond to this comment. The comment is best understood as evidence of:",
+      "options": [
+        {
+          "id": "a",
+          "text": "metacognitive awareness, which the teacher can extend by having the student describe how comparing the two languages helps with writing."
+        },
+        {
+          "id": "b",
+          "text": "phonological awareness, which the teacher can extend by having the student listen for the final sounds of past-tense verbs."
+        },
+        {
+          "id": "c",
+          "text": "first-language interference, which the teacher can address by having the student practice more past-tense verbs in English sentences."
+        },
+        {
+          "id": "d",
+          "text": "metalinguistic awareness, which the teacher can extend by having the student compare how the two languages mark time."
+        }
+      ],
+      "answerKey": {
+        "accepted": [
+          "d"
+        ],
+        "feedback": "The student is reflecting on how two languages work. WIDA's 2020 standards framework defines metalinguistic awareness as 'the ability to reflect about language and how it works' and says learners 'draw on' such awareness 'to develop effectiveness in language use' [source.obj0004-0006.s2.2026-11-08]. Inviting more comparison builds on it. The official test objectives list this awareness among factors that can influence acquisition [source.framework.2026-11-08].",
+        "wrongFeedback": {
+          "a": "WIDA's 2020 standards framework defines metacognitive awareness as the ability to reflect on 'how they think and learn, including by examining learning strategies, what works and why' [source.obj0004-0006.s2.2026-11-08]. The comment describes how verbs behave in two languages, not how the student learns. Asking how the comparison helps is sound practice, but it builds awareness of learning, which is not what this comment shows.",
+          "b": "Phonological awareness concerns the sounds of words: the glossary of the Massachusetts ELA and Literacy Framework defines it as 'Recognition that words have constituent sounds' [source.gaps.ela2017.2026-11-19]. The comment is about how verbs signal time, a matter of grammar and meaning. Listening for verb endings is useful practice, but it is not what the student noticed.",
+          "c": "Interference would mean first-language patterns getting in the way of the student's English, yet each of the three sentences has a correctly formed past-tense verb. The official test objectives describe transfer as an influence of the first language on a learner's second-language acquisition [source.obj0004-0006.s1.2026-11-08]. This comment shows knowledge about both systems, which is a resource."
+        }
+      },
+      "reviewState": "source_checked",
+      "sourceRefs": [
+        "source.framework.2026-11-08",
+        "source.obj0004-0006.s2.2026-11-08",
+        "source.gaps.ela2017.2026-11-19",
+        "source.obj0004-0006.s1.2026-11-08"
+      ],
+      "skillIds": [
+        "sei.skill.academic-language"
+      ],
+      "familyId": "family.obj0005.remark-about-verbs",
+      "noveltyKind": "familiar",
+      "lessonId": "lesson.obj0005.profiles-environments.v1"
+    },
+    {
+      "id": "task.obj0005.newcomers-scheduled-apart",
+      "version": 1,
+      "kind": "mc",
+      "title": "Newcomers whose conversational English is developing slowly",
+      "prompt": "Original unaided check; synthetic illustrative scenario, not an official examination item. At a high school, entering- and emerging-level English learners who arrived this year attend their SEI and ESL classes, art, physical education, and lunch together as a separate group in one wing of the building. The students tell teachers that they would like to get to know other students but seldom see them. Teachers observe that the students rarely use English outside lessons and that their conversational English is developing slowly. The school wants to address the sociocultural factor that is likely contributing to this pattern without reducing the students' language instruction. Which of the following changes would best meet both aims?",
+      "options": [
+        {
+          "id": "a",
+          "text": "arranging lunch, art, physical education, and clubs alongside English-proficient peers while continuing the students' SEI and ESL classes"
+        },
+        {
+          "id": "b",
+          "text": "meeting with each student to set goals for talking with English-proficient schoolmates while continuing the students' SEI and ESL classes"
+        },
+        {
+          "id": "c",
+          "text": "scheduling the students into general education classes alongside English-proficient peers while discontinuing the students' SEI and ESL classes"
+        },
+        {
+          "id": "d",
+          "text": "adding structured English conversation practice to the group's lunch, art, and physical education periods while continuing the students' SEI and ESL classes"
+        }
+      ],
+      "answerKey": {
+        "accepted": [
+          "a"
+        ],
+        "feedback": "The schedule keeps these students from English-speaking peers. A 1995 position paper by Virginia Collier lists the 'social and psychological distance often created' between first and second language speakers among societal factors that may influence language acquisition for school [source.gaps.collier1995.2026-11-19]. Sharing lunch, art, physical education, and clubs gives students contact with those peers while language support continues, in line with January 2026 DESE guidance [source.obj0001.s7.2026-11-08].",
+        "wrongFeedback": {
+          "b": "Goal setting is sound practice, but these students already want contact; the arrangement prevents it. As a response to this pattern, it places the problem in the learners, the view that WIDA's 2020 standards framework guards against: that lack of success in schooling 'originates primarily from within the child' [source.obj0004-0006.s2.2026-11-08].",
+          "c": "This meets one aim and gives up the other: the students gain contact with English-proficient peers but lose their language instruction. Entering- and emerging-level learners still need their program; January 2026 DESE guidance says that even sheltering content in a core classroom 'is not a substitute for ESL instruction' [source.obj0001.s7.2026-11-08].",
+          "d": "Conversation practice is useful, but in the group's own periods the students would still talk only with one another, so the separation stays. January 2026 DESE guidance speaks of opportunities to 'learn and interact alongside their English-speaking peers' [source.obj0001.s7.2026-11-08]. The official test objectives name social distance among sociocultural factors that can influence acquisition [source.framework.2026-11-08]."
+        }
+      },
+      "reviewState": "source_checked",
+      "sourceRefs": [
+        "source.framework.2026-11-08",
+        "source.gaps.collier1995.2026-11-19",
+        "source.obj0001.s7.2026-11-08",
+        "source.obj0004-0006.s2.2026-11-08"
+      ],
+      "skillIds": [
+        "sei.skill.shared-responsibility"
+      ],
+      "familyId": "family.obj0005.newcomers-scheduled-apart",
+      "noveltyKind": "familiar",
+      "lessonId": "lesson.obj0005.profiles-environments.v1"
+    },
+    {
+      "id": "task.obj0006.vocabulary-role-content",
+      "version": 1,
+      "kind": "mc",
+      "title": "A science teacher's approach to vocabulary",
+      "prompt": "Original unaided check; synthetic illustrative scenario, not an official examination item. A sixth-grade SEI science teacher is planning lessons on a textbook section about the water cycle for a class that includes English learners. The teacher selects a small set of words that the section's explanations rely on (e.g., evaporation, condensation, occur, sequence). Instead of having students memorize a list of definitions, the teacher explains each word as the section uses it and has students use the words to explain how the water cycle works. The teacher's approach best demonstrates an understanding that:",
+      "options": [
+        {
+          "id": "a",
+          "text": "cognates can help English learners link new English words to words they already know in the first language."
+        },
+        {
+          "id": "b",
+          "text": "knowledge of word parts such as prefixes and suffixes can help students work out the meanings of unfamiliar words independently."
+        },
+        {
+          "id": "c",
+          "text": "words learned in the context of a content lesson are a key to understanding and discussing the lesson's ideas."
+        },
+        {
+          "id": "d",
+          "text": "short videos, visuals, and graphic organizers help English learners make sense of the content of a lesson."
+        }
+      ],
+      "answerKey": {
+        "accepted": [
+          "c"
+        ],
+        "feedback": "The teacher chooses the words the section's explanations depend on, explains each as the section uses it, and has students use them to explain the water cycle. The test objectives describe vocabulary development as \"a key for unlocking meaning in content lessons\" [source.framework.2026-11-08]. Federal instructional tips for teaching English learners place such teaching \"during content-area instruction\" [source.obj0004-0006.s6.2026-11-08].",
+        "wrongFeedback": {
+          "a": "This is accurate: the federal practice guide for teaching English learners in grades K-8 describes cognates as words that \"help English learners link English words to their primary languages\" [source.obj0004-0006.s5.2026-11-08]. But nothing in the scenario draws on students' first languages; the teacher explains each word as the science section uses it.",
+          "b": "This is accurate: the federal practice guide for teaching English learners in grades K-8 includes word parts among the strategies that help students \"independently figure out the meaning of words\" [source.obj0004-0006.s5.2026-11-08]. But this teacher teaches no prefixes or suffixes; the words are explained and then used within the science lesson.",
+          "d": "This is accurate: federal instructional tips for teaching English learners recommend \"short videos, visuals, and graphic organizers\" to help students make sense of content [source.obj0004-0006.s6.2026-11-08]. But the scenario describes no visual support; it shows words explained as the section uses them and then used by students to explain the water cycle."
+        }
+      },
+      "reviewState": "source_checked",
+      "sourceRefs": [
+        "source.framework.2026-11-08",
+        "source.obj0004-0006.s6.2026-11-08",
+        "source.obj0004-0006.s5.2026-11-08"
+      ],
+      "skillIds": [
+        "sei.skill.academic-language"
+      ],
+      "familyId": "family.obj0006.vocabulary-role-content",
+      "noveltyKind": "familiar",
+      "lessonId": "lesson.obj0006.vocabulary-talk.v1"
+    },
+    {
+      "id": "task.obj0006.word-wall-use",
+      "version": 1,
+      "kind": "mc",
+      "title": "Reviving an unused word wall",
+      "prompt": "Original unaided check; synthetic illustrative scenario, not an official examination item. At the start of a social studies unit on landforms, a third-grade SEI teacher posts the unit's key words on a classroom word wall. Several weeks later, the developing-level English learners in the class can read the posted words aloud, but they rarely look at the wall and seldom use the words when they talk or write about the unit. The teacher wants the word wall to promote these students' vocabulary development. Which of the following changes is likely to be most effective in achieving this goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "having students post new words with their own sketches or examples, regroup related words, and use the words in discussion and writing"
+        },
+        {
+          "id": "b",
+          "text": "having students take turns pointing to the posted words, say each word after the teacher, and read the wall aloud before class discussions"
+        },
+        {
+          "id": "c",
+          "text": "having students look up each posted word in a dictionary, write out its definition, and attach the definition to the wall"
+        },
+        {
+          "id": "d",
+          "text": "having students find the unit's words on the wall whenever they write about the unit, check each spelling, and correct any errors"
+        }
+      ],
+      "answerKey": {
+        "accepted": [
+          "a"
+        ],
+        "feedback": "Here students work with the wall: they add words, show what the words mean, link related words, and use them in talk and writing. The test objectives name interactive word walls among methods for promoting vocabulary development [source.framework.2026-11-08]. The federal practice guide for teaching English learners in grades K-8 calls for teaching words \"in depth using multiple modalities (writing, speaking, listening)\" [source.obj0004-0006.s5.2026-11-08].",
+        "wrongFeedback": {
+          "b": "Reading the wall aloud is sound practice for word recognition, but these students can already read the posted words aloud; nothing here requires meaning or use. In the federal practice guide for teaching English learners in grades K-8, \"posting a list of the words in the classroom\" only introduces a sample lesson's words [source.obj0004-0006.s5.2026-11-08].",
+          "c": "Consulting a dictionary is useful, but writing out a definition can be done without understanding it or using the word. In a sample lesson in the federal practice guide for teaching English learners in grades K-8, students compared what they knew \"to the dictionary definitions\" and \"composed their own personal definitions\" [source.obj0004-0006.s5.2026-11-08].",
+          "d": "A spelling reference is sound practice for editing, but spelling a word is not knowing or using it, and these students seldom write the words. The federal practice guide for teaching English learners in grades K-8 recommends activities in which students \"interact with and promote their deep processing of the words' meanings\" [source.obj0004-0006.s5.2026-11-08]."
+        }
+      },
+      "reviewState": "source_checked",
+      "sourceRefs": [
+        "source.framework.2026-11-08",
+        "source.obj0004-0006.s5.2026-11-08"
+      ],
+      "skillIds": [
+        "sei.skill.academic-language"
+      ],
+      "familyId": "family.obj0006.word-wall-use",
+      "noveltyKind": "familiar",
+      "lessonId": "lesson.obj0006.vocabulary-talk.v1"
+    },
+    {
+      "id": "task.obj0006.word-guess-routine",
+      "version": 1,
+      "kind": "mc",
+      "title": "Handling guesses about unfamiliar words",
+      "prompt": "Original unaided check; synthetic illustrative scenario, not an official examination item. A fifth-grade SEI teacher wants expanding-level English learners to become more independent and more accurate in working out the meanings of unfamiliar words they meet while reading informational articles. The students understand most of the sentences around these words, have learned several common prefixes and suffixes, and can use the glossary that accompanies each article. The teacher is deciding how unfamiliar words should be handled during reading. Which of the following approaches would best support the teacher's goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "having students predict the meaning from the word's parts and its sentence, then record the prediction in a vocabulary notebook to study later"
+        },
+        {
+          "id": "b",
+          "text": "having students predict the meaning from the word's parts and its sentence, then compare predictions with a partner and keep the meaning they agree on"
+        },
+        {
+          "id": "c",
+          "text": "reading the glossary definition aloud to students as soon as they reach each unfamiliar word, then having them reread the sentence and continue"
+        },
+        {
+          "id": "d",
+          "text": "having students predict the meaning from the word's parts and its sentence, then check the prediction in the glossary and revise it"
+        }
+      ],
+      "answerKey": {
+        "accepted": [
+          "d"
+        ],
+        "feedback": "Predicting from word parts and the sentence is a strategy students can use alone, and the glossary check keeps a wrong guess from standing. The federal practice guide for teaching English learners in grades K-8 recommends teaching strategies so that students can \"independently figure out the meaning of words\" [source.obj0004-0006.s5.2026-11-08]. The test objectives name word guesses among methods for promoting vocabulary development [source.framework.2026-11-08].",
+        "wrongFeedback": {
+          "a": "A vocabulary notebook is sound practice, but a prediction entered unchecked may be wrong, and the student studies the wrong meaning. The federal practice guide for teaching English learners in grades K-8 describes definitions worked out from context as \"personal, yet workable\" [source.obj0004-0006.s5.2026-11-08]: a useful first step, which each article's glossary lets students confirm.",
+          "b": "Partner talk is valuable, but agreement is not a check: a wrong prediction that both partners share stands uncorrected, and each student comes to depend on a partner. In a sample lesson in the federal practice guide for teaching English learners in grades K-8, students compared what they knew \"to the dictionary definitions\" [source.obj0004-0006.s5.2026-11-08].",
+          "c": "Explaining central words is sound practice, but hearing each definition gives these students no practice in working meanings out, and they can use the glossary themselves. The federal practice guide for teaching English learners in grades K-8 also has teachers teach strategies so students can \"independently figure out the meaning of words\" [source.obj0004-0006.s5.2026-11-08]."
+        }
+      },
+      "reviewState": "source_checked",
+      "sourceRefs": [
+        "source.framework.2026-11-08",
+        "source.obj0004-0006.s5.2026-11-08"
+      ],
+      "skillIds": [
+        "sei.skill.academic-language"
+      ],
+      "familyId": "family.obj0006.word-guess-routine",
+      "noveltyKind": "familiar",
+      "lessonId": "lesson.obj0006.vocabulary-talk.v1"
+    },
+    {
+      "id": "task.obj0007.group-role-exemption",
+      "version": 1,
+      "kind": "mc",
+      "title": "Group roles in a science investigation",
+      "prompt": "Original unaided check; synthetic illustrative scenario, not an official examination item. In a fifth-grade SEI science class, students work in groups of four to plan an investigation and then explain their plan to the class. To spare the developing-level English learners embarrassment, the teacher has been assigning them to collect materials and draw diagrams while their groupmates do the planning talk and the explaining. These students use the investigation's key terms accurately when they talk about the materials and label their diagrams. The teacher now wants them to feel safe while being held to the same expectations for thinking and explaining as their groupmates. Which of the following changes would be most effective in achieving this goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "rotating the roles so that each student explains part of the plan, and giving the English learners a script of their part to read aloud"
+        },
+        {
+          "id": "b",
+          "text": "rotating the roles so that each student explains part of the plan, and providing the English learners with sentence starters for their part"
+        },
+        {
+          "id": "c",
+          "text": "rotating the roles so that each student explains part of the plan, and reviewing the investigation's key terms with the English learners beforehand"
+        },
+        {
+          "id": "d",
+          "text": "rotating the roles so that each student explains part of the plan, and correcting the English learners' language errors as they explain"
+        }
+      ],
+      "answerKey": {
+        "accepted": [
+          "b"
+        ],
+        "feedback": "Rotating the roles gives the English learners the same explaining work as their groupmates, and sentence starters open each sentence while leaving the thinking to them. DESE's Blueprint for English Learner Success links helping learners \"take academic and linguistic risks\" with student conversation and cooperative learning [source.gaps.blueprint.2026-11-19]. The test objectives pair a safe, collaborative environment with high standards of effort and performance [source.framework.2026-11-08].",
+        "wrongFeedback": {
+          "a": "A script makes speaking safe by supplying the explanation, so the thinking and wording are not the students' own. WIDA's 2020 standards framework describes scaffolding as support that lets students \"rise to that challenge and perform tasks independently over time\" [source.obj0004-0006.s2.2026-11-08]; these learners, who talk about the materials already, need a way into their own sentences.",
+          "c": "Reviewing key terms is sound practice when words are unfamiliar, but these students already use the investigation's terms accurately; the new demand is connected explanation. In a lesson in the federal practice guide for teaching English learners in grades K-8, students tell why they made a choice \"by using the following sentence frame\" [source.obj0004-0006.s5.2026-11-08].",
+          "d": "Correction has a place when accurate language is the aim, but correcting the English learners' errors in front of the class as they explain is likely to make speaking feel riskier, and it gives them no help in building the explanation. DESE's Blueprint for English Learner Success describes instruction that supports learners \"to take academic and linguistic risks\" [source.gaps.blueprint.2026-11-19]."
+        }
+      },
+      "reviewState": "source_checked",
+      "sourceRefs": [
+        "source.framework.2026-11-08",
+        "source.gaps.blueprint.2026-11-19",
+        "source.obj0004-0006.s5.2026-11-08",
+        "source.obj0004-0006.s2.2026-11-08"
+      ],
+      "skillIds": [
+        "sei.skill.rigorous-scaffolds"
+      ],
+      "familyId": "family.obj0007.group-role-exemption",
+      "noveltyKind": "familiar",
+      "lessonId": "lesson.obj0007.sheltered-planning.v1"
+    },
+    {
+      "id": "task.obj0007.effort-standard",
+      "version": 1,
+      "kind": "mc",
+      "title": "Responding to hurried, discouraged work",
+      "prompt": "Original unaided check; synthetic illustrative scenario, not an official examination item. A fourth-grade SEI teacher asks students to write an explanation of how a simple electrical circuit works, based on a class investigation. Several expanding-level English learners hand in two or three accurate but hurried sentences and tell the teacher that they cannot write as well as their classmates. The teacher wants to motivate these students to put in sustained effort and to meet the same performance standard as the rest of the class. Which of the following approaches is likely to be most effective in achieving this goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "sharing the class rubric and a model explanation, then giving specific feedback on the students' drafts for them to revise against that rubric"
+        },
+        {
+          "id": "b",
+          "text": "giving the students a completed explanation of the circuit with key words left blank, then having them fill in the blanks from a word bank"
+        },
+        {
+          "id": "c",
+          "text": "giving the students positive feedback on the ideas in their sentences, then asking them to add more sentences before the end of class"
+        },
+        {
+          "id": "d",
+          "text": "returning each explanation with its score on the class rubric, then having the students rewrite it at home for a new score"
+        }
+      ],
+      "answerKey": {
+        "accepted": [
+          "a"
+        ],
+        "feedback": "A rubric and a model show the students what the standard looks like, and specific feedback with revision shows that effort moves their work toward it. The test objectives call for motivating students to meet high standards of effort and performance [source.framework.2026-11-08]. Massachusetts educator evaluation standards call for lessons that \"set clear and high expectations\" and make knowledge accessible for all students [source.gaps.cmr35-03.2026-11-19].",
+        "wrongFeedback": {
+          "b": "Blanks and a word bank can help learners who are not writing sentences, but these expanding-level students write accurate ones; completing a finished text is not writing the explanation the class standard asks for. WIDA's 2020 standards framework says the choice of scaffolding should take into account \"the student's level of language proficiency\" [source.obj0004-0006.s2.2026-11-08].",
+          "c": "Positive feedback on ideas is worth giving, but asking for more sentences tells these students nothing about what the class standard requires; length is not the standard. DESE's Blueprint for English Learner Success describes educators who \"hold the same expectations for all students\" with \"the right supports and scaffolds\" in place [source.gaps.blueprint.2026-11-19].",
+          "d": "A rubric score keeps the standard in view but shows the students how far they are from it, not what to change. The federal practice guide for teaching English learners in grades K-8 says analyzing work against a rubric is useful \"in identifying students' strengths and weaknesses and in providing them with feedback\" [source.obj0004-0006.s5.2026-11-08]."
+        }
+      },
+      "reviewState": "source_checked",
+      "sourceRefs": [
+        "source.framework.2026-11-08",
+        "source.gaps.cmr35-03.2026-11-19",
+        "source.gaps.blueprint.2026-11-19",
+        "source.obj0004-0006.s2.2026-11-08",
+        "source.obj0004-0006.s5.2026-11-08"
+      ],
+      "skillIds": [
+        "sei.skill.rigorous-scaffolds"
+      ],
+      "familyId": "family.obj0007.effort-standard",
+      "noveltyKind": "familiar",
+      "lessonId": "lesson.obj0007.sheltered-planning.v1"
+    },
+    {
+      "id": "task.obj0008.text-comprehension-gap",
+      "version": 1,
+      "kind": "mc",
+      "title": "Explaining difficulty with an economics textbook section",
+      "prompt": "Original unaided check; synthetic illustrative scenario, not an official examination item. A high school English learner at the expanding level converses easily with classmates and reads sections of the economics textbook aloud accurately. After taking part in a classroom market simulation, the student explains correctly, in everyday words, why prices rise when a product is scarce. However, the student cannot say what the textbook section on scarcity states about the same idea. Which of the following is the most likely explanation for the student's difficulty with the textbook section?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The student understood the section while reading it but has difficulty remembering what was read."
+        },
+        {
+          "id": "b",
+          "text": "The student lacks the background knowledge about scarcity and prices that the textbook section assumes."
+        },
+        {
+          "id": "c",
+          "text": "The student has limited command of the academic vocabulary and sentence structures used in the section."
+        },
+        {
+          "id": "d",
+          "text": "The student has enough English for the section but is not putting sustained effort into reading it."
+        }
+      ],
+      "answerKey": {
+        "accepted": [
+          "c"
+        ],
+        "feedback": "The student reads the words accurately, converses easily, and already understands the idea in everyday terms, so the most likely barrier is the academic language of the text. The test objectives name learners with strong social but weak academic language skills [source.framework.2026-11-08]. A 1992 research digest notes that proficiency in face-to-face communication \"does not imply proficiency in the more complex academic language\" of the classroom [source.gaps.eric-ed350885.2026-11-19].",
+        "wrongFeedback": {
+          "a": "Reading a section aloud accurately shows that the student recognizes its words, not that the student understood it, and the student remembers the simulation well enough to explain it. A 1992 research digest notes that problems in academic reading \"may stem from limitations in vocabulary and syntactic knowledge\" [source.gaps.eric-ed350885.2026-11-19].",
+          "b": "The simulation shows that the knowledge is there: the student explains correctly why prices rise when a product is scarce. The gap lies between an idea the student already understands and the academic wording of the section; WIDA's 2020 standards framework describes content and language as developing concurrently, each serving the other [source.obj0004-0006.s2.2026-11-08].",
+          "d": "Easy conversation does not show that the student has the English this textbook demands, and nothing in the scenario points to low effort: the student took part in the simulation and explains its idea correctly. Massachusetts professional standards expect teachers to know \"the difference between social and academic language\" [source.gaps.cmr7-08.2026-11-19]."
+        }
+      },
+      "reviewState": "source_checked",
+      "sourceRefs": [
+        "source.framework.2026-11-08",
+        "source.gaps.eric-ed350885.2026-11-19",
+        "source.obj0004-0006.s2.2026-11-08",
+        "source.gaps.cmr7-08.2026-11-19"
+      ],
+      "skillIds": [
+        "sei.skill.academic-language"
+      ],
+      "familyId": "family.academic-concept",
+      "noveltyKind": "familiar",
+      "lessonId": "lesson.obj0008.academic-discourse.v1"
+    },
+    {
+      "id": "task.obj0008.iep-language-needs",
+      "version": 1,
+      "kind": "mc",
+      "title": "Planning for a learner with an IEP",
+      "prompt": "Original unaided check; synthetic illustrative scenario, not an official examination item. A middle school English learner at the developing level has an individualized education program (IEP) that provides specialized reading instruction and classroom accommodations for a specific learning disability. The student also receives ESL instruction. In an SEI social studies class, the student has difficulty understanding and using the academic language of the lessons. Which of the following responses by the social studies teacher would be most appropriate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "applying the IEP accommodations, and asking the ESL and special education teachers to teach the lessons' academic language explicitly in their sessions with the student"
+        },
+        {
+          "id": "b",
+          "text": "applying the IEP accommodations, and giving the student a list of the lessons' academic terms with definitions to study before each lesson"
+        },
+        {
+          "id": "c",
+          "text": "applying the IEP accommodations, and teaching the student to read the lessons' academic words accurately through daily oral rereading of the texts"
+        },
+        {
+          "id": "d",
+          "text": "applying the IEP accommodations, and teaching the lessons' academic language explicitly in class, in coordination with the ESL and special education teachers"
+        }
+      ],
+      "answerKey": {
+        "accepted": [
+          "d"
+        ],
+        "feedback": "DESE's January 2019 SEI guidance says English learners with disabilities \"must be provided services in both special education and ELD\" (English language development) and that, in strong SEI programs, sheltered content lessons deliver ELD instruction \"throughout the day and across disciplines\" [source.obj0004-0006.s7.2026-11-08]. So the social studies teacher also teaches the lessons' academic language in class. The test objectives name students with disabilities among learners with limited academic language proficiency [source.framework.2026-11-08].",
+        "wrongFeedback": {
+          "a": "Working with both specialists is right, but here the social studies teacher steps back from teaching the language of the teacher's own lessons, and specialized reading instruction addresses the disability, not English language development. The Massachusetts ELA and Literacy Framework states that \"All educators are responsible for students' language development\" [source.gaps.ela2017.2026-11-19].",
+          "b": "A list of terms can support a lesson, but studying definitions alone is not teaching and relies on the independent reading for which this student receives specialized instruction. DESE's January 2019 SEI guidance says that in strong SEI programs sheltered content lessons deliver \"high-quality ELD instruction throughout the day and across disciplines\" [source.obj0004-0006.s7.2026-11-08]; ELD is English language development.",
+          "c": "Daily oral rereading builds accuracy in reading words; it does not teach what the lessons' words and sentences mean or how to use them, which is the difficulty described. DESE's January 2019 SEI guidance says English learners can \"develop discipline-specific academic language\" [source.obj0004-0006.s7.2026-11-08]; accurate word reading is a different goal."
+        }
+      },
+      "reviewState": "source_checked",
+      "sourceRefs": [
+        "source.framework.2026-11-08",
+        "source.obj0004-0006.s7.2026-11-08",
+        "source.gaps.ela2017.2026-11-19"
+      ],
+      "skillIds": [
+        "sei.skill.rigorous-scaffolds",
+        "sei.skill.shared-responsibility"
+      ],
+      "familyId": "family.shared-concept",
+      "noveltyKind": "familiar",
+      "lessonId": "lesson.obj0008.academic-discourse.v1"
+    }
+  ],
+  "cards": [
+    {
+      "id": "card.obj0002.el-status-and-disability.v1",
+      "front": "By itself, what does English learner status tell a school about whether a student has a disability?",
+      "back": "Nothing either way. It is not, in itself, a basis for determining whether a student has a disability. Nor should it delay a special education evaluation when there is reason to suspect a disability.",
+      "source": "source.obj0001.s9.2026-11-08",
+      "tags": [
+        "objective::0002",
+        "skill::identification",
+        "version::1",
+        "sei-study-lab"
+      ]
+    },
+    {
+      "id": "card.obj0002.slife-implications.v1",
+      "front": "What does identification as SLIFE (a student with limited or interrupted formal education) say about the learner's abilities or potential?",
+      "back": "Nothing negative: it does not reflect negatively on the learner's abilities or potential. It points to gaps in formal schooling that may call for significant support beyond existing English learner programs.",
+      "source": "source.obj0002-0003.s4.2026-11-08",
+      "tags": [
+        "objective::0002",
+        "skill::identification",
+        "version::1",
+        "sei-study-lab"
+      ]
+    },
+    {
+      "id": "card.obj0002.cultures-as-resources.v1",
+      "front": "How should a teacher make English learners' cultural backgrounds part of an inclusive classroom?",
+      "back": "By treating students' languages and cultures as valuable resources to be leveraged for schooling and classroom life, so that they are used in teaching and learning itself.",
+      "source": "source.obj0004-0006.s3.2026-11-08",
+      "tags": [
+        "objective::0002",
+        "skill::shared-responsibility",
+        "version::1",
+        "sei-study-lab"
+      ]
+    },
+    {
+      "id": "card.obj0003.language-mixing-purposes.v1",
+      "front": "When English learners who share a first language use it alongside English with one another, what social purposes can this serve?",
+      "back": "Affirming their own identities and forming and maintaining relationships. Students communicate for these social purposes as well as to learn.",
+      "source": "source.obj0004-0006.s2.2026-11-08",
+      "tags": [
+        "objective::0003",
+        "skill::shared-responsibility",
+        "version::1",
+        "sei-study-lab"
+      ]
+    },
+    {
+      "id": "card.obj0003.first-family-meeting.v1",
+      "front": "Why should a teacher use a first meeting with an English learner's family mainly to listen and learn about the family?",
+      "back": "Because school-family partnerships are built through relationships based on mutual respect and trust, and families bring personal, social and cultural resources and experiences of their own.",
+      "source": "source.obj0002-0003.s7.2026-11-08",
+      "tags": [
+        "objective::0003",
+        "skill::shared-responsibility",
+        "version::1",
+        "sei-study-lab"
+      ]
+    },
+    {
+      "id": "card.obj0003.first-language-reading-at-home.v1",
+      "front": "How does continued reading in the family's first language help a child learn to read English?",
+      "back": "Students who have literacy skills in their first language have knowledge and skills they can draw on when learning to read English.",
+      "source": "source.obj0002-0003.s8.2026-11-08",
+      "tags": [
+        "objective::0003",
+        "skill::shared-responsibility",
+        "version::1",
+        "sei-study-lab"
+      ]
+    }
+  ]
+}

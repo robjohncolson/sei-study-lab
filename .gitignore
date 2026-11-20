@@ -33,3 +33,6 @@ credentials/
 sei-study-lab-export*.json
 sei-review-packet*.json
 sei-review-packet*.md
+
+# Working directories of the content verifiers (removed after each run)
+tests/.authoring-*/

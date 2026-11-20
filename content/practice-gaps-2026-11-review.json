@@ -1,0 +1,1249 @@
+{
+  "schemaVersion": 1,
+  "packetId": "practice-gaps-2026-11.retrieved.2026-11-19.v1",
+  "retrievalProvenance": "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+  "reviewLimits": "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery.",
+  "packetPayloadSha256": "648127b874d9e637a624f62db2e3eca01523fb0e8116ebba191f0ebb4e29312f",
+  "reviewFindings": [
+    "Thirty-eight original four-option checks and six flashcards were drafted by six separate model authors from the official test objectives, a model calibration of the 60 public practice items, and verbatim excerpts machine-matched against documents retrieved on 2026-11-19. No official stem, exhibit, option set or rationale is copied.",
+    "Round 1: three model solvers that were not shown the keys and five separate model auditors confirmed all 38 keys and found no second defensible option. A solver told to use surface cues alone could still pick most keys, so every check was revised to use more plausible wrong options while each key kept its letter and substance.",
+    "Round 2: three fresh blind model solvers again chose all 38 keys. Five fresh model auditors found no blocker, passed 18 checks as written and asked for wording repairs on 20 (two classed as major: one wrong option too close to an official item, and one exposure-family assignment). The orchestrating model applied those repairs, and a further blind solver and two further auditors re-checked every changed field.",
+    "Difficulty: a solver told to use no content knowledge still expected to answer most checks from careful reading of each scenario. These checks follow the official style but are probably somewhat easier than the official test; a correct answer here is not a pass prediction.",
+    "Law checks: every legal statement in a key or an explanation is tied to a verbatim excerpt of the statute or regulation as displayed on 2026-11-19, and a separate model reviewer re-fetched the pages and confirmed each excerpt. One key contains a figure (one year) because it is the regulation's own wording.",
+    "Exposure families: five new checks repeat a decision that an existing task already tests and take that task's family; two further pairs of new checks share a new family because each gives away part of the other. All other new checks have their own new family.",
+    "Flashcards: six cards for Objectives 0002 and 0003. No card defines deep or surface culture, because no retrieved source defines those terms; a card on why same-language peers use their first language together takes that place.",
+    "Coverage: each of the 59 official statements of Objectives 0001-0012 now has at least one reviewed practice check. The 38 new bindings are practice-only, claim no lesson instruction, and leave every objective incomplete."
+  ],
+  "impactAudit": {
+    "index": "Parent Projects GitNexus index; this repository has no index of its own",
+    "upstreamResult": "SOURCE_COVERAGE_CONTRACT and deriveCoverage returned 'Target not found' in the parent index; risk UNKNOWN, no direct callers or processes returned. No HIGH or CRITICAL tool result.",
+    "localCallers": [
+      "deriveCoverage (packages/shared/src/coverage.ts) consumes SOURCE_COVERAGE_CONTRACT for the Standards page, the planner, the study estimate and the coverage tests",
+      "content/author-seed.ts appends slice payloads to content/catalog.json, which the server, the web bundle and the authoring verifiers read",
+      "Vitest, node:test verifiers and Playwright specs consume the changed test callbacks"
+    ],
+    "localRisk": "Moderate curriculum and provenance risk (new keyed questions and law items); low additive authoring and test risk. No scoring, storage, authentication, hosting or scheduler implementation change."
+  },
+  "reviewEvents": [
+    {
+      "id": "review.practice-gaps-2026-11.source.source.gaps.ela2017.2026-11-19.v1",
+      "entityType": "source",
+      "entityId": "source.gaps.ela2017.2026-11-19",
+      "sourceVersionId": "source.gaps.ela2017.2026-11-19",
+      "comparedSourceIds": [
+        "source.gaps.ela2017.2026-11-19"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Compared the title, URL and SHA-256 of the downloaded bytes for Massachusetts Curriculum Framework for English Language Arts and Literacy, Grades Pre-Kindergarten to 12 (2017). 48 verbatim excerpt(s) were machine-matched against a text rendering of the downloaded file; nothing outside those excerpts is claimed.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "8bc809ea7f5c06a283d4b66f562bcd2d44ebf8c00548152d4289e0b38825c973",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.source.source.gaps.mgl71a-s4.2026-11-19.v1",
+      "entityType": "source",
+      "entityId": "source.gaps.mgl71a-s4.2026-11-19",
+      "sourceVersionId": "source.gaps.mgl71a-s4.2026-11-19",
+      "comparedSourceIds": [
+        "source.gaps.mgl71a-s4.2026-11-19"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Compared the title, URL and SHA-256 of the downloaded bytes for M.G.L. c. 71A, § 4: English language education (current text). 2 verbatim excerpt(s) were machine-matched against a text rendering of the downloaded file; nothing outside those excerpts is claimed.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "5f3cbef6b91cd7e28c809dfa86c29777882683f2f8bac9767eba8de865a149cd",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.source.source.gaps.mgl71a-s5.2026-11-19.v1",
+      "entityType": "source",
+      "entityId": "source.gaps.mgl71a-s5.2026-11-19",
+      "sourceVersionId": "source.gaps.mgl71a-s5.2026-11-19",
+      "comparedSourceIds": [
+        "source.gaps.mgl71a-s5.2026-11-19"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Compared the title, URL and SHA-256 of the downloaded bytes for M.G.L. c. 71A, § 5: Parental selection of English learner program within district (current text). 2 verbatim excerpt(s) were machine-matched against a text rendering of the downloaded file; nothing outside those excerpts is claimed.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "acb1d492b4eb4456bf822de5c8f6a5a00bcda4a0c688ae999ae51b3bf6528d11",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.source.source.gaps.acts2002-c386.2026-11-19.v1",
+      "entityType": "source",
+      "entityId": "source.gaps.acts2002-c386.2026-11-19",
+      "sourceVersionId": "source.gaps.acts2002-c386.2026-11-19",
+      "comparedSourceIds": [
+        "source.gaps.acts2002-c386.2026-11-19"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Compared the title, URL and SHA-256 of the downloaded bytes for Chapter 386 of the Acts of 2002: An Act Relative to the Teaching of English in Public Schools (Question 2). 3 verbatim excerpt(s) were machine-matched against a text rendering of the downloaded file; nothing outside those excerpts is claimed.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "af093349a25169449049ad02af2a532d326d4178c6ed932cd9a610c0e9fa5e85",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.source.source.gaps.acts2017-c138.2026-11-19.v1",
+      "entityType": "source",
+      "entityId": "source.gaps.acts2017-c138.2026-11-19",
+      "sourceVersionId": "source.gaps.acts2017-c138.2026-11-19",
+      "comparedSourceIds": [
+        "source.gaps.acts2017-c138.2026-11-19"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Compared the title, URL and SHA-256 of the downloaded bytes for Chapter 138 of the Acts of 2017: An Act Relative to Language Opportunity for Our Kids (LOOK Act). 3 verbatim excerpt(s) were machine-matched against a text rendering of the downloaded file; nothing outside those excerpts is claimed.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "99d45bb2640d8c9422cbfc7331c2cceec0ea0e2f9915d319d8a5f6443d282318",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.source.source.gaps.mgl71b-s3.2026-11-19.v1",
+      "entityType": "source",
+      "entityId": "source.gaps.mgl71b-s3.2026-11-19",
+      "sourceVersionId": "source.gaps.mgl71b-s3.2026-11-19",
+      "comparedSourceIds": [
+        "source.gaps.mgl71b-s3.2026-11-19"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Compared the title, URL and SHA-256 of the downloaded bytes for M.G.L. c. 71B, § 3 (state special education law), sixth paragraph as amended effective August 5, 2025. 2 verbatim excerpt(s) were machine-matched against a text rendering of the downloaded file; nothing outside those excerpts is claimed.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "92aa4161001a7aba8b789023cae77d78515f5eddf97b0c47910bbb52f44acff5",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.source.source.gaps.cmr14.2026-11-19.v1",
+      "entityType": "source",
+      "entityId": "source.gaps.cmr14.2026-11-19",
+      "sourceVersionId": "source.gaps.cmr14.2026-11-19",
+      "comparedSourceIds": [
+        "source.gaps.cmr14.2026-11-19"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Compared the title, URL and SHA-256 of the downloaded bytes for 603 CMR 14.00: Education of English Learners Regulations (all sections; most recently amended June 26, 2018). 4 verbatim excerpt(s) were machine-matched against a text rendering of the downloaded file; nothing outside those excerpts is claimed.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "1fed4153ed0d846fdd0633e69022e69068fe63e9a28dc4dce0be3a84132a3790",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.source.source.gaps.cmr7-14.2026-11-19.v1",
+      "entityType": "source",
+      "entityId": "source.gaps.cmr7-14.2026-11-19",
+      "sourceVersionId": "source.gaps.cmr7-14.2026-11-19",
+      "comparedSourceIds": [
+        "source.gaps.cmr7-14.2026-11-19"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Compared the title, URL and SHA-256 of the downloaded bytes for 603 CMR 7.14: Endorsements (Educator Licensure and Preparation Program Approval Regulations; most recently amended April 28, 2026). 3 verbatim excerpt(s) were machine-matched against a text rendering of the downloaded file; nothing outside those excerpts is claimed.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "03a61820bb04d055cb9c0d639e15e9ca9c6b893bc92af25c9c5f623b7e647c83",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.source.source.gaps.cmr7-08.2026-11-19.v1",
+      "entityType": "source",
+      "entityId": "source.gaps.cmr7-08.2026-11-19",
+      "sourceVersionId": "source.gaps.cmr7-08.2026-11-19",
+      "comparedSourceIds": [
+        "source.gaps.cmr7-08.2026-11-19"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Compared the title, URL and SHA-256 of the downloaded bytes for 603 CMR 7.08: Professional Standards for Teachers (Educator Licensure and Preparation Program Approval Regulations). 2 verbatim excerpt(s) were machine-matched against a text rendering of the downloaded file; nothing outside those excerpts is claimed.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "fd5f765cd3bc7c58ffaa624a8c089ecfad530f33c2fe3ec621558238f8d46b09",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.source.source.gaps.cmr35-03.2026-11-19.v1",
+      "entityType": "source",
+      "entityId": "source.gaps.cmr35-03.2026-11-19",
+      "sourceVersionId": "source.gaps.cmr35-03.2026-11-19",
+      "comparedSourceIds": [
+        "source.gaps.cmr35-03.2026-11-19"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Compared the title, URL and SHA-256 of the downloaded bytes for 603 CMR 35.03: Standards and Indicators of Effective Teaching Practice (Evaluation of Educators). 2 verbatim excerpt(s) were machine-matched against a text rendering of the downloaded file; nothing outside those excerpts is claimed.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "c2ddd9d8c8fe65075e7c905d2f9944a02532b5ad4640baed8ffef5c9cc07d122",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.source.source.gaps.idea-1414.2026-11-19.v1",
+      "entityType": "source",
+      "entityId": "source.gaps.idea-1414.2026-11-19",
+      "sourceVersionId": "source.gaps.idea-1414.2026-11-19",
+      "comparedSourceIds": [
+        "source.gaps.idea-1414.2026-11-19"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Compared the title, URL and SHA-256 of the downloaded bytes for IDEA statute, 20 U.S.C. § 1414: Evaluations, eligibility determinations, individualized education programs, and educational placements (page last modified November 7, 2019). 4 verbatim excerpt(s) were machine-matched against a text rendering of the downloaded file; nothing outside those excerpts is claimed.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "e3d2c2fd98f1a8e1def3476a448d67178115affe2a855f85fbc7bd3a4aaaca8b",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.source.source.gaps.blueprint.2026-11-19.v1",
+      "entityType": "source",
+      "entityId": "source.gaps.blueprint.2026-11-19",
+      "sourceVersionId": "source.gaps.blueprint.2026-11-19",
+      "comparedSourceIds": [
+        "source.gaps.blueprint.2026-11-19"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Compared the title, URL and SHA-256 of the downloaded bytes for Blueprint for English Learner Success. 2 verbatim excerpt(s) were machine-matched against a text rendering of the downloaded file; nothing outside those excerpts is claimed.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "0f9da1bb15ede16259e720c5af33a7847cfc54580a19ca3a7446d702e860a43c",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.source.source.gaps.eric-ed350885.2026-11-19.v1",
+      "entityType": "source",
+      "entityId": "source.gaps.eric-ed350885.2026-11-19",
+      "sourceVersionId": "source.gaps.eric-ed350885.2026-11-19",
+      "comparedSourceIds": [
+        "source.gaps.eric-ed350885.2026-11-19"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Compared the title, URL and SHA-256 of the downloaded bytes for Myths and Misconceptions about Second Language Learning. ERIC Digest (ED350885, December 1992). 2 verbatim excerpt(s) were machine-matched against a text rendering of the downloaded file; nothing outside those excerpts is claimed.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "bc10e46c7ea040dab1e699fe9156dca31e0c3671643816a04d05e91282d1da8d",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.source.source.gaps.cummins1981.2026-11-19.v1",
+      "entityType": "source",
+      "entityId": "source.gaps.cummins1981.2026-11-19",
+      "sourceVersionId": "source.gaps.cummins1981.2026-11-19",
+      "comparedSourceIds": [
+        "source.gaps.cummins1981.2026-11-19"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Compared the title, URL and SHA-256 of the downloaded bytes for Schooling and Language Minority Students: A Theoretical Framework (ED249773, 1981), chapter by James Cummins on the role of primary language development. 2 verbatim excerpt(s) were machine-matched against a text rendering of the downloaded file; nothing outside those excerpts is claimed.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "6a000652adeaa7a08f34d55adac75cb0e30fefef8dbf5966ebbab74a62f92966",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.source.source.gaps.collier1995.2026-11-19.v1",
+      "entityType": "source",
+      "entityId": "source.gaps.collier1995.2026-11-19",
+      "sourceVersionId": "source.gaps.collier1995.2026-11-19",
+      "comparedSourceIds": [
+        "source.gaps.collier1995.2026-11-19"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Compared the title, URL and SHA-256 of the downloaded bytes for Acquiring a Second Language for School, by Virginia P. Collier. Directions in Language & Education, Vol. 1, No. 4, Fall 1995 (ED394301). 1 verbatim excerpt(s) were machine-matched against a text rendering of the downloaded file; nothing outside those excerpts is claimed.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "143702b8b26cb4e0517dbbc700a024a0f904f4d3378dd563e8b593aacdb3cddf",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.task.task.obj0010.text-discussion-design.v1",
+      "entityType": "task",
+      "entityId": "task.obj0010.text-discussion-design",
+      "sourceVersionId": "source.framework.2026-11-08",
+      "comparedSourceIds": [
+        "source.framework.2026-11-08",
+        "source.obj0010-0013.s12.2026-11-08",
+        "source.obj0004-0006.s5.2026-11-08",
+        "source.obj0004-0006.s2.2026-11-08"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Key (third option) chosen independently by three model solvers that were not shown it (instructor, test-wise and skeptic lenses) and by the orchestrating model before it saw the key.",
+        "A separate model auditor compared the key, all four options and every explanation with the cited excerpts, the official practice-test rationales, existing catalog tasks and the other new checks: passed as written.",
+        "Original four-option practice check bound to mtel56.obj.0010.ds.01. Quotations in the explanations were machine-matched against the cited excerpts. The explanations assign no trait to a language or culture and key no number of years, cut score or evidence rating.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "c562c10b13d64fee7b796449577b3383ae9218738482ff639116ca8129a7429c",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.task.task.obj0010.print-support-oral-retelling.v1",
+      "entityType": "task",
+      "entityId": "task.obj0010.print-support-oral-retelling",
+      "sourceVersionId": "source.framework.2026-11-08",
+      "comparedSourceIds": [
+        "source.framework.2026-11-08",
+        "source.obj0004-0006.s5.2026-11-08"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Key (first option) chosen independently by three model solvers that were not shown it (instructor, test-wise and skeptic lenses) and by the orchestrating model before it saw the key.",
+        "A separate model auditor compared the key, all four options and every explanation with the cited excerpts, the official practice-test rationales, existing catalog tasks and the other new checks: no blocker; 1 minor point(s) raised and resolved by the orchestrating model; the changed fields were then re-audited by another model reviewer: passed.",
+        "Original four-option practice check bound to mtel56.obj.0010.ds.01. Quotations in the explanations were machine-matched against the cited excerpts. The explanations assign no trait to a language or culture and key no number of years, cut score or evidence rating.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "d7e8662388036746d8ac23cd0dfa0a209afd2613e8445c8387ce4233c973e17e",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.task.task.obj0010.classroom-library-selection.v1",
+      "entityType": "task",
+      "entityId": "task.obj0010.classroom-library-selection",
+      "sourceVersionId": "source.framework.2026-11-08",
+      "comparedSourceIds": [
+        "source.framework.2026-11-08",
+        "source.gaps.ela2017.2026-11-19"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Key (fourth option) chosen independently by three model solvers that were not shown it (instructor, test-wise and skeptic lenses) and by the orchestrating model before it saw the key.",
+        "A separate model auditor compared the key, all four options and every explanation with the cited excerpts, the official practice-test rationales, existing catalog tasks and the other new checks: no blocker; 2 minor point(s) raised and resolved by the orchestrating model; the changed fields were then re-audited by another model reviewer: passed.",
+        "Original four-option practice check bound to mtel56.obj.0010.ds.04. Quotations in the explanations were machine-matched against the cited excerpts. The explanations assign no trait to a language or culture and key no number of years, cut score or evidence rating.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "81269e5f36af4e4a3625719510267874c17a0e942ff945545b9fe8c781a61cde",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.task.task.obj0010.metacognitive-awareness-move.v1",
+      "entityType": "task",
+      "entityId": "task.obj0010.metacognitive-awareness-move",
+      "sourceVersionId": "source.framework.2026-11-08",
+      "comparedSourceIds": [
+        "source.framework.2026-11-08",
+        "source.obj0004-0006.s2.2026-11-08"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Key (second option) chosen independently by three model solvers that were not shown it (instructor, test-wise and skeptic lenses) and by the orchestrating model before it saw the key.",
+        "A separate model auditor compared the key, all four options and every explanation with the cited excerpts, the official practice-test rationales, existing catalog tasks and the other new checks: no blocker; 1 minor point(s) raised and resolved by the orchestrating model; the changed fields were then re-audited by another model reviewer: passed.",
+        "Original four-option practice check bound to mtel56.obj.0010.ds.04. Quotations in the explanations were machine-matched against the cited excerpts. The explanations assign no trait to a language or culture and key no number of years, cut score or evidence rating.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "88034f0d087adfc72206a58f211556317ce58a26a64cb2e5dcbe51f8cb9284c3",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.task.task.obj0010.after-think-aloud-modeling.v1",
+      "entityType": "task",
+      "entityId": "task.obj0010.after-think-aloud-modeling",
+      "sourceVersionId": "source.framework.2026-11-08",
+      "comparedSourceIds": [
+        "source.framework.2026-11-08",
+        "source.obj0004-0006.s5.2026-11-08",
+        "source.obj0004-0006.s2.2026-11-08"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Key (first option) chosen independently by three model solvers that were not shown it (instructor, test-wise and skeptic lenses) and by the orchestrating model before it saw the key.",
+        "A separate model auditor compared the key, all four options and every explanation with the cited excerpts, the official practice-test rationales, existing catalog tasks and the other new checks: no blocker; 1 minor point(s) raised and resolved by the orchestrating model; the changed fields were then re-audited by another model reviewer: passed.",
+        "Original four-option practice check bound to mtel56.obj.0010.ds.06. Quotations in the explanations were machine-matched against the cited excerpts. The explanations assign no trait to a language or culture and key no number of years, cut score or evidence rating.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "0c0ee1abec1451024fd85eb2a3ddf456c77a5239a9e9b32cc46a054070915469",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.task.task.obj0010.strategy-for-locating-facts.v1",
+      "entityType": "task",
+      "entityId": "task.obj0010.strategy-for-locating-facts",
+      "sourceVersionId": "source.framework.2026-11-08",
+      "comparedSourceIds": [
+        "source.framework.2026-11-08",
+        "source.gaps.ela2017.2026-11-19"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Key (fourth option) chosen independently by three model solvers that were not shown it (instructor, test-wise and skeptic lenses) and by the orchestrating model before it saw the key.",
+        "A separate model auditor compared the key, all four options and every explanation with the cited excerpts, the official practice-test rationales, existing catalog tasks and the other new checks: passed as written.",
+        "Original four-option practice check bound to mtel56.obj.0010.ds.06. Quotations in the explanations were machine-matched against the cited excerpts. The explanations assign no trait to a language or culture and key no number of years, cut score or evidence rating.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "7d45f8cd8aec9941ee8e8bcac55cf8db04f6be66701b9756af294f2c0459f471",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.task.task.obj0010.poem-text-complexity.v1",
+      "entityType": "task",
+      "entityId": "task.obj0010.poem-text-complexity",
+      "sourceVersionId": "source.framework.2026-11-08",
+      "comparedSourceIds": [
+        "source.framework.2026-11-08",
+        "source.gaps.ela2017.2026-11-19"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Key (second option) chosen independently by three model solvers that were not shown it (instructor, test-wise and skeptic lenses) and by the orchestrating model before it saw the key.",
+        "A separate model auditor compared the key, all four options and every explanation with the cited excerpts, the official practice-test rationales, existing catalog tasks and the other new checks: no blocker; 1 minor point(s) raised and resolved by the orchestrating model; the changed fields were then re-audited by another model reviewer: passed.",
+        "Original four-option practice check bound to mtel56.obj.0010.ds.03. Quotations in the explanations were machine-matched against the cited excerpts. The explanations assign no trait to a language or culture and key no number of years, cut score or evidence rating.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "ebe7a689d202ecd45d3f39559be3e0b5584e53276385cf8370e6441b2274e177",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.task.task.obj0010.fluency-practice-format.v1",
+      "entityType": "task",
+      "entityId": "task.obj0010.fluency-practice-format",
+      "sourceVersionId": "source.framework.2026-11-08",
+      "comparedSourceIds": [
+        "source.framework.2026-11-08",
+        "source.gaps.ela2017.2026-11-19",
+        "source.obj0004-0006.s5.2026-11-08"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Key (third option) chosen independently by three model solvers that were not shown it (instructor, test-wise and skeptic lenses) and by the orchestrating model before it saw the key.",
+        "A separate model auditor compared the key, all four options and every explanation with the cited excerpts, the official practice-test rationales, existing catalog tasks and the other new checks: no blocker; 2 minor point(s) raised and resolved by the orchestrating model; the changed fields were then re-audited by another model reviewer: one further wording point (one clause in one wrong-option explanation was repaired with the re-auditor's exact replacement sentence).",
+        "Original four-option practice check bound to mtel56.obj.0010.ds.05. Quotations in the explanations were machine-matched against the cited excerpts. The explanations assign no trait to a language or culture and key no number of years, cut score or evidence rating.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "1c11cd56286f4cf26087d1b120c1fe6d98af7c00759b962fe094171cae5142ad",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.task.task.obj0011.lab-procedure-feature.v1",
+      "entityType": "task",
+      "entityId": "task.obj0011.lab-procedure-feature",
+      "sourceVersionId": "source.framework.2026-11-08",
+      "comparedSourceIds": [
+        "source.framework.2026-11-08",
+        "source.gaps.ela2017.2026-11-19"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Key (second option) chosen independently by three model solvers that were not shown it (instructor, test-wise and skeptic lenses) and by the orchestrating model before it saw the key.",
+        "A separate model auditor compared the key, all four options and every explanation with the cited excerpts, the official practice-test rationales, existing catalog tasks and the other new checks: passed as written.",
+        "Original four-option practice check bound to mtel56.obj.0011.ds.03. Quotations in the explanations were machine-matched against the cited excerpts. The explanations assign no trait to a language or culture and key no number of years, cut score or evidence rating.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "b6c4693294dd29a85d81576f26225a2e849f24e3ebbacd9748b55e768afca4f5",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.task.task.obj0011.poem-models.v1",
+      "entityType": "task",
+      "entityId": "task.obj0011.poem-models",
+      "sourceVersionId": "source.framework.2026-11-08",
+      "comparedSourceIds": [
+        "source.framework.2026-11-08",
+        "source.gaps.ela2017.2026-11-19",
+        "source.obj0004-0006.s2.2026-11-08"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Key (fourth option) chosen independently by three model solvers that were not shown it (instructor, test-wise and skeptic lenses) and by the orchestrating model before it saw the key; after the last wording edit a further blind model solver chose it again.",
+        "A separate model auditor compared the key, all four options and every explanation with the cited excerpts, the official practice-test rationales, existing catalog tasks and the other new checks: no blocker; 1 minor point(s) raised and resolved by the orchestrating model; the changed fields were then re-audited by another model reviewer: passed.",
+        "Original four-option practice check bound to mtel56.obj.0011.ds.03. Quotations in the explanations were machine-matched against the cited excerpts. The explanations assign no trait to a language or culture and key no number of years, cut score or evidence rating.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "8da41c7271391a9b23874416e4d4ea2832bae599cf993e5eb3b907487dbc0e2e",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.task.task.obj0011.run-on-instruction.v1",
+      "entityType": "task",
+      "entityId": "task.obj0011.run-on-instruction",
+      "sourceVersionId": "source.framework.2026-11-08",
+      "comparedSourceIds": [
+        "source.framework.2026-11-08",
+        "source.gaps.ela2017.2026-11-19",
+        "source.obj0004-0006.s2.2026-11-08"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Key (first option) chosen independently by three model solvers that were not shown it (instructor, test-wise and skeptic lenses) and by the orchestrating model before it saw the key.",
+        "A separate model auditor compared the key, all four options and every explanation with the cited excerpts, the official practice-test rationales, existing catalog tasks and the other new checks: passed as written.",
+        "Original four-option practice check bound to mtel56.obj.0011.ds.04. Quotations in the explanations were machine-matched against the cited excerpts. The explanations assign no trait to a language or culture and key no number of years, cut score or evidence rating.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "8303595783103422c86c8e478b79c98a81aaf5896a6b406cf195e467cdad5020",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.task.task.obj0011.comparison-structure.v1",
+      "entityType": "task",
+      "entityId": "task.obj0011.comparison-structure",
+      "sourceVersionId": "source.framework.2026-11-08",
+      "comparedSourceIds": [
+        "source.framework.2026-11-08",
+        "source.gaps.ela2017.2026-11-19"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Key (third option) chosen independently by three model solvers that were not shown it (instructor, test-wise and skeptic lenses) and by the orchestrating model before it saw the key.",
+        "A separate model auditor compared the key, all four options and every explanation with the cited excerpts, the official practice-test rationales, existing catalog tasks and the other new checks: no blocker; 1 minor point(s) raised and resolved by the orchestrating model; the changed fields were then re-audited by another model reviewer: passed.",
+        "Original four-option practice check bound to mtel56.obj.0011.ds.04. Quotations in the explanations were machine-matched against the cited excerpts. The explanations assign no trait to a language or culture and key no number of years, cut score or evidence rating.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "e17a971ce84e77abed8a72bec1b5277f3889854be4b1608bb12ff750e2f5e347",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.task.task.obj0011.write-to-comprehend.v1",
+      "entityType": "task",
+      "entityId": "task.obj0011.write-to-comprehend",
+      "sourceVersionId": "source.framework.2026-11-08",
+      "comparedSourceIds": [
+        "source.framework.2026-11-08",
+        "source.gaps.ela2017.2026-11-19",
+        "source.obj0004-0006.s5.2026-11-08"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Key (fourth option) chosen independently by three model solvers that were not shown it (instructor, test-wise and skeptic lenses) and by the orchestrating model before it saw the key.",
+        "A separate model auditor compared the key, all four options and every explanation with the cited excerpts, the official practice-test rationales, existing catalog tasks and the other new checks: passed as written.",
+        "Original four-option practice check bound to mtel56.obj.0011.ds.01. Quotations in the explanations were machine-matched against the cited excerpts. The explanations assign no trait to a language or culture and key no number of years, cut score or evidence rating.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "8e6429a1b1ef07796202bc0bace1a7d00d5aab882faeafef3bdfaa2bf74c4a22",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.task.task.obj0011.essay-organization.v1",
+      "entityType": "task",
+      "entityId": "task.obj0011.essay-organization",
+      "sourceVersionId": "source.framework.2026-11-08",
+      "comparedSourceIds": [
+        "source.framework.2026-11-08",
+        "source.obj0004-0006.s3.2026-11-08",
+        "source.gaps.ela2017.2026-11-19",
+        "source.obj0004-0006.s2.2026-11-08"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Key (first option) chosen independently by three model solvers that were not shown it (instructor, test-wise and skeptic lenses) and by the orchestrating model before it saw the key.",
+        "A separate model auditor compared the key, all four options and every explanation with the cited excerpts, the official practice-test rationales, existing catalog tasks and the other new checks: no blocker; 2 minor point(s) raised and resolved by the orchestrating model; the changed fields were then re-audited by another model reviewer: passed.",
+        "Original four-option practice check bound to mtel56.obj.0011.ds.02. Quotations in the explanations were machine-matched against the cited excerpts. The explanations assign no trait to a language or culture and key no number of years, cut score or evidence rating.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "574790355355997150ef8545e2043859fd6539904dd91778802dc2af63574886",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.task.task.obj0011.technology-use.v1",
+      "entityType": "task",
+      "entityId": "task.obj0011.technology-use",
+      "sourceVersionId": "source.framework.2026-11-08",
+      "comparedSourceIds": [
+        "source.framework.2026-11-08",
+        "source.gaps.ela2017.2026-11-19",
+        "source.obj0004-0006.s5.2026-11-08"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Key (third option) chosen independently by three model solvers that were not shown it (instructor, test-wise and skeptic lenses) and by the orchestrating model before it saw the key.",
+        "A separate model auditor compared the key, all four options and every explanation with the cited excerpts, the official practice-test rationales, existing catalog tasks and the other new checks: passed as written.",
+        "Original four-option practice check bound to mtel56.obj.0011.ds.05. Quotations in the explanations were machine-matched against the cited excerpts. The explanations assign no trait to a language or culture and key no number of years, cut score or evidence rating.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "d120b93e26b74f0de115dfdb855d290239b6c43585c3fb68eb8ae7669ed5cbd6",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.task.task.obj0011.writing-method-fit.v1",
+      "entityType": "task",
+      "entityId": "task.obj0011.writing-method-fit",
+      "sourceVersionId": "source.framework.2026-11-08",
+      "comparedSourceIds": [
+        "source.framework.2026-11-08",
+        "source.obj0004-0006.s2.2026-11-08",
+        "source.gaps.ela2017.2026-11-19",
+        "source.obj0004-0006.s5.2026-11-08"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Key (second option) chosen independently by three model solvers that were not shown it (instructor, test-wise and skeptic lenses) and by the orchestrating model before it saw the key.",
+        "A separate model auditor compared the key, all four options and every explanation with the cited excerpts, the official practice-test rationales, existing catalog tasks and the other new checks: no blocker; 3 minor point(s) raised and resolved by the orchestrating model; the changed fields were then re-audited by another model reviewer: passed.",
+        "Original four-option practice check bound to mtel56.obj.0011.ds.06. Quotations in the explanations were machine-matched against the cited excerpts. The explanations assign no trait to a language or culture and key no number of years, cut score or evidence rating.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "74948f89cb81f576d8ed2320498c6485b0c6fc591fdbae06e5d0234043ad3fca",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.task.task.obj0012.framework-anticipated-need.v1",
+      "entityType": "task",
+      "entityId": "task.obj0012.framework-anticipated-need",
+      "sourceVersionId": "source.framework.2026-11-08",
+      "comparedSourceIds": [
+        "source.framework.2026-11-08",
+        "source.gaps.ela2017.2026-11-19"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Key (first option) chosen independently by three model solvers that were not shown it (instructor, test-wise and skeptic lenses) and by the orchestrating model before it saw the key.",
+        "A separate model auditor compared the key, all four options and every explanation with the cited excerpts, the official practice-test rationales, existing catalog tasks and the other new checks: passed as written.",
+        "Original four-option practice check bound to mtel56.obj.0012.ds.01. Quotations in the explanations were machine-matched against the cited excerpts. The explanations assign no trait to a language or culture and key no number of years, cut score or evidence rating.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "09b53afeb566670c40411c0c62e79d825d944044946a42d54b875a92579b99b8",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.task.task.obj0012.content-area-writing-standard.v1",
+      "entityType": "task",
+      "entityId": "task.obj0012.content-area-writing-standard",
+      "sourceVersionId": "source.framework.2026-11-08",
+      "comparedSourceIds": [
+        "source.framework.2026-11-08",
+        "source.gaps.ela2017.2026-11-19"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Key (third option) chosen independently by three model solvers that were not shown it (instructor, test-wise and skeptic lenses) and by the orchestrating model before it saw the key; after the last wording edit a further blind model solver chose it again.",
+        "A separate model auditor compared the key, all four options and every explanation with the cited excerpts, the official practice-test rationales, existing catalog tasks and the other new checks: passed as written; the changed fields were then re-audited by another model reviewer: passed.",
+        "Original four-option practice check bound to mtel56.obj.0012.ds.01. Quotations in the explanations were machine-matched against the cited excerpts. The explanations assign no trait to a language or culture and key no number of years, cut score or evidence rating.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "60c5f821cb925b23fc3a1a19acbb3d8bbaa6219feacfd1bd9b7ac2eaca28f3aa",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.task.task.obj0012.social-instructional-scope.v1",
+      "entityType": "task",
+      "entityId": "task.obj0012.social-instructional-scope",
+      "sourceVersionId": "source.framework.2026-11-08",
+      "comparedSourceIds": [
+        "source.framework.2026-11-08",
+        "source.obj0004-0006.s2.2026-11-08"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Key (second option) chosen independently by three model solvers that were not shown it (instructor, test-wise and skeptic lenses) and by the orchestrating model before it saw the key.",
+        "A separate model auditor compared the key, all four options and every explanation with the cited excerpts, the official practice-test rationales, existing catalog tasks and the other new checks: passed as written.",
+        "Original four-option practice check bound to mtel56.obj.0012.ds.02. Quotations in the explanations were machine-matched against the cited excerpts. The explanations assign no trait to a language or culture and key no number of years, cut score or evidence rating.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "e24f4ffbb8c5a66234d1f48c8b9b466263888c95dffbdeaea787eea3c6ac684a",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.task.task.obj0012.standard-for-language-need.v1",
+      "entityType": "task",
+      "entityId": "task.obj0012.standard-for-language-need",
+      "sourceVersionId": "source.framework.2026-11-08",
+      "comparedSourceIds": [
+        "source.framework.2026-11-08",
+        "source.obj0004-0006.s2.2026-11-08"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Key (fourth option) chosen independently by three model solvers that were not shown it (instructor, test-wise and skeptic lenses) and by the orchestrating model before it saw the key; after the last wording edit a further blind model solver chose it again.",
+        "A separate model auditor compared the key, all four options and every explanation with the cited excerpts, the official practice-test rationales, existing catalog tasks and the other new checks: no blocker; 1 minor point(s) raised and resolved by the orchestrating model; the changed fields were then re-audited by another model reviewer: passed.",
+        "Original four-option practice check bound to mtel56.obj.0012.ds.02. Quotations in the explanations were machine-matched against the cited excerpts. The explanations assign no trait to a language or culture and key no number of years, cut score or evidence rating.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "7ca9b913788aff64d3611eb9fb2ba6c81fe66eef1c9958e695b4d3ca1e7098b5",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.task.task.obj0012.level-descriptions-use.v1",
+      "entityType": "task",
+      "entityId": "task.obj0012.level-descriptions-use",
+      "sourceVersionId": "source.framework.2026-11-08",
+      "comparedSourceIds": [
+        "source.framework.2026-11-08",
+        "source.obj0004-0006.s2.2026-11-08"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Key (third option) chosen independently by three model solvers that were not shown it (instructor, test-wise and skeptic lenses) and by the orchestrating model before it saw the key.",
+        "A separate model auditor compared the key, all four options and every explanation with the cited excerpts, the official practice-test rationales, existing catalog tasks and the other new checks: passed as written.",
+        "Original four-option practice check bound to mtel56.obj.0012.ds.02. Quotations in the explanations were machine-matched against the cited excerpts. The explanations assign no trait to a language or culture and key no number of years, cut score or evidence rating.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "0b21290e75ea5270c3f3f89f92fa384d86519460e18ed0a38f1fff519a03c718",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.task.task.obj0012.language-objective-fit.v1",
+      "entityType": "task",
+      "entityId": "task.obj0012.language-objective-fit",
+      "sourceVersionId": "source.framework.2026-11-08",
+      "comparedSourceIds": [
+        "source.framework.2026-11-08",
+        "source.obj0004-0006.s2.2026-11-08",
+        "source.obj0004-0006.s5.2026-11-08"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Key (second option) chosen independently by three model solvers that were not shown it (instructor, test-wise and skeptic lenses) and by the orchestrating model before it saw the key.",
+        "A separate model auditor compared the key, all four options and every explanation with the cited excerpts, the official practice-test rationales, existing catalog tasks and the other new checks: passed as written.",
+        "Original four-option practice check bound to mtel56.obj.0012.ds.03. Quotations in the explanations were machine-matched against the cited excerpts. The explanations assign no trait to a language or culture and key no number of years, cut score or evidence rating.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "0402917828ab3a261a4d66fa8a77dce931032e539b80723ee5ca32b97bd41a91",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.task.task.obj0012.background-before-reading.v1",
+      "entityType": "task",
+      "entityId": "task.obj0012.background-before-reading",
+      "sourceVersionId": "source.framework.2026-11-08",
+      "comparedSourceIds": [
+        "source.framework.2026-11-08",
+        "source.gaps.ela2017.2026-11-19",
+        "source.obj0004-0006.s5.2026-11-08",
+        "source.obj0004-0006.s2.2026-11-08"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Key (fourth option) chosen independently by three model solvers that were not shown it (instructor, test-wise and skeptic lenses) and by the orchestrating model before it saw the key.",
+        "A separate model auditor compared the key, all four options and every explanation with the cited excerpts, the official practice-test rationales, existing catalog tasks and the other new checks: passed as written.",
+        "Original four-option practice check bound to mtel56.obj.0012.ds.04. Quotations in the explanations were machine-matched against the cited excerpts. The explanations assign no trait to a language or culture and key no number of years, cut score or evidence rating.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "7f685041d303e7078a68c60cbc8e92eee3a048b8fe875b9eb0cdf6f0b00d7c3b",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.task.task.obj0012.supplementary-material-choice.v1",
+      "entityType": "task",
+      "entityId": "task.obj0012.supplementary-material-choice",
+      "sourceVersionId": "source.framework.2026-11-08",
+      "comparedSourceIds": [
+        "source.framework.2026-11-08",
+        "source.gaps.ela2017.2026-11-19",
+        "source.obj0004-0006.s2.2026-11-08"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Key (first option) chosen independently by three model solvers that were not shown it (instructor, test-wise and skeptic lenses) and by the orchestrating model before it saw the key.",
+        "A separate model auditor compared the key, all four options and every explanation with the cited excerpts, the official practice-test rationales, existing catalog tasks and the other new checks: passed as written.",
+        "Original four-option practice check bound to mtel56.obj.0012.ds.05. Quotations in the explanations were machine-matched against the cited excerpts. The explanations assign no trait to a language or culture and key no number of years, cut score or evidence rating.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "2c1971209486dad9b16c45930999da8a7fe8564fea309f584a8f8c4f8dca13c9",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.task.task.obj0001.endorsement-assignment-rule.v1",
+      "entityType": "task",
+      "entityId": "task.obj0001.endorsement-assignment-rule",
+      "sourceVersionId": "source.framework.2026-11-08",
+      "comparedSourceIds": [
+        "source.framework.2026-11-08",
+        "source.gaps.cmr14.2026-11-19",
+        "source.gaps.cmr7-14.2026-11-19"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Key (fourth option) chosen independently by three model solvers that were not shown it (instructor, test-wise and skeptic lenses) and by the orchestrating model before it saw the key.",
+        "A separate model auditor compared the key, all four options and every explanation with the cited excerpts, the official practice-test rationales, existing catalog tasks and the other new checks: no blocker; 4 minor point(s) raised and resolved by the orchestrating model; the changed fields were then re-audited by another model reviewer: passed.",
+        "Original four-option practice check bound to mtel56.obj.0001.ds.02. Quotations in the explanations were machine-matched against the cited excerpts. The explanations assign no trait to a language or culture and key no cut score or evidence rating; the key repeats the one-year period in the regulation's own words (603 CMR 14.07, excerpt CMR14-07-3).",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "49058194767aecad0182bbc33749e14c598c67d7e03e3b0ec3795c02d318d849",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.task.task.obj0001.parent-program-choice.v1",
+      "entityType": "task",
+      "entityId": "task.obj0001.parent-program-choice",
+      "sourceVersionId": "source.framework.2026-11-08",
+      "comparedSourceIds": [
+        "source.framework.2026-11-08",
+        "source.gaps.mgl71a-s5.2026-11-19",
+        "source.gaps.mgl71a-s4.2026-11-19",
+        "source.gaps.acts2002-c386.2026-11-19",
+        "source.gaps.acts2017-c138.2026-11-19"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Key (second option) chosen independently by three model solvers that were not shown it (instructor, test-wise and skeptic lenses) and by the orchestrating model before it saw the key.",
+        "A separate model auditor compared the key, all four options and every explanation with the cited excerpts, the official practice-test rationales, existing catalog tasks and the other new checks: no blocker; 1 minor point(s) raised and resolved by the orchestrating model; the changed fields were then re-audited by another model reviewer: passed.",
+        "Original four-option practice check bound to mtel56.obj.0001.ds.02. Quotations in the explanations were machine-matched against the cited excerpts. The explanations assign no trait to a language or culture and key no number of years, cut score or evidence rating.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "a327c89f1a1bcb42225d94f8b681e10adfcc5efcc83543da1db183fff5359597",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.task.task.obj0001.iep-team-language.v1",
+      "entityType": "task",
+      "entityId": "task.obj0001.iep-team-language",
+      "sourceVersionId": "source.framework.2026-11-08",
+      "comparedSourceIds": [
+        "source.framework.2026-11-08",
+        "source.gaps.idea-1414.2026-11-19",
+        "source.gaps.mgl71b-s3.2026-11-19",
+        "source.obj0004-0006.s7.2026-11-08"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Key (first option) chosen independently by three model solvers that were not shown it (instructor, test-wise and skeptic lenses) and by the orchestrating model before it saw the key.",
+        "A separate model auditor compared the key, all four options and every explanation with the cited excerpts, the official practice-test rationales, existing catalog tasks and the other new checks: no blocker; 1 minor point(s) raised and resolved by the orchestrating model; the changed fields were then re-audited by another model reviewer: passed.",
+        "Original four-option practice check bound to mtel56.obj.0001.ds.02. Quotations in the explanations were machine-matched against the cited excerpts. The explanations assign no trait to a language or culture and key no number of years, cut score or evidence rating.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "c96ab5f64b8bdb14b9f8b84167a5eec51a0ded79ba3a8a0b09d58500d47f5fc4",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.task.task.obj0005.shared-proficiency-planning.v1",
+      "entityType": "task",
+      "entityId": "task.obj0005.shared-proficiency-planning",
+      "sourceVersionId": "source.framework.2026-11-08",
+      "comparedSourceIds": [
+        "source.framework.2026-11-08",
+        "source.gaps.cummins1981.2026-11-19",
+        "source.gaps.ela2017.2026-11-19",
+        "source.obj0004-0006.s2.2026-11-08"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Key (third option) chosen independently by three model solvers that were not shown it (instructor, test-wise and skeptic lenses) and by the orchestrating model before it saw the key.",
+        "A separate model auditor compared the key, all four options and every explanation with the cited excerpts, the official practice-test rationales, existing catalog tasks and the other new checks: no blocker; 1 minor point(s) raised and resolved by the orchestrating model (the one point raised concerned the exposure family of a sibling check and was applied; no wording changed).",
+        "Original four-option practice check bound to mtel56.obj.0005.ds.01. Quotations in the explanations were machine-matched against the cited excerpts. The explanations assign no trait to a language or culture and key no number of years, cut score or evidence rating.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "025d86a4dd2f0de237e2bdd9c81746d543f54d62aca8ec8e136275b0eb0eaf52",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.task.task.obj0005.conversation-to-text-task.v1",
+      "entityType": "task",
+      "entityId": "task.obj0005.conversation-to-text-task",
+      "sourceVersionId": "source.framework.2026-11-08",
+      "comparedSourceIds": [
+        "source.framework.2026-11-08",
+        "source.gaps.cummins1981.2026-11-19",
+        "source.gaps.ela2017.2026-11-19"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Key (second option) chosen independently by three model solvers that were not shown it (instructor, test-wise and skeptic lenses) and by the orchestrating model before it saw the key.",
+        "A separate model auditor compared the key, all four options and every explanation with the cited excerpts, the official practice-test rationales, existing catalog tasks and the other new checks: no blocker; 2 minor point(s) raised and resolved by the orchestrating model; the changed fields were then re-audited by another model reviewer: passed.",
+        "Original four-option practice check bound to mtel56.obj.0005.ds.01. Quotations in the explanations were machine-matched against the cited excerpts. The explanations assign no trait to a language or culture and key no number of years, cut score or evidence rating.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "8875b50a4efceddb1ab0995db3af64ff79751a33768d017ae24594c4607d94b7",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.task.task.obj0005.remark-about-verbs.v1",
+      "entityType": "task",
+      "entityId": "task.obj0005.remark-about-verbs",
+      "sourceVersionId": "source.framework.2026-11-08",
+      "comparedSourceIds": [
+        "source.framework.2026-11-08",
+        "source.obj0004-0006.s2.2026-11-08",
+        "source.gaps.ela2017.2026-11-19",
+        "source.obj0004-0006.s1.2026-11-08"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Key (fourth option) chosen independently by three model solvers that were not shown it (instructor, test-wise and skeptic lenses) and by the orchestrating model before it saw the key.",
+        "A separate model auditor compared the key, all four options and every explanation with the cited excerpts, the official practice-test rationales, existing catalog tasks and the other new checks: no blocker; 1 minor point(s) raised and resolved by the orchestrating model; the changed fields were then re-audited by another model reviewer: passed.",
+        "Original four-option practice check bound to mtel56.obj.0005.ds.03. Quotations in the explanations were machine-matched against the cited excerpts. The explanations assign no trait to a language or culture and key no number of years, cut score or evidence rating.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "5d5edfde3e45f959e1f614214b6913c4dae8d68bbbc8c1a1c96dc0bb2e74f8ae",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.task.task.obj0005.newcomers-scheduled-apart.v1",
+      "entityType": "task",
+      "entityId": "task.obj0005.newcomers-scheduled-apart",
+      "sourceVersionId": "source.framework.2026-11-08",
+      "comparedSourceIds": [
+        "source.framework.2026-11-08",
+        "source.gaps.collier1995.2026-11-19",
+        "source.obj0001.s7.2026-11-08",
+        "source.obj0004-0006.s2.2026-11-08"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Key (first option) chosen independently by three model solvers that were not shown it (instructor, test-wise and skeptic lenses) and by the orchestrating model before it saw the key.",
+        "A separate model auditor compared the key, all four options and every explanation with the cited excerpts, the official practice-test rationales, existing catalog tasks and the other new checks: passed as written.",
+        "Original four-option practice check bound to mtel56.obj.0005.ds.05. Quotations in the explanations were machine-matched against the cited excerpts. The explanations assign no trait to a language or culture and key no number of years, cut score or evidence rating.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "e6075be5f90e8f0a356219d5d874924c6569debde09dea15c9615039f1278a87",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.task.task.obj0006.vocabulary-role-content.v1",
+      "entityType": "task",
+      "entityId": "task.obj0006.vocabulary-role-content",
+      "sourceVersionId": "source.framework.2026-11-08",
+      "comparedSourceIds": [
+        "source.framework.2026-11-08",
+        "source.obj0004-0006.s6.2026-11-08",
+        "source.obj0004-0006.s5.2026-11-08"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Key (third option) chosen independently by three model solvers that were not shown it (instructor, test-wise and skeptic lenses) and by the orchestrating model before it saw the key.",
+        "A separate model auditor compared the key, all four options and every explanation with the cited excerpts, the official practice-test rationales, existing catalog tasks and the other new checks: passed as written.",
+        "Original four-option practice check bound to mtel56.obj.0006.ds.02. Quotations in the explanations were machine-matched against the cited excerpts. The explanations assign no trait to a language or culture and key no number of years, cut score or evidence rating.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "23ac6f8885fad035e1b1c83369b35116e88f0a8c2d93c933cf613b9539134b58",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.task.task.obj0006.word-wall-use.v1",
+      "entityType": "task",
+      "entityId": "task.obj0006.word-wall-use",
+      "sourceVersionId": "source.framework.2026-11-08",
+      "comparedSourceIds": [
+        "source.framework.2026-11-08",
+        "source.obj0004-0006.s5.2026-11-08"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Key (first option) chosen independently by three model solvers that were not shown it (instructor, test-wise and skeptic lenses) and by the orchestrating model before it saw the key.",
+        "A separate model auditor compared the key, all four options and every explanation with the cited excerpts, the official practice-test rationales, existing catalog tasks and the other new checks: passed as written.",
+        "Original four-option practice check bound to mtel56.obj.0006.ds.06. Quotations in the explanations were machine-matched against the cited excerpts. The explanations assign no trait to a language or culture and key no number of years, cut score or evidence rating.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "8bc03610c0ad746a28a94352425f675a71906b8a3c1a574d90793d364a22bcc3",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.task.task.obj0006.word-guess-routine.v1",
+      "entityType": "task",
+      "entityId": "task.obj0006.word-guess-routine",
+      "sourceVersionId": "source.framework.2026-11-08",
+      "comparedSourceIds": [
+        "source.framework.2026-11-08",
+        "source.obj0004-0006.s5.2026-11-08"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Key (fourth option) chosen independently by three model solvers that were not shown it (instructor, test-wise and skeptic lenses) and by the orchestrating model before it saw the key; after the last wording edit a further blind model solver chose it again.",
+        "A separate model auditor compared the key, all four options and every explanation with the cited excerpts, the official practice-test rationales, existing catalog tasks and the other new checks: passed as written; the changed fields were then re-audited by another model reviewer: passed.",
+        "Original four-option practice check bound to mtel56.obj.0006.ds.06. Quotations in the explanations were machine-matched against the cited excerpts. The explanations assign no trait to a language or culture and key no number of years, cut score or evidence rating.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "7d06719821f37c88bc1a71979bed405ce434b49b9f0a1f362059a8f9d0e1880f",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.task.task.obj0007.group-role-exemption.v1",
+      "entityType": "task",
+      "entityId": "task.obj0007.group-role-exemption",
+      "sourceVersionId": "source.framework.2026-11-08",
+      "comparedSourceIds": [
+        "source.framework.2026-11-08",
+        "source.gaps.blueprint.2026-11-19",
+        "source.obj0004-0006.s5.2026-11-08",
+        "source.obj0004-0006.s2.2026-11-08"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Key (second option) chosen independently by three model solvers that were not shown it (instructor, test-wise and skeptic lenses) and by the orchestrating model before it saw the key; after the last wording edit a further blind model solver chose it again.",
+        "A separate model auditor compared the key, all four options and every explanation with the cited excerpts, the official practice-test rationales, existing catalog tasks and the other new checks: no blocker; 1 major and 3 minor point(s) raised and resolved by the orchestrating model; the changed fields were then re-audited by another model reviewer: one further wording point (one clause in one wrong-option explanation was repaired with the re-auditor's exact replacement sentence).",
+        "Original four-option practice check bound to mtel56.obj.0007.ds.04. Quotations in the explanations were machine-matched against the cited excerpts. The explanations assign no trait to a language or culture and key no number of years, cut score or evidence rating.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "0d7838dda556b126a3fd985f07bcf61b3546002beb2de4d354c564793ccbe33a",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.task.task.obj0007.effort-standard.v1",
+      "entityType": "task",
+      "entityId": "task.obj0007.effort-standard",
+      "sourceVersionId": "source.framework.2026-11-08",
+      "comparedSourceIds": [
+        "source.framework.2026-11-08",
+        "source.gaps.cmr35-03.2026-11-19",
+        "source.gaps.blueprint.2026-11-19",
+        "source.obj0004-0006.s2.2026-11-08",
+        "source.obj0004-0006.s5.2026-11-08"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Key (first option) chosen independently by three model solvers that were not shown it (instructor, test-wise and skeptic lenses) and by the orchestrating model before it saw the key.",
+        "A separate model auditor compared the key, all four options and every explanation with the cited excerpts, the official practice-test rationales, existing catalog tasks and the other new checks: passed as written.",
+        "Original four-option practice check bound to mtel56.obj.0007.ds.04. Quotations in the explanations were machine-matched against the cited excerpts. The explanations assign no trait to a language or culture and key no number of years, cut score or evidence rating.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "6cf4d2543fc403435241c4abeffe87c51b0593cb35ec253a22d08217ebe714c5",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.task.task.obj0008.text-comprehension-gap.v1",
+      "entityType": "task",
+      "entityId": "task.obj0008.text-comprehension-gap",
+      "sourceVersionId": "source.framework.2026-11-08",
+      "comparedSourceIds": [
+        "source.framework.2026-11-08",
+        "source.gaps.eric-ed350885.2026-11-19",
+        "source.obj0004-0006.s2.2026-11-08",
+        "source.gaps.cmr7-08.2026-11-19"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Key (third option) chosen independently by three model solvers that were not shown it (instructor, test-wise and skeptic lenses) and by the orchestrating model before it saw the key.",
+        "A separate model auditor compared the key, all four options and every explanation with the cited excerpts, the official practice-test rationales, existing catalog tasks and the other new checks: no blocker; 1 major and 2 minor point(s) raised and resolved by the orchestrating model; the changed fields were then re-audited by another model reviewer: passed.",
+        "Original four-option practice check bound to mtel56.obj.0008.ds.02. Quotations in the explanations were machine-matched against the cited excerpts. The explanations assign no trait to a language or culture and key no number of years, cut score or evidence rating.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "f9666dbac955127378e61cd341329412e763d663d7f803b53c0edf046680abd8",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.task.task.obj0008.iep-language-needs.v1",
+      "entityType": "task",
+      "entityId": "task.obj0008.iep-language-needs",
+      "sourceVersionId": "source.framework.2026-11-08",
+      "comparedSourceIds": [
+        "source.framework.2026-11-08",
+        "source.obj0004-0006.s7.2026-11-08",
+        "source.gaps.ela2017.2026-11-19"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "Key (fourth option) chosen independently by three model solvers that were not shown it (instructor, test-wise and skeptic lenses) and by the orchestrating model before it saw the key.",
+        "A separate model auditor compared the key, all four options and every explanation with the cited excerpts, the official practice-test rationales, existing catalog tasks and the other new checks: no blocker; 4 minor point(s) raised and resolved by the orchestrating model; the changed fields were then re-audited by another model reviewer: passed.",
+        "Original four-option practice check bound to mtel56.obj.0008.ds.02. Quotations in the explanations were machine-matched against the cited excerpts. The explanations assign no trait to a language or culture and key no number of years, cut score or evidence rating.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "87d0ab694da1691013c24a6bf3a968d9cfbe80b1f0f6226d33779ce422ddb902",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.card.card.obj0002.el-status-and-disability.v1.v1",
+      "entityType": "card",
+      "entityId": "card.obj0002.el-status-and-disability.v1",
+      "sourceVersionId": "source.obj0001.s9.2026-11-08",
+      "comparedSourceIds": [
+        "source.obj0001.s9.2026-11-08"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "A separate model auditor compared the back word by word with the cited excerpt in its source and with the official practice-test positions for this objective: passed as written.",
+        "Recall support only: no learner evidence or objective completion, no fee, testing time or number of years, and no trait assigned to a language or culture.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "251e608d997a4ebd846a82d8f79626b5b3bafa6cdd017231d979270a72b8fd0f",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.card.card.obj0002.slife-implications.v1.v1",
+      "entityType": "card",
+      "entityId": "card.obj0002.slife-implications.v1",
+      "sourceVersionId": "source.obj0002-0003.s4.2026-11-08",
+      "comparedSourceIds": [
+        "source.obj0002-0003.s4.2026-11-08"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "A separate model auditor compared the back word by word with the cited excerpt in its source and with the official practice-test positions for this objective: passed as written.",
+        "Recall support only: no learner evidence or objective completion, no fee, testing time or number of years, and no trait assigned to a language or culture.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "e752e5c29808698f90a3e5ad0ee522228d87a69ea089ff50b3b630d9b9150995",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.card.card.obj0002.cultures-as-resources.v1.v1",
+      "entityType": "card",
+      "entityId": "card.obj0002.cultures-as-resources.v1",
+      "sourceVersionId": "source.obj0004-0006.s3.2026-11-08",
+      "comparedSourceIds": [
+        "source.obj0004-0006.s3.2026-11-08"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "A separate model auditor compared the back word by word with the cited excerpt in its source and with the official practice-test positions for this objective: passed as written.",
+        "Recall support only: no learner evidence or objective completion, no fee, testing time or number of years, and no trait assigned to a language or culture.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "ef690f99148a79b8c7e47c376e6c222acaf2b96aaabe9385a29ad02261bdcb02",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.card.card.obj0003.language-mixing-purposes.v1.v1",
+      "entityType": "card",
+      "entityId": "card.obj0003.language-mixing-purposes.v1",
+      "sourceVersionId": "source.obj0004-0006.s2.2026-11-08",
+      "comparedSourceIds": [
+        "source.obj0004-0006.s2.2026-11-08"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "A separate model auditor compared the back word by word with the cited excerpt in its source and with the official practice-test positions for this objective: one wording point raised and repaired; the shortened back was re-audited by another model reviewer and passed.",
+        "Recall support only: no learner evidence or objective completion, no fee, testing time or number of years, and no trait assigned to a language or culture.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "33bdae46ef0bec3a51d6b78e0811b45567d72b86a9cb92eb7bec18e1e6f3bda8",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.card.card.obj0003.first-family-meeting.v1.v1",
+      "entityType": "card",
+      "entityId": "card.obj0003.first-family-meeting.v1",
+      "sourceVersionId": "source.obj0002-0003.s7.2026-11-08",
+      "comparedSourceIds": [
+        "source.obj0002-0003.s7.2026-11-08"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "A separate model auditor compared the back word by word with the cited excerpt in its source and with the official practice-test positions for this objective: passed as written.",
+        "Recall support only: no learner evidence or objective completion, no fee, testing time or number of years, and no trait assigned to a language or culture.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "9b62070ca1d4a5db03702351ac0478a42d1ac8dd24952935897cb1978e5b4b6c",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.practice-gaps-2026-11.card.card.obj0003.first-language-reading-at-home.v1.v1",
+      "entityType": "card",
+      "entityId": "card.obj0003.first-language-reading-at-home.v1",
+      "sourceVersionId": "source.obj0002-0003.s8.2026-11-08",
+      "comparedSourceIds": [
+        "source.obj0002-0003.s8.2026-11-08"
+      ],
+      "reviewerKind": "model",
+      "reviewerLabel": "Claude (model) orchestrated comparison: separate author, blind-solver and auditor agents",
+      "checks": [
+        "A separate model auditor compared the back word by word with the cited excerpt in its source and with the official practice-test positions for this objective: passed as written.",
+        "Recall support only: no learner evidence or objective completion, no fee, testing time or number of years, and no trait assigned to a language or culture.",
+        "Retrieved by Claude (an AI model) on 2026-11-19, America/New_York, from the recorded URLs; the user supplied no source packet for this slice. SHA-256 values were computed from the downloaded bytes, and each excerpt recorded for a new source was machine-matched verbatim against a text rendering of the downloaded file. Existing catalog snapshots are reused unchanged by source id. Model comparison only; not human review.",
+        "Model comparison only: separate model reviewers answered each check without seeing its key and audited each explanation against the cited excerpts. This is not human review, legal advice, full-document review, eligibility certification, official scoring or evidence of learner mastery."
+      ],
+      "payloadSha256": "e6a7be68f19325a1032abda67f3aef3ea7343227ffbaefbe35b2c09a3adb6167",
+      "createdAt": "2026-11-20T14:43:06.707Z"
+    }
+  ]
+}

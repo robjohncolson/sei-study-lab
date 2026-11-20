@@ -339,7 +339,7 @@ test('offline append recipe is idempotent and refuses stale reviews and same-key
   const dir = mkdtempSync(resolve(root, '.authoring-789-'));
   if (!realpathSync(dir).startsWith(root + sep)) throw new Error('Unsafe source-only cleanup target');
   try {
-    const names = ['author-seed.ts', ...['obj0001', 'obj0002-0003', 'obj0004-0006', 'obj0007-0009', 'obj0010-0013'].flatMap(prefix => [`${prefix}-sources.json`, `${prefix}-module.json`, `${prefix}-review.json`])];
+    const names = ['author-seed.ts', ...['obj0001', 'obj0002-0003', 'obj0004-0006', 'obj0007-0009', 'obj0010-0013', 'practice-gaps-2026-11'].flatMap(prefix => [`${prefix}-sources.json`, `${prefix}-module.json`, `${prefix}-review.json`])];
     for (const name of names) copyFileSync(resolve('content', name), resolve(dir, name));
     const path = resolve(dir, 'catalog.json');
     writeFileSync(path, JSON.stringify(baseline, null, 2) + '\n');

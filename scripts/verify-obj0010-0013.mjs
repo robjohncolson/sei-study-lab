@@ -21,7 +21,7 @@ const checks = module.tasks.filter(t => t.kind === 'mc');
 const cases = module.tasks.filter(t => t.kind === 'case');
 const writing = module.tasks.find(t => t.kind === 'writing');
 const mentor = module.mentorTexts[0];
-const bindings = SOURCE_COVERAGE_CONTRACT.slice(baselineContract.length);
+const bindings = SOURCE_COVERAGE_CONTRACT.slice(baselineContract.length, baselineContract.length + 27);
 const task = suffix => module.tasks.find(t => t.id === `task.${suffix}`);
 const selected = item => item.options.find(o => item.answerKey.accepted.includes(o.id)).text;
 const canonical = value => JSON.stringify(value, (_key, v) => v && typeof v === 'object' && !Array.isArray(v)
@@ -60,8 +60,8 @@ test('e4b8bab fixtures preserve every earlier entity byte, order and coverage sc
   for (const [key, rows] of Object.entries(baseline)) {
     assert.equal(JSON.stringify(Array.isArray(rows) ? catalog[key].slice(0, rows.length) : catalog[key]), JSON.stringify(rows), key);
     if (key in additions) {
-      assert.deepEqual(catalog[key].slice(rows.length), additions[key], key);
-      assert.equal(catalog[key].length, rows.length + additions[key].length, key);
+      assert.deepEqual(catalog[key].slice(rows.length, rows.length + additions[key].length), additions[key], key);
+      assert.equal(catalog[key].slice(0, rows.length + additions[key].length).length, rows.length + additions[key].length, key);
     } else assert.deepEqual(catalog[key], rows, key);
   }
   assert.deepEqual(catalog.tasks.filter(t => baseline.tasks.some(old => old.kind === 'writing' && old.id === t.id)), baseline.tasks.filter(t => t.kind === 'writing'));
@@ -351,7 +351,7 @@ test('append recipe preserves baseline, is idempotent and rejects mentor/task/re
   const dir = mkdtempSync(resolve(root, '.authoring-1013-'));
   if (!realpathSync(dir).startsWith(root + sep)) throw new Error('Unsafe source-only cleanup target');
   try {
-    const prefixes = ['obj0001', 'obj0002-0003', 'obj0004-0006', 'obj0007-0009', 'obj0010-0013'];
+    const prefixes = ['obj0001', 'obj0002-0003', 'obj0004-0006', 'obj0007-0009', 'obj0010-0013', 'practice-gaps-2026-11'];
     const names = ['author-seed.ts', ...prefixes.flatMap(prefix => [`${prefix}-sources.json`, `${prefix}-module.json`, `${prefix}-review.json`])];
     for (const name of names) copyFileSync(resolve('content', name), resolve(dir, name));
     const path = resolve(dir, 'catalog.json');

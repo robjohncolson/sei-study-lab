@@ -19,7 +19,7 @@ const checks = module.tasks.filter(t => t.kind === 'mc');
 const cases = module.tasks.filter(t => t.kind === 'case');
 const writing = module.tasks.find(t => t.kind === 'writing')!;
 const mentor = module.mentorTexts[0];
-const bindings = SOURCE_COVERAGE_CONTRACT.slice(baseContract.length);
+const bindings = SOURCE_COVERAGE_CONTRACT.slice(baseContract.length, baseContract.length + 27);
 const task = (suffix: string) => module.tasks.find(t => t.id === `task.${suffix}`)!;
 const empty = (): PlannerState => ({attempts: [], judgments: [], evidenceEvents: [], drafts: []});
 const stores: SeiStore[] = [];
@@ -261,14 +261,14 @@ describe('Objectives 0010-0013 append-only curriculum and rubric-bound practice'
       expectedVersion: first.version, clientNow: queue.serverNow, startedAt: queue.serverNow,
       revealedAt: queue.serverNow, revealed: true, response, hintCount: 0, assistance: [], rating: 3});
     const history = s.native.history();
-    Object.assign(live, structuredClone(catalog));
+    Object.assign(live, structuredClone({...catalog, cards: catalog.cards.slice(0, baseline.cards.length + module.cards.length)}));
     expect(s.native.initialize()).toEqual({initialized: module.cards.length});
     expect(s.native.initialize()).toEqual({initialized: 0});
     s.native.rebuild();
     const after = s.native.history();
     expect(after.slice(0, history.length)).toEqual(history);
     expect(after.find(event => event.kind === 'review')?.request).toMatchObject({response});
-    expect(after.filter(event => event.kind === 'init')).toHaveLength(catalog.cards.length);
+    expect(after.filter(event => event.kind === 'init')).toHaveLength(baseline.cards.length + module.cards.length);
     expect(s.state()).toMatchObject({attempts: [], judgments: [], evidenceEvents: []});
   });
 });

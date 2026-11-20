@@ -114,7 +114,8 @@ test('coverage v2 explicitly binds the new module with valid lesson fingerprints
   assert.equal(legacy.length, 11);
   assert.equal(new Set(legacy.map(b => b.statementId)).size, 9);
   assert.ok(SOURCE_COVERAGE_CONTRACT.every(b => b.remainingGap.length > 0));
-  assert.equal(SOURCE_COVERAGE_CONTRACT.some(b => b.statementId === 'mtel56.obj.0001.ds.02'), false);
+  const law = SOURCE_COVERAGE_CONTRACT.filter(b => b.statementId === 'mtel56.obj.0001.ds.02');
+  assert.ok(law.every(b => b.lessons.length === 0 && b.tasks.every(t => !module.tasks.some(old => old.id === t.taskId))), 'the law statement stays practice-only and outside this module');
   for (const b of SOURCE_COVERAGE_CONTRACT) {
     for (const ref of b.lessons) {
       const l = catalog.lessons.find(l => l.id === ref.lessonId);

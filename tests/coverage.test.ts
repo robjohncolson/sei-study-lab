@@ -18,7 +18,8 @@ const event = (attemptId: string, skillId = 'sei.skill.shared-responsibility') =
   ({id: `event-${attemptId}`, attemptId, judgmentId: `judgment-${attemptId}`, skillId, eligible: true});
 const history = (attempts: CoverageState['attempts'], incorrect: string[] = []): CoverageState =>
   ({attempts, judgments: attempts.map(a => judgment(a.id, incorrect.includes(a.id) ? 'incorrect' : 'correct')), evidenceEvents: attempts.map(a => event(a.id))});
-const row = (state: CoverageState, id = sharedStatement, c = catalog) => deriveCoverage(c, state).statements.find(s => s.statementId === id)!;
+const priorContract = SOURCE_COVERAGE_CONTRACT.slice(0, 100);
+const row = (state: CoverageState, id = sharedStatement, c = catalog, contract = SOURCE_COVERAGE_CONTRACT) => deriveCoverage(c, state, contract).statements.find(s => s.statementId === id)!;
 const empty: CoverageState = {attempts: [], judgments: [], evidenceEvents: []};
 
 describe('source-backed statement coverage contract', () => {
@@ -54,13 +55,15 @@ describe('source-backed statement coverage contract', () => {
     expect(policy.gaps.join(' ')).toContain('reclassification');
     expect(policy.partialInstruction.map(l => l.lessonId)).toContain('lesson.obj0001.identification-shared.v1');
     expect(policy.partialInstruction.map(l => l.lessonId)).not.toContain('lesson.current-former');
-    expect(row(empty, 'mtel56.obj.0001.ds.02').reviewedPractice).toEqual([]);
+    expect(row(empty, 'mtel56.obj.0001.ds.02', catalog, priorContract).reviewedPractice).toEqual([]);
+    expect(row(empty, 'mtel56.obj.0001.ds.02')).toMatchObject({partialInstruction: [], complete: false, needsRecheck: false});
+    expect(row(empty, 'mtel56.obj.0001.ds.02').reviewedPractice.map(t => t.taskId)).toEqual(['task.obj0001.endorsement-assignment-rule', 'task.obj0001.iep-team-language', 'task.obj0001.parent-program-choice']);
     expect(row(empty, 'mtel56.obj.0009.ds.04').gaps.join(' ')).toContain('ACCESS/MCAS');
     expect(row(empty, INTEGRATION_REFERRAL_ID).gaps.join(' ')).toContain('official Parts II–V');
   });
 
   it('adds reviewed partial Objective 0001 practice without claiming legal or objective completion', () => {
-    const report = deriveCoverage(catalog);
+    const report = deriveCoverage(catalog, empty, priorContract);
     const policy = row(empty, 'mtel56.obj.0001.ds.03');
     const shared = row(empty);
     expect(shared.reviewedPractice.map(t => t.taskId)).toContain('task.obj0001.shared-services');
@@ -73,7 +76,8 @@ describe('source-backed statement coverage contract', () => {
       expect(policy.reviewedPractice.map(t => t.taskId)).toContain(`task.obj0001.${suffix}`);
     }
     expect(report.objectives.find(o => o.objectiveId === 'mtel56.obj.0001')).toMatchObject({partialInstructionCount: 2, reviewedPracticeCount: 2, independentEvidenceCount: 0, complete: false});
-    expect(row(empty, 'mtel56.obj.0001.ds.02')).toMatchObject({partialInstruction: [], reviewedPractice: [], complete: false});
+    expect(row(empty, 'mtel56.obj.0001.ds.02', catalog, priorContract)).toMatchObject({partialInstruction: [], reviewedPractice: [], complete: false});
+    expect(deriveCoverage(catalog).objectives.find(o => o.objectiveId === 'mtel56.obj.0001')).toMatchObject({partialInstructionCount: 2, reviewedPracticeCount: 3, independentEvidenceCount: 0, complete: false});
   });
 
   it('never turns a broad skill alignment into statement instruction or evidence', () => {

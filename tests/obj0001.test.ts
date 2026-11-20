@@ -13,7 +13,7 @@ const base = readBaselineCatalog();
 const moduleLessonId = 'lesson.obj0001.identification-shared.v1';
 const taskId = (suffix: string) => `task.obj0001.${suffix}`;
 const sourceId = (n: number) => `source.obj0001.s${n}.2026-11-08`;
-const newTasks = catalog.tasks.filter(t => t.id.startsWith('task.obj0001.'));
+const newTasks = catalog.tasks.slice(base.tasks.length, base.tasks.length + 8);
 const newSources = catalog.sources.filter(s => s.id.startsWith('source.obj0001.'));
 const standalone = newTasks.filter(t => t.kind === 'mc' || t.kind === 'short');
 const task = (suffix: string) => newTasks.find(t => t.id === taskId(suffix))!;
@@ -52,7 +52,8 @@ describe('Objective 0001 supplied-packet curriculum boundaries', () => {
     expect(catalog.statements).toHaveLength(60);
     // Preserve the exact first-wave count while permitting later additive slices.
     expect(catalog.lessons.filter(l => base.lessons.some(old => old.id === l.id) || l.id === moduleLessonId)).toHaveLength(base.lessons.length + 1);
-    expect(catalog.tasks.filter(t => base.tasks.some(old => old.id === t.id) || t.id.startsWith('task.obj0001.'))).toHaveLength(base.tasks.length + 8);
+    expect(newTasks.every(t => t.id.startsWith('task.obj0001.') && t.lessonId === moduleLessonId)).toBe(true);
+    expect(catalog.tasks.slice(0, base.tasks.length + 8).filter(t => base.tasks.some(old => old.id === t.id) || t.id.startsWith('task.obj0001.'))).toHaveLength(base.tasks.length + 8);
   });
 
   it('provides exactly seven conceptual families and one separate unfamiliar case', () => {
@@ -134,7 +135,7 @@ describe('Objective 0001 supplied-packet curriculum boundaries', () => {
     const scopes = report.statements.filter(s => ['mtel56.obj.0001.ds.01', 'mtel56.obj.0001.ds.03'].includes(s.statementId));
     expect(scopes.every(s => s.partialInstruction.some(l => l.lessonId === moduleLessonId))).toBe(true);
     for (const item of newTasks) expect(scopes.some(s => s.reviewedPractice.some(p => p.taskId === item.id))).toBe(true);
-    expect(report.statements.find(s => s.statementId === 'mtel56.obj.0001.ds.02')!.reviewedPractice).toEqual([]);
+    expect(report.statements.find(s => s.statementId === 'mtel56.obj.0001.ds.02')!.reviewedPractice.filter(p => newTasks.some(t => t.id === p.taskId))).toEqual([]);
     const lesson = catalog.lessons.find(l => l.id === moduleLessonId)!;
     expect(lesson.body).toMatch(/guided/i);
     expect(lesson.body).toMatch(/not independent/i);

@@ -279,7 +279,7 @@ test('Objective 0001 lesson opens its own checks without treating guided practic
   const service=await mockDesk(page);
   const lessonId='lesson.obj0001.identification-shared.v1';
   const moduleTasks=catalog.tasks.filter(t=>t.lessonId===lessonId);
-  expect(moduleTasks).toHaveLength(8);
+  expect(moduleTasks.length).toBeGreaterThanOrEqual(8);
   await page.goto('/');
   await page.getByRole('button',{name:'Learn & practice',exact:false}).click();
   await page.getByLabel('Short lesson',{exact:true}).selectOption(lessonId);
@@ -287,7 +287,7 @@ test('Objective 0001 lesson opens its own checks without treating guided practic
   await expect(lesson).toContainText(/guided/i);
   await expect(lesson).toContainText('create no attempts or independent evidence');
   const checks=page.getByRole('navigation',{name:'Checks for this lesson',exact:true});
-  await expect(checks.getByRole('button')).toHaveCount(8);
+  await expect(checks.getByRole('button')).toHaveCount(moduleTasks.length);
   await expect(page.getByRole('button',{name:'Save draft now',exact:true})).toBeEnabled();
   await lesson.getByRole('button',{name:'Try a related check',exact:true}).click();
   await expect(page.locator('.practice-card h2')).toHaveText(moduleTasks[0]!.title);
