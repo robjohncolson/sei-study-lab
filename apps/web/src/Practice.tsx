@@ -2,7 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { getReadiness } from '../../../packages/shared/src/index';
 import {
   PRACTICE_AI_PRIVACY_NOTICE,
+  PRACTICE_FOLLOWUP_MAX_HISTORY_MESSAGES,
+  PRACTICE_FOLLOWUP_MAX_QUESTION_CHARS,
   PRACTICE_VERDICT_LABELS,
+  type PracticeFollowupResult,
+  type PracticeFollowupTurn,
   type PracticeVerdict,
 } from '../../../packages/shared/src/practice-feedback';
 import { api, printable } from './api';
@@ -421,6 +425,12 @@ type PracticeCoachingState = {
   warning?: string;
 };
 
+const FOLLOWUP_STARTERS = [
+  'Why does this distinction matter in class?',
+  'Give me a concrete classroom example',
+  'How is this different from a common misconception?',
+] as const;
+
 type PracticePreviewState = {
   key: string;
   value?: PracticeFeedbackPreview;
@@ -555,9 +565,15 @@ function PracticeCard({
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState('');
   const [aiCoaching, setAiCoaching] = useState<PracticeCoachingState | null>(null);
+  const [followupMessages, setFollowupMessages] = useState<PracticeFollowupTurn[]>([]);
+  const [followupInput, setFollowupInput] = useState('');
+  const [followupBusy, setFollowupBusy] = useState(false);
+  const [followupError, setFollowupError] = useState('');
+  const [followupConsentVisible, setFollowupConsentVisible] = useState(false);
   const submission = useRef<Promise<void> | null>(null);
   const mounted = useRef(true);
   const coachingRequestId = useRef(0);
+  const followupRequestId = useRef(0);
   const previewRef = useRef<PracticePreviewState | null>(null);
 
   useEffect(() => {
@@ -567,8 +583,10 @@ function PracticeCard({
     };
   }, []);
 
+  const needsAiStatus = (aiEligibleTask || feedback !== null) && aiStatus === null;
+
   useEffect(() => {
-    if (!aiEligibleTask) return;
+    if (!needsAiStatus) return;
     let cancelled = false;
     void api<Partial<PracticeFeedbackStatus>>('/practice-feedback/status')
       .then(result => {
@@ -597,7 +615,13 @@ function PracticeCard({
     return () => {
       cancelled = true;
     };
-  }, [aiEligibleTask, task.id, task.version]);
+  }, [needsAiStatus, task.id, task.version]);
+
+  useEffect(() => {
+    if (feedback !== null && aiStatus?.available && !aiConsent) {
+      setFollowupConsentVisible(true);
+    }
+  }, [feedback, aiStatus?.available, aiConsent]);
 
   useEffect(() => {
     if (previewOpen && !answer.trim()) setPreviewOpen(false);
@@ -648,6 +672,91 @@ function PracticeCard({
 
   const save = () => {
     void draft.flush().catch(() => {});
+  };
+
+  const resetFollowup = () => {
+    followupRequestId.current++;
+    setFollowupMessages([]);
+    setFollowupInput('');
+    setFollowupError('');
+    setFollowupBusy(false);
+    setFollowupConsentVisible(false);
+  };
+
+  const updateAiConsent = (consent: boolean) => {
+    try {
+      sessionStorage.setItem(PRACTICE_AI_CONSENT_KEY, String(consent));
+      setAiConsent(consent);
+      setFollowupError('');
+    } catch {
+      setAiConsent(false);
+      const msg = 'Session consent could not be saved.';
+      setAiError(msg);
+      setFollowupError(msg);
+    }
+  };
+
+  const sendFollowup = async (questionOverride?: string) => {
+    const trimmedQuestion = (questionOverride ?? followupInput).trim();
+    if (
+      !aiConsent ||
+      !aiStatus?.available ||
+      followupBusy ||
+      !trimmedQuestion ||
+      followupMessages.length >= PRACTICE_FOLLOWUP_MAX_HISTORY_MESSAGES
+    ) {
+      return;
+    }
+    const reqId = ++followupRequestId.current;
+    const initialFeedbackText =
+      typeof feedback === 'object' && feedback !== null && 'feedback' in feedback && (feedback as { feedback: unknown }).feedback != null
+        ? String((feedback as { feedback: unknown }).feedback).slice(0, 2000)
+        : undefined;
+    setFollowupBusy(true);
+    setFollowupError('');
+    try {
+      const result = await timedPracticeCheck(async waiting => {
+        const res = await api<Partial<PracticeFollowupResult>>('/practice-feedback/followup', 'POST', {
+          taskId: task.id,
+          taskVersion: task.version,
+          submittedAnswer: submittedResponse || answer,
+          ...(initialFeedbackText !== undefined ? { initialFeedback: initialFeedbackText } : {}),
+          ...(aiCoaching
+            ? {
+                initialCoaching: {
+                  verdict: aiCoaching.verdict,
+                  feedback: aiCoaching.feedback,
+                  nextStep: aiCoaching.nextStep,
+                },
+              }
+            : {}),
+          history: followupMessages,
+          question: trimmedQuestion,
+          consent: true,
+        });
+        if (!waiting() || !mounted.current || reqId !== followupRequestId.current) {
+          throw new Error('The AI follow-up request was cancelled.');
+        }
+        if (!res || typeof res.reply !== 'string' || !res.reply.trim()) {
+          throw new Error('The AI follow-up response could not be validated. Review the reference notes yourself.');
+        }
+        return res as PracticeFollowupResult;
+      });
+      if (!mounted.current || reqId !== followupRequestId.current) return;
+      setFollowupMessages(prev => [
+        ...prev,
+        { role: 'user', content: trimmedQuestion },
+        { role: 'assistant', content: result.reply.trim() },
+      ]);
+      setFollowupInput('');
+    } catch (cause) {
+      if (!mounted.current || reqId !== followupRequestId.current) return;
+      setFollowupError(errorMessage(cause));
+    } finally {
+      if (mounted.current && reqId === followupRequestId.current) {
+        setFollowupBusy(false);
+      }
+    }
   };
 
   const requestAiCoaching = async (submittedAnswer: string) => {
@@ -736,6 +845,7 @@ function PracticeCard({
         setAiCoaching(null);
         setAiError('');
         setAiLoading(false);
+        resetFollowup();
         setSubmittedResponse(current.response);
         setFeedback(resolvedFeedback);
         draft.change(d => ({ ...d, parentAttemptId: result.attempt.id }));
@@ -780,6 +890,7 @@ function PracticeCard({
       setAiCoaching(null);
       setAiError('');
       setAiLoading(false);
+      resetFollowup();
       setPreviewOpen(false);
       previewRef.current = null;
       setPreview(null);
@@ -860,6 +971,7 @@ function PracticeCard({
                       setAiCoaching(null);
                       setAiError('');
                       setAiLoading(false);
+                      resetFollowup();
                     }
                   }}
                 >
@@ -935,6 +1047,8 @@ function PracticeCard({
                       onChange={() => {
                         draft.change(d => ({ ...d, response: o.id }));
                         setFeedback(null);
+                        setSubmittedResponse('');
+                        resetFollowup();
                       }}
                     />
                     <span>
@@ -958,6 +1072,7 @@ function PracticeCard({
                     setAiCoaching(null);
                     setAiError('');
                     setAiLoading(false);
+                    resetFollowup();
                   }}
                   placeholder={
                     task.kind === 'case'
@@ -975,16 +1090,7 @@ function PracticeCard({
                     type="checkbox"
                     checked={aiConsent}
                     disabled={aiLoading}
-                    onChange={event => {
-                      const consent = event.target.checked;
-                      try {
-                        sessionStorage.setItem(PRACTICE_AI_CONSENT_KEY, String(consent));
-                        setAiConsent(consent);
-                      } catch {
-                        setAiConsent(false);
-                        setAiError('Session consent could not be saved.');
-                      }
-                    }}
+                    onChange={event => updateAiConsent(event.target.checked)}
                   />
                   Use AI coaching for short &amp; case responses this session
                 </label>
@@ -1178,6 +1284,112 @@ function PracticeCard({
             )}
             {canOfferAiCoaching && !aiLoading && !aiCoaching && aiStatus && !aiStatus.available && aiStatus.reason && (
               <p className="tiny muted">{aiStatus.reason}</p>
+            )}
+            {aiStatus?.available && (
+              <div className="practice-followup">
+                <h4>Talk this through with AI</h4>
+                <p className="small muted">
+                  Ask a follow-up question—DeepSeek has this check, your response, the connected lesson, and the official sources in view.
+                </p>
+
+                {followupMessages.length > 0 && (
+                  <div className="followup-thread">
+                    {followupMessages.map((msg, index) => (
+                      <div
+                        key={`${index}-${msg.role}`}
+                        className={`followup-msg ${msg.role === 'user' ? 'followup-user' : 'followup-assistant'}`}
+                      >
+                        <span className="followup-role">{msg.role === 'user' ? 'You' : 'AI study partner'}</span>
+                        <p className="followup-content">{msg.content}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {followupMessages.length === 0 && !followupBusy && (
+                  <div className="followup-chips">
+                    {FOLLOWUP_STARTERS.map(starter => (
+                      <button
+                        key={starter}
+                        type="button"
+                        className="followup-chip"
+                        onClick={() => {
+                          setFollowupInput(starter);
+                          if (aiConsent) {
+                            void sendFollowup(starter);
+                          }
+                        }}
+                      >
+                        {starter}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {followupMessages.length < PRACTICE_FOLLOWUP_MAX_HISTORY_MESSAGES ? (
+                  <div className="followup-form">
+                    {(!aiConsent || followupConsentVisible) && (
+                      <label className="checkbox">
+                        <input
+                          type="checkbox"
+                          checked={aiConsent}
+                          disabled={followupBusy}
+                          onChange={event => updateAiConsent(event.target.checked)}
+                        />
+                        I consent to send this check, my response, lesson context, and follow-up questions to DeepSeek this session.
+                      </label>
+                    )}
+                    <label htmlFor="practice-followup-input" className="small">
+                      Ask a follow-up question
+                    </label>
+                    <textarea
+                      id="practice-followup-input"
+                      rows={2}
+                      maxLength={PRACTICE_FOLLOWUP_MAX_QUESTION_CHARS}
+                      value={followupInput}
+                      disabled={followupBusy}
+                      onChange={e => setFollowupInput(e.target.value)}
+                      onKeyDown={e => {
+                        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && aiConsent && !followupBusy && followupInput.trim()) {
+                          e.preventDefault();
+                          void sendFollowup();
+                        }
+                      }}
+                      placeholder="Ask why, request an example, or test a 'what if' scenario…"
+                    />
+                    <div className="followup-actions">
+                      <button
+                        type="button"
+                        disabled={!aiConsent || followupBusy || !followupInput.trim()}
+                        onClick={() => void sendFollowup()}
+                      >
+                        {followupBusy ? 'Thinking…' : 'Ask follow-up'}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="small muted">
+                    Follow-up limit reached for this check—review the lesson or move to the next check.
+                  </p>
+                )}
+
+                {followupError && (
+                  <p className="error" role="alert">
+                    {followupError}
+                  </p>
+                )}
+
+                <details className="tiny-details">
+                  <summary>Privacy &amp; context sent</summary>
+                  <p className="tiny muted">
+                    {aiStatus.privacyNotice || PRACTICE_AI_PRIVACY_NOTICE} Includes this check, your submitted response, initial feedback, the connected lesson excerpt, official source excerpts, and your follow-up questions in this thread.
+                  </p>
+                </details>
+
+                <p className="tiny muted followup-disclaimer">
+                  Unofficial AI study chat—stays only in this view and never counts as independent evidence.
+                </p>
+              </div>
             )}
             <div className="button-row">
               {nextCheck && (

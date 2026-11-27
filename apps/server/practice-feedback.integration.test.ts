@@ -15,7 +15,10 @@ import { estimateCostMicroUsd } from './src/ai/budget.js';
 import { SqliteAiStorage } from './src/ai/sqlite-ai-storage.js';
 import {
   buildPracticeFeedbackRequest,
+  buildPracticeFollowupRequest,
   PRACTICE_CASE_SYSTEM_PROMPT,
+  PRACTICE_FOLLOWUP_MAX_OUTPUT_TOKENS,
+  PRACTICE_FOLLOWUP_SYSTEM_PROMPT,
   PRACTICE_INVALID_OUTPUT,
   PRACTICE_MAX_OUTPUT_TOKENS,
   PRACTICE_SHORT_SYSTEM_PROMPT,
@@ -25,6 +28,9 @@ const catalog = CatalogSchema.parse(JSON.parse(readFileSync('content/catalog.jso
 const shortTask = catalog.tasks.find(item => item.kind === 'short')!;
 const caseTask = catalog.tasks.find(item => item.kind === 'case')!;
 const mcTask = catalog.tasks.find(item => item.kind === 'mc')!;
+const mcTaskWithLesson = catalog.tasks.find(
+  item => item.kind === 'mc' && 'lessonId' in item && typeof item.lessonId === 'string',
+)!;
 const writingTask = catalog.tasks.find(item => item.kind === 'writing')!;
 const day = '2026-11-09';
 const fakeKey = 'synthetic-provider-key-NEVER-REAL';
@@ -51,7 +57,7 @@ afterEach(async () => {
 
 async function setup(
   env: NodeJS.ProcessEnv = keyed,
-  response: () => Promise<Response> = async () => Response.json(envelope()),
+  response: typeof globalThis.fetch = async () => Response.json(envelope()),
   task = shortTask,
   customCatalog = catalog,
 ) {
@@ -429,6 +435,7 @@ it('keeps every practice coaching route behind hosted password sign-in', async (
     ['GET', '/api/practice-feedback/status'],
     ['POST', '/api/practice-feedback/preview'],
     ['POST', '/api/practice-feedback'],
+    ['POST', '/api/practice-feedback/followup'],
   ] as const) {
     const response = await app.inject({ method, url, headers, ...(method === 'POST' ? { payload: {} } : {}) });
     expect(response.statusCode).toBe(401);
@@ -436,4 +443,284 @@ it('keeps every practice coaching route behind hosted password sign-in', async (
   }
   expect(connect).not.toHaveBeenCalled();
   expect(fetch).not.toHaveBeenCalled();
+});
+
+describe('consented multi-turn follow-up study chat route (/api/practice-feedback/followup)', () => {
+  const followupEnvelope = (
+    content = JSON.stringify({
+      reply: 'The Home Language Survey only flags whether a language other than English is used at home.\n\nIn the classroom, that tells the team to check whether English proficiency screening is needed—it never measures math skill or assigns an EL proficiency level.',
+    }),
+    usage = true,
+  ) => ({
+    choices: [{ message: { content }, finish_reason: 'stop' }],
+    ...(usage ? { usage: { prompt_tokens: 220, completion_tokens: 45 } } : {}),
+  });
+
+  const followupBodyFor = (task = mcTaskWithLesson) => ({
+    taskId: task.id,
+    taskVersion: task.version,
+    submittedAnswer: task.kind === 'mc' ? 'a' : 'Separate home language survey from proficiency assessment.',
+    initialFeedback: task.kind === 'mc' ? task.answerKey?.wrongFeedback?.a : undefined,
+    initialCoaching: task.kind !== 'mc'
+      ? { verdict: 'close', feedback: 'Good start.', nextStep: 'Cite the rule directly.' }
+      : undefined,
+    history: [
+      { role: 'user' as const, content: 'Why does the survey not tell us proficiency?' },
+      { role: 'assistant' as const, content: 'Because it records language exposure, not tested English skill.' },
+    ],
+    question: 'Can you give me a quick classroom example of that contrast?',
+    consent: true as const,
+  });
+
+  it('rejects missing key (501), non-literal consent (400), untrusted origin/CSRF (403), and invalid inputs before reserve/fetch', async () => {
+    const noKey = await setup({}, async () => Response.json(followupEnvelope()), mcTaskWithLesson);
+    const body = followupBodyFor(mcTaskWithLesson);
+    expect((await noKey.post('/api/practice-feedback/followup', body)).statusCode).toBe(501);
+    expect((await noKey.post('/api/practice-feedback/followup', { ...body, taskId: 'stale-task' })).statusCode).toBe(501);
+    expect(noKey.reserve).not.toHaveBeenCalled();
+    expect(noKey.fetch).not.toHaveBeenCalled();
+
+    const keyedSetup = await setup(keyed, async () => Response.json(followupEnvelope()), mcTaskWithLesson);
+    for (const consent of [undefined, false, 'true']) {
+      const res = await keyedSetup.post('/api/practice-feedback/followup', { ...body, consent });
+      expect(res.statusCode).toBe(400);
+      expect(res.json().error).toBe('Explicit consent is required before sending practice work to DeepSeek');
+    }
+
+    const badOrigin = await keyedSetup.app.inject({
+      method: 'POST',
+      url: '/api/practice-feedback/followup',
+      headers: { ...keyedSetup.headers, origin: 'http://evil.example' },
+      payload: body,
+    });
+    expect(badOrigin.statusCode).toBe(403);
+    const badCsrf = await keyedSetup.app.inject({
+      method: 'POST',
+      url: '/api/practice-feedback/followup',
+      headers: { ...keyedSetup.headers, 'x-csrf-token': 'wrong' },
+      payload: body,
+    });
+    expect(badCsrf.statusCode).toBe(403);
+
+    expect((await keyedSetup.post('/api/practice-feedback/followup', { ...body, taskId: 'missing' })).statusCode).toBe(409);
+    expect((await keyedSetup.post('/api/practice-feedback/followup', { ...body, taskVersion: 999 })).statusCode).toBe(409);
+    expect((await keyedSetup.post('/api/practice-feedback/followup', {
+      ...body,
+      taskId: writingTask.id,
+      taskVersion: writingTask.version,
+    })).statusCode).toBe(400);
+    expect((await keyedSetup.post('/api/practice-feedback/followup', { ...body, question: '   ' })).statusCode).toBe(400);
+    expect((await keyedSetup.post('/api/practice-feedback/followup', { ...body, question: 'q'.repeat(1501) })).statusCode).toBe(400);
+    expect((await keyedSetup.post('/api/practice-feedback/followup', {
+      ...body,
+      history: Array.from({ length: 15 }, () => ({ role: 'user', content: 'hi' })),
+    })).statusCode).toBe(400);
+    expect((await keyedSetup.post('/api/practice-feedback/followup', { ...body, extraField: true })).statusCode).toBe(400);
+    expect(keyedSetup.reserve).not.toHaveBeenCalled();
+    expect(keyedSetup.fetch).not.toHaveBeenCalled();
+  });
+
+  it('serves multi-turn MC, short, and case follow-ups with temperature 0.2, max_tokens 480, lesson excerpt, and zero attempt/evidence mutations', async () => {
+    for (const task of [mcTaskWithLesson, shortTask, caseTask]) {
+      const body = followupBodyFor(task);
+      const { app, headers, post, fetch, reserve, settle, finish } = await setup(
+        keyed,
+        async () => Response.json(followupEnvelope()),
+        task,
+      );
+      const submitted = await post('/api/attempts', {
+        taskId: task.id,
+        taskVersion: task.version,
+        answer: task.kind === 'mc' ? 'a' : 'Existing attempt answer.',
+        hintCount: 0,
+      });
+      expect(submitted.statusCode).toBe(200);
+
+      const response = await post('/api/practice-feedback/followup', body);
+      expect(response.statusCode).toBe(200);
+      expect(response.json()).toEqual({
+        reply: 'The Home Language Survey only flags whether a language other than English is used at home.\n\nIn the classroom, that tells the team to check whether English proficiency screening is needed—it never measures math skill or assigns an EL proficiency level.',
+        model: 'deepseek-flash',
+        remainingPracticeRequestsToday: 49,
+        warning: PRACTICE_AI_WARNING,
+      });
+
+      expect(reserve).toHaveBeenCalledWith(day, expect.any(Number), 1_500_000, 50);
+      expect(settle).toHaveBeenCalledWith({
+        day,
+        reservedMicroUsd: expect.any(Number),
+        costMicroUsd: expect.any(Number),
+        inputTokens: 220,
+        outputTokens: 45,
+        retainReservation: false,
+      });
+
+      const outbound = JSON.parse(String(fetch.mock.calls[0][1]?.body));
+      expect(outbound).toMatchObject({
+        max_tokens: PRACTICE_FOLLOWUP_MAX_OUTPUT_TOKENS,
+        temperature: 0.2,
+        response_format: { type: 'json_object' },
+        thinking: { type: 'disabled' },
+      });
+      const expectedBuilt = buildPracticeFollowupRequest({
+        task,
+        catalog,
+        submittedAnswer: body.submittedAnswer,
+        initialFeedback: body.initialFeedback,
+        initialCoaching: body.initialCoaching,
+        history: body.history,
+        question: body.question,
+        model: 'deepseek-flash',
+      });
+      expect(outbound.messages).toEqual(expectedBuilt.messages);
+      expect(outbound.messages[0]).toEqual({ role: 'system', content: PRACTICE_FOLLOWUP_SYSTEM_PROMPT });
+      expect(outbound.messages).toHaveLength(5);
+
+      const rawOutbound = String(fetch.mock.calls[0][1]?.body);
+      for (const forbidden of [task.id, fakeKey, 'owner', submitted.json().attempt.id]) {
+        expect(rawOutbound).not.toContain(forbidden);
+      }
+      expect(response.body).not.toContain(fakeKey);
+      expect(finish).not.toHaveBeenCalled();
+
+      const storage = settle.mock.contexts[0] as SqliteAiStorage;
+      expect(storage.store.db.prepare('SELECT count(*) AS n FROM ai_feedback_requests').get()?.n).toBe(0);
+      expect(storage.store.db.prepare('SELECT count(*) AS n FROM attempts').get()?.n).toBe(1);
+      expect(storage.store.db.prepare('SELECT count(*) AS n FROM judgments').get()?.n).toBe(1);
+      expect(storage.store.db.prepare('SELECT count(*) AS n FROM evidence_events').get()?.n).toBe(1);
+      expect((await app.inject({ url: '/api/practice-feedback/status', headers })).json().remainingPracticeRequestsToday).toBe(49);
+    }
+  });
+
+  it.each([
+    'not json',
+    JSON.stringify({ reply: '' }),
+    JSON.stringify({ reply: '   \n  ' }),
+    JSON.stringify({ reply: 'Valid.', extra: 1 }),
+    JSON.stringify({ reply: 'r'.repeat(1401) }),
+    JSON.stringify({ reply: 'Bad\ttab.' }),
+    JSON.stringify({ reply: 'Bad\rcarriage.' }),
+  ])('returns 502 and charges actual usage on invalid follow-up output (%s)', async content => {
+    const { post, settle, finish } = await setup(
+      keyed,
+      async () => Response.json(followupEnvelope(content)),
+      mcTask,
+    );
+    const response = await post('/api/practice-feedback/followup', followupBodyFor(mcTask));
+    expect(response.statusCode).toBe(502);
+    expect(response.json().error).toBe(PRACTICE_INVALID_OUTPUT);
+    expect(settle).toHaveBeenCalledWith(expect.objectContaining({ retainReservation: false, inputTokens: 220, outputTokens: 45 }));
+    expect(finish).not.toHaveBeenCalled();
+  });
+
+  it('maps provider 429/500, network failures, and timeouts safely without reading error bodies', async () => {
+    const json = vi.fn(() => { throw new Error('Never read a provider error body'); });
+    for (const [providerStatus, status] of [[429, 429], [500, 502]] as const) {
+      const { post, settle } = await setup(
+        keyed,
+        async () => ({ ok: false, status: providerStatus, json } as unknown as Response),
+        mcTask,
+      );
+      const response = await post('/api/practice-feedback/followup', followupBodyFor(mcTask));
+      expect(response.statusCode).toBe(status);
+      expect(response.json().error).toMatch(/Review the reference notes yourself\.$/);
+      expect(json).not.toHaveBeenCalled();
+      expect(settle).toHaveBeenCalledWith(expect.objectContaining({ retainReservation: true }));
+    }
+
+    const networkErrSetup = await setup(keyed, async () => { throw new Error(fakeKey); }, mcTask);
+    const networkRes = await networkErrSetup.post('/api/practice-feedback/followup', followupBodyFor(mcTask));
+    expect(networkRes.statusCode).toBe(502);
+    expect(networkRes.body).not.toContain(fakeKey);
+    expect(networkErrSetup.settle).toHaveBeenCalledWith(expect.objectContaining({ costMicroUsd: 0, retainReservation: false }));
+
+    const timedOutSetup = await setup(keyed, () => new Promise(() => {}), mcTask);
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const pending = timedOutSetup.post('/api/practice-feedback/followup', followupBodyFor(mcTask));
+    const responsePromise = Promise.resolve(pending);
+    for (let i = 0; i < 100 && !timedOutSetup.fetch.mock.calls.length; i++) {
+      await new Promise<void>(resolve => setImmediate(resolve));
+    }
+    await vi.advanceTimersByTimeAsync(50_001);
+    const timeoutRes = await responsePromise;
+    expect(timeoutRes.statusCode).toBe(504);
+    expect(timeoutRes.json().error).toBe('The AI coaching request timed out. Review the reference notes yourself.');
+    expect(timedOutSetup.settle).toHaveBeenCalledWith(expect.objectContaining({ costMicroUsd: 0, retainReservation: false }));
+  });
+
+  it('shares the 50-request cap with practice feedback while the essay route can still reserve', async () => {
+    const sharedSetup = await setup(
+      keyed,
+      async (_url, init) => {
+        const outbound = JSON.parse(String(init?.body));
+        return Response.json(
+          outbound.max_tokens === PRACTICE_FOLLOWUP_MAX_OUTPUT_TOKENS ? followupEnvelope() : envelope(),
+        );
+      },
+      shortTask,
+    );
+    for (let i = 0; i < 25; i++) {
+      expect((await sharedSetup.post('/api/practice-feedback', sharedSetup.payload)).statusCode).toBe(200);
+    }
+    for (let i = 0; i < 25; i++) {
+      const res = await sharedSetup.post('/api/practice-feedback/followup', followupBodyFor(shortTask));
+      expect(res.statusCode).toBe(200);
+      expect(res.json().remainingPracticeRequestsToday).toBe(24 - i);
+    }
+    const capped = await sharedSetup.post('/api/practice-feedback/followup', followupBodyFor(shortTask));
+    expect(capped.statusCode).toBe(429);
+    expect(capped.json().error).toBe('Daily AI coaching limit reached. Review the reference notes yourself.');
+    expect(sharedSetup.fetch).toHaveBeenCalledTimes(50);
+
+    const mentor = catalog.mentorTexts.find(item => item.id === writingTask.mentorTextId)!;
+    const attempt = await sharedSetup.post('/api/attempts', {
+      taskId: writingTask.id,
+      taskVersion: writingTask.version,
+      hintCount: 0,
+      answer: {
+        mentorTextId: mentor.id,
+        mentorTextVersion: mentor.version,
+        mentorTextHash: mentor.sha256,
+        rubricVersionId: writingTask.rubricVersionId,
+        parts: Object.fromEntries(writingTask.parts!.map(part => [part.id, 'Synthetic writing recall.'])),
+      },
+    });
+    expect(attempt.statusCode).toBe(200);
+    const attemptId = attempt.json().attempt.id;
+    const preview = (await sharedSetup.post('/api/ai-feedback/preview', { attemptId })).json();
+    expect((await sharedSetup.post('/api/ai-feedback', { attemptId, previewSha256: preview.previewSha256, consent: true })).statusCode).toBe(502);
+    expect(sharedSetup.fetch).toHaveBeenCalledTimes(51);
+    expect(sharedSetup.reserve).toHaveBeenLastCalledWith(day, expect.any(Number), 2_000_000, 60);
+  });
+
+  it('enforces the shared 75% budget ceiling before provider fetch', async () => {
+    const budgetSetup = await setup(keyed, async () => Response.json(followupEnvelope()), shortTask);
+    await budgetSetup.app.inject({ url: '/api/practice-feedback/status', headers: budgetSetup.headers });
+    const storage = budgetSetup.usage.mock.contexts[0] as SqliteAiStorage;
+    const body = followupBodyFor(shortTask);
+    const followupConfig = { ...readAiConfig(keyed), maxOutputTokens: PRACTICE_FOLLOWUP_MAX_OUTPUT_TOKENS };
+    const estimate = estimateCostMicroUsd(
+      buildPracticeFollowupRequest({
+        task: shortTask,
+        catalog,
+        submittedAnswer: body.submittedAnswer,
+        initialFeedback: body.initialFeedback,
+        initialCoaching: body.initialCoaching,
+        history: body.history,
+        question: body.question,
+        model: followupConfig.model,
+      }).messages,
+      followupConfig,
+    );
+    expect(await storage.reserve(day, 1_500_000 - estimate + 1, 2_000_000, 60)).toBe(true);
+    expect((await budgetSetup.post('/api/practice-feedback/followup', body)).statusCode).toBe(429);
+    expect(budgetSetup.fetch).not.toHaveBeenCalled();
+  });
+
+  it('refuses disabled budget before ledger work', async () => {
+    const disabledSetup = await setup({ ...keyed, AI_FEEDBACK_DAILY_BUDGET_USD: '0' }, undefined, mcTask);
+    expect((await disabledSetup.post('/api/practice-feedback/followup', followupBodyFor(mcTask))).statusCode).toBe(429);
+    expect(disabledSetup.reserve).not.toHaveBeenCalled();
+    expect(disabledSetup.fetch).not.toHaveBeenCalled();
+  });
 });

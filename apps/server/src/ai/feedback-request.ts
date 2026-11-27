@@ -8,7 +8,7 @@ export { canonicalAiJson } from './ai-json.js';
 export const AI_PRIVACY_NOTICE = "Sends this essay, the task, the mentor text and the rubric to DeepSeek. DeepSeek (Hangzhou DeepSeek AI Co.) states that it processes and stores data in the People's Republic of China. Do not include names or student information.";
 export const AI_INVALID_RESPONSE = 'The AI response could not be validated; no feedback was saved. Use manual review.';
 export const AI_RUBRIC_VERSION = 'rubric.mtel56.public@1';
-export type AiMessage = { role: 'system' | 'user'; content: string };
+export type AiMessage = { role: 'system' | 'user' | 'assistant'; content: string };
 type Task = Catalog['tasks'][number];
 type Rubric = Catalog['rubrics'][number];
 

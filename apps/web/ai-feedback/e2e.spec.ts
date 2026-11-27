@@ -137,12 +137,15 @@ async function mockPracticeCoaching(
     verdict?: 'on_track' | 'close' | 'needs_work';
     feedback?: string;
     nextStep?: string;
+    followupReplies?: string[];
   } = {},
 ) {
   const attempts: Record<string, unknown>[] = [];
   const judgments: Record<string, unknown>[] = [];
   const previews: Record<string, unknown>[] = [];
   const requests: Record<string, unknown>[] = [];
+  const followups: Record<string, unknown>[] = [];
+  const statusRequests: string[] = [];
   const writes: string[] = [];
   const external: string[] = [];
   const drafts = new Map<string, { taskId: string; taskVersion: string | number; answer: unknown }>();
@@ -194,21 +197,34 @@ async function mockPracticeCoaching(
         submittedAt: '2026-11-27T18:00:00.000Z',
       };
       attempts.push(attempt);
+      const isMc = task.kind === 'mc' && Boolean(task.answerKey);
+      const isCorrectMc = isMc && task.answerKey!.accepted.includes(String(body!.answer));
+      const mcFeedback = isCorrectMc
+        ? task.answerKey!.feedback
+        : (task.answerKey?.wrongFeedback?.[String(body!.answer)] ?? task.answerKey?.feedback);
       const judgment = {
         id: `judgment-${judgments.length}`,
         attemptId: attempt.id,
-        result: {
-          status: 'needs_review',
-          feedback: task.answerKey?.feedback
-            ? `This wording is not in the bounded answer key, so it remains unscored. Compare your reasoning with: ${task.answerKey.feedback}`
-            : 'Saved for review. An open response needs evidence-based human judgment; missing keywords alone do not make it wrong.',
-          provisional: true,
-          sourceChecked: true,
-        },
+        result: isMc
+          ? {
+              status: isCorrectMc ? 'correct' : 'incorrect',
+              feedback: mcFeedback,
+              provisional: false,
+              sourceChecked: true,
+            }
+          : {
+              status: 'needs_review',
+              feedback: task.answerKey?.feedback
+                ? `This wording is not in the bounded answer key, so it remains unscored. Compare your reasoning with: ${task.answerKey.feedback}`
+                : 'Saved for review. An open response needs evidence-based human judgment; missing keywords alone do not make it wrong.',
+              provisional: true,
+              sourceChecked: true,
+            },
       };
       judgments.push(judgment);
       result = { attempt, judgment };
     } else if (url.pathname === '/api/practice-feedback/status') {
+      statusRequests.push(url.pathname);
       result = {
         available: true,
         model: 'deepseek-flash',
@@ -246,13 +262,23 @@ async function mockPracticeCoaching(
         model: 'deepseek-flash',
         warning: 'Provisional AI coaching. Unofficial—does not change your recorded attempt or establish independent evidence.',
       };
+    } else if (url.pathname === '/api/practice-feedback/followup') {
+      followups.push(body!);
+      expect(route.request().headers()['x-csrf-token']).toBeTruthy();
+      const index = followups.length - 1;
+      result = {
+        reply: options.followupReplies?.[index] ?? `Follow-up reply ${index + 1}: Ground classroom decisions in direct assessment evidence rather than language background alone.`,
+        model: 'deepseek-flash',
+        remainingPracticeRequestsToday: Math.max(0, 50 - followups.length),
+        warning: 'Unofficial AI study chat—stays only in this view and never counts as independent evidence.',
+      };
     }
     await route.fulfill({ status: 200, json: result });
   });
 
   await page.goto('/');
   await page.getByRole('button', { name: 'Learn & practice', exact: false }).click();
-  return { attempts, judgments, previews, requests, writes, external };
+  return { attempts, judgments, previews, requests, followups, statusRequests, writes, external };
 }
 
 test('short check with session AI coaching preserves needs_review attempt and shows provisional coaching', async ({ page }) => {
@@ -355,5 +381,153 @@ test('turning consent off skips coaching on case submit; on-demand consent butto
   ]);
   expect(service.attempts).toHaveLength(1);
   expect((service.judgments[0] as { result: { status: string } }).result.status).toBe('needs_review');
+  expect(service.external).toEqual([]);
+});
+
+test('short check with session consent supports multi-turn AI follow-up without new attempts or evidence', async ({ page }) => {
+  const firstReply = 'For example, two students may both report another home language on the survey, yet one is already proficient in academic English while the other needs ELD support.';
+  const secondReply = 'If the student meets the English proficiency threshold on WIDA Screener, they are not identified as an EL based on the home-language survey alone.';
+  const service = await mockPracticeCoaching(page, {
+    followupReplies: [firstReply, secondReply],
+  });
+  const shortTask = catalog.tasks.find(task => task.id === 'task.survey-recall')!;
+  await page.locator('.task-list').getByRole('button', { name: shortTask.title, exact: false }).click();
+
+  await page.getByRole('checkbox', { name: 'Use AI coaching for short & case responses this session', exact: true }).check();
+
+  const responseText = 'WIDA level must be assessed.';
+  await page.getByLabel('Your response', { exact: true }).fill(responseText);
+  await page.getByRole('button', { name: 'Submit response', exact: true }).click();
+
+  await expect(page.getByRole('heading', { name: 'Provisional AI coaching', exact: true })).toBeVisible();
+  const followupSection = page.locator('.practice-followup');
+  await expect(followupSection.getByRole('heading', { name: 'Talk this through with AI', exact: true })).toBeVisible();
+  await expect(followupSection.getByRole('checkbox')).toHaveCount(0);
+  await expect(followupSection.locator('.followup-chip')).toHaveCount(3);
+
+  const followupInput = page.getByLabel('Ask a follow-up question', { exact: true });
+  await followupInput.fill('Can you give me a concrete example?');
+  await page.getByRole('button', { name: 'Ask follow-up', exact: true }).click();
+
+  const thread = followupSection.locator('.followup-thread');
+  await expect(thread.locator('.followup-user')).toHaveCount(1);
+  await expect(thread.locator('.followup-assistant')).toHaveCount(1);
+  await expect(thread).toContainText('Can you give me a concrete example?');
+  await expect(thread).toContainText(firstReply);
+  await expect(followupInput).toHaveValue('');
+  await expect(followupSection.locator('.followup-chip')).toHaveCount(0);
+
+  const secondQuestion = 'What if a student speaks Spanish at home and passes the English screener?';
+  await followupInput.fill(secondQuestion);
+  await followupInput.press('Control+Enter');
+
+  await expect(thread.locator('.followup-user')).toHaveCount(2);
+  await expect(thread.locator('.followup-assistant')).toHaveCount(2);
+  await expect(thread).toContainText(secondQuestion);
+  await expect(thread).toContainText(secondReply);
+
+  expect(service.followups).toHaveLength(2);
+  expect(service.followups[0]).toEqual({
+    taskId: shortTask.id,
+    taskVersion: shortTask.version,
+    submittedAnswer: responseText,
+    initialFeedback: `This wording is not in the bounded answer key, so it remains unscored. Compare your reasoning with: ${shortTask.answerKey!.feedback}`,
+    initialCoaching: {
+      verdict: 'on_track',
+      feedback: 'You rightly named direct English proficiency assessment (such as WIDA) rather than survey assumptions.',
+      nextStep: 'State explicitly that home-language survey answers only flag potential need and cannot determine proficiency.',
+    },
+    history: [],
+    question: 'Can you give me a concrete example?',
+    consent: true,
+  });
+  expect(service.followups[1]).toEqual({
+    taskId: shortTask.id,
+    taskVersion: shortTask.version,
+    submittedAnswer: responseText,
+    initialFeedback: `This wording is not in the bounded answer key, so it remains unscored. Compare your reasoning with: ${shortTask.answerKey!.feedback}`,
+    initialCoaching: {
+      verdict: 'on_track',
+      feedback: 'You rightly named direct English proficiency assessment (such as WIDA) rather than survey assumptions.',
+      nextStep: 'State explicitly that home-language survey answers only flag potential need and cannot determine proficiency.',
+    },
+    history: [
+      { role: 'user', content: 'Can you give me a concrete example?' },
+      { role: 'assistant', content: firstReply },
+    ],
+    question: secondQuestion,
+    consent: true,
+  });
+
+  expect(service.attempts).toHaveLength(1);
+  expect(service.judgments).toHaveLength(1);
+  expect(service.writes).toEqual([
+    `PUT /api/drafts/${shortTask.id}`,
+    'POST /api/attempts',
+    `PUT /api/drafts/${shortTask.id}`,
+    'POST /api/practice-feedback/preview',
+    'POST /api/practice-feedback',
+    'POST /api/practice-feedback/followup',
+    'POST /api/practice-feedback/followup',
+  ]);
+  expect(service.external).toEqual([]);
+});
+
+test('mc check reveals follow-up chat after submission and requires explicit consent before sending', async ({ page }) => {
+  const mcReply = 'Think about separating access supports from changing the underlying grade-level cognitive demand.';
+  const service = await mockPracticeCoaching(page, {
+    followupReplies: [mcReply],
+  });
+  const mcTask = catalog.tasks.find(task => task.kind === 'mc')!;
+  await page.locator('.task-list').getByRole('button', { name: mcTask.title, exact: false }).click();
+
+  expect(service.statusRequests).toEqual([]);
+  await expect(page.getByRole('heading', { name: 'Talk this through with AI', exact: true })).toHaveCount(0);
+
+  const firstOption = mcTask.options![0]!;
+  await page.getByRole('radio').first().check();
+  await page.getByRole('button', { name: 'Submit response', exact: true }).click();
+
+  await expect(page.getByRole('heading', { name: 'What this response shows', exact: true })).toBeVisible();
+  const followupSection = page.locator('.practice-followup');
+  await expect(followupSection.getByRole('heading', { name: 'Talk this through with AI', exact: true })).toBeVisible();
+  expect(service.statusRequests).toEqual(['/api/practice-feedback/status']);
+
+  const askButton = followupSection.getByRole('button', { name: 'Ask follow-up', exact: true });
+  const consentCheckbox = followupSection.getByRole('checkbox', {
+    name: 'I consent to send this check, my response, lesson context, and follow-up questions to DeepSeek this session.',
+    exact: true,
+  });
+  await expect(consentCheckbox).not.toBeChecked();
+  await expect(askButton).toBeDisabled();
+
+  await followupSection.getByRole('button', { name: 'Give me a concrete classroom example', exact: true }).click();
+  await expect(page.getByLabel('Ask a follow-up question', { exact: true })).toHaveValue('Give me a concrete classroom example');
+  await expect(askButton).toBeDisabled();
+  expect(service.followups).toEqual([]);
+
+  await consentCheckbox.check();
+  await expect(consentCheckbox).toBeChecked();
+  await expect(askButton).toBeEnabled();
+
+  await askButton.click();
+  const thread = followupSection.locator('.followup-thread');
+  await expect(thread.locator('.followup-user')).toContainText('Give me a concrete classroom example');
+  await expect(thread.locator('.followup-assistant')).toContainText(mcReply);
+
+  expect(service.followups).toEqual([
+    {
+      taskId: mcTask.id,
+      taskVersion: mcTask.version,
+      submittedAnswer: firstOption.id,
+      initialFeedback: mcTask.answerKey!.accepted.includes(firstOption.id)
+        ? mcTask.answerKey!.feedback
+        : (mcTask.answerKey!.wrongFeedback?.[firstOption.id] ?? mcTask.answerKey!.feedback),
+      history: [],
+      question: 'Give me a concrete classroom example',
+      consent: true,
+    },
+  ]);
+  expect(service.attempts).toHaveLength(1);
   expect(service.external).toEqual([]);
 });
