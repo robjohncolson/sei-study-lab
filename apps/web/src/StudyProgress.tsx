@@ -54,7 +54,7 @@ export function StudyProgress({ catalog, onOpenSlice }: { catalog: Catalog; onOp
 
   return (
     <section className="panel study-progress" aria-labelledby="study-progress-title">
-      <div className="section-title">
+      <div className="section-title cockpit-header">
         <h2 id="study-progress-title">Your 40-minute plan</h2>
         <button type="button" disabled={loading} onClick={() => setRevision(value => value + 1)}>
           Refresh
@@ -68,8 +68,8 @@ export function StudyProgress({ catalog, onOpenSlice }: { catalog: Catalog; onOp
       )}
       {estimate && !loading && !error && (
         <>
-          <div className="study-summary-row">
-            <div>
+          <div className="study-summary-row session-badge-row">
+            <div className="session-status-group">
               <p className="study-session-count">
                 <strong>
                   {estimate.remainingSessions === 0
@@ -78,14 +78,15 @@ export function StudyProgress({ catalog, onOpenSlice }: { catalog: Catalog; onOp
                 </strong>
               </p>
               {estimate.sessionNumber !== undefined && (
-                <p className="small">
-                  Session {estimate.sessionNumber} of about {estimate.aboutTotal}
-                  <br />
+                <p className="session-progress-line small">
+                  <span className="session-badge">
+                    Session {estimate.sessionNumber} of about {estimate.aboutTotal}
+                  </span>{' '}
                   <span className="tiny muted">counted by study days with saved responses</span>
                 </p>
               )}
             </div>
-            <p className="study-countdown">
+            <p className="study-countdown countdown-pill">
               <strong>{estimate.daysUntilExam} days until 16 January 2027</strong>
               {estimate.examDatePassed && (
                 <span className="small muted"> · The planning date has elapsed; the final time split continues.</span>
@@ -93,11 +94,11 @@ export function StudyProgress({ catalog, onOpenSlice }: { catalog: Catalog; onOp
             </p>
           </div>
 
-          <div className="two-columns">
-            <section className="progress-track-card">
+          <div className="two-columns progress-grid">
+            <section className="progress-track-card progress-card-knowledge">
               <div className="spread">
                 <h3 id="knowledge-progress-label">Knowledge progress</h3>
-                <strong>{estimate.knowledgePercent}%</strong>
+                <strong className="progress-value">{estimate.knowledgePercent}%</strong>
               </div>
               <div
                 className="study-progress-bar"
@@ -109,7 +110,7 @@ export function StudyProgress({ catalog, onOpenSlice }: { catalog: Catalog; onOp
               >
                 <span style={{ width: `${estimate.knowledgePercent}%` }} />
               </div>
-              <p className="small">
+              <p className="small progress-meta">
                 {estimate.objectivesStable} of {estimate.objectivesTotal} knowledge objectives stable (Obj. 0013 is the writing track) ·{' '}
                 {estimate.stableCards === null || estimate.totalCards === null
                   ? 'Flashcard review counts unavailable'
@@ -125,10 +126,10 @@ export function StudyProgress({ catalog, onOpenSlice }: { catalog: Catalog; onOp
               )}
             </section>
 
-            <section className="progress-track-card">
+            <section className="progress-track-card progress-card-essay">
               <div className="spread">
                 <h3 id="essay-progress-label">Written-response progress</h3>
-                <strong>{estimate.essayPercent}%</strong>
+                <strong className="progress-value">{estimate.essayPercent}%</strong>
               </div>
               <div
                 className="study-progress-bar"
@@ -140,19 +141,38 @@ export function StudyProgress({ catalog, onOpenSlice }: { catalog: Catalog; onOp
               >
                 <span style={{ width: `${estimate.essayPercent}%` }} />
               </div>
-              <ul className="study-part-progress">
-                {estimate.essay.parts.map(part => (
-                  <li key={part.id}>
-                    <strong>
-                      Part {part.number}: {part.title}
-                    </strong>
-                    <span className="part-milestones">
-                      <span className={`pill ${part.drafted ? 'met' : ''}`}>{part.drafted ? '✓' : '—'} drafted</span>
-                      <span className={`pill ${part.revised ? 'met' : ''}`}>{part.revised ? '✓' : '—'} revised after feedback</span>
-                      <span className={`pill ${part.evidence ? 'met' : ''}`}>{part.evidence ? '✓' : '—'} mentor-text evidence</span>
-                    </span>
-                  </li>
-                ))}
+              <ul className="study-part-progress essay-part-tracker">
+                {estimate.essay.parts.map(part => {
+                  const isTarget = estimate.essay.targetPartId === part.id;
+                  return (
+                    <li key={part.id} className={`essay-part-row${isTarget ? ' is-next' : ''}`}>
+                      <div className="essay-part-heading">
+                        <span className="essay-part-num">P{part.number}</span>
+                        <strong className="essay-part-title">{part.title}</strong>
+                      </div>
+                      <span className="part-milestones">
+                        <span
+                          className={`pill milestone-dot ${part.drafted ? 'met' : ''}`}
+                          title={part.drafted ? 'Drafted' : 'Not yet drafted'}
+                        >
+                          <span aria-hidden="true">{part.drafted ? '✓' : '○'}</span> Draft
+                        </span>
+                        <span
+                          className={`pill milestone-dot ${part.revised ? 'met' : ''}`}
+                          title={part.revised ? 'Revised after feedback' : 'Not yet revised after feedback'}
+                        >
+                          <span aria-hidden="true">{part.revised ? '✓' : '○'}</span> Revised
+                        </span>
+                        <span
+                          className={`pill milestone-dot ${part.evidence ? 'met' : ''}`}
+                          title={part.evidence ? 'Includes mentor-text quote' : 'Needs mentor-text quote'}
+                        >
+                          <span aria-hidden="true">{part.evidence ? '✓' : '○'}</span> Quote
+                        </span>
+                      </span>
+                    </li>
+                  );
+                })}
               </ul>
             </section>
           </div>
@@ -175,7 +195,12 @@ export function StudyProgress({ catalog, onOpenSlice }: { catalog: Catalog; onOp
 
           <ol className="study-slices" aria-labelledby="study-today-label">
             {estimate.slices.map(slice => (
-              <li key={slice.track} data-track={slice.track} data-minutes={slice.minutes}>
+              <li
+                key={slice.track}
+                className="slice-card"
+                data-track={slice.track}
+                data-minutes={slice.minutes}
+              >
                 <div className="slice-body">
                   <span className={`slice-pill split-${slice.track}`}>{slice.minutes} min</span>
                   <strong>{slice.label}</strong>

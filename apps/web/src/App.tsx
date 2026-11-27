@@ -327,7 +327,7 @@ export function App() {
         .then(value => {
           if (generation === authGeneration.current) setSession(value);
         })
-        .catch(() => {});
+        .catch(() => { });
     });
   }, [session?.authMode]);
 
@@ -453,85 +453,66 @@ export function App() {
     <>
       {view === 'desk' && (
         <>
-          <StudyProgress catalog={catalog} onOpenSlice={openStudySlice} />
-          <section className="hero">
-            <div>
-              <p className="eyebrow">A little retrieval. A little application. Every day.</p>
+          <section className="desk-header" aria-label="Study desk overview">
+            <div className="desk-header-main">
+              <p className="eyebrow">MTEL FIELD 56 · DAILY STUDY WORKBENCH</p>
               <h1>
-                Build understanding.
-                <br />
-                <em>Keep the evidence.</em>
+                Build understanding. <em>Keep the evidence.</em>
               </h1>
-              <p className="hero-copy">
-                A quiet workspace for Sheltered English Immersion (MTEL Field 56), grounded in official sources and the real decisions you make as a teacher.
+              <p className="desk-subtitle">
+                Sheltered English Immersion practice grounded in official sources and real classroom decisions.
               </p>
-              <button className="primary" onClick={() => practice(catalog.tasks.find(t => t.kind === 'mc'))}>
-                Begin a practice check <span aria-hidden="true">↗</span>
-              </button>
+              <div className="desk-quick-meta">
+                <button className="primary" onClick={() => practice(catalog.tasks.find(t => t.kind === 'mc'))}>
+                  Begin a practice check <span aria-hidden="true">↗</span>
+                </button>
+                <div className="desk-stat-pills" aria-label="Study overview">
+                  <span className="desk-stat-pill">
+                    <strong>{catalog.objectives.length}</strong> objectives
+                  </span>
+                  <span className="desk-stat-pill">
+                    <strong>{catalog.lessons.length}</strong> lessons
+                  </span>
+                  <span className="desk-stat-pill">
+                    <strong>{state.attempts.length}</strong> saved {state.attempts.length === 1 ? 'response' : 'responses'}
+                  </span>
+                  <span className="desk-stat-pill">
+                    <strong>
+                      {catalog.tasks.filter(t => t.reviewState === 'source_checked' || t.reviewState === 'human_reviewed').length}
+                      /{catalog.tasks.length}
+                    </strong>{' '}
+                    source-checked
+                  </span>
+                </div>
+              </div>
             </div>
-            <div className="hero-note">
-              <span className="note-rule" />
+            <div className="exam-target-card">
               <p className="eyebrow">Your planning target</p>
-              <strong>
-                16 January
-                <br />
-                2027
-              </strong>
-              <p>
-                MTEL Field 56
-                <br />
-                Planning target · exam not booked
-              </p>
-              <span className="tiny">Progress here tracks practice evidence, never a prediction of passing.</span>
+              <strong className="exam-target-date">16 January 2027</strong>
+              <p className="exam-target-meta">MTEL Field 56 · Planning target (not booked)</p>
+              <span className="exam-target-note">Tracks practice evidence—never a pass prediction.</span>
             </div>
           </section>
-          <section className="stats" aria-label="Study overview">
-            <div>
-              <strong>{catalog.objectives.length}</strong>
-              <span>MTEL objectives in the inventory</span>
-            </div>
-            <div>
-              <strong>{catalog.lessons.length}</strong>
-              <span>guided lessons to explore</span>
-            </div>
-            <div>
-              <strong>{state.attempts.length}</strong>
-              <span>responses you've preserved</span>
-            </div>
-            <div>
-              <strong>
-                {catalog.tasks.filter(t => t.reviewState === 'source_checked' || t.reviewState === 'human_reviewed').length}
-                <small> / {catalog.tasks.length}</small>
-              </strong>
-              <span>source-checked practice tasks</span>
-            </div>
-          </section>
+          <StudyProgress catalog={catalog} onOpenSlice={openStudySlice} />
           <SessionPlan catalog={catalog} onOpenTask={openTask} onSeeGaps={() => navigate('coverage')} />
-          <div className="section-title space-top">
-            <h2>Make a useful next move</h2>
-            <span className="muted small">Start where you are</span>
-          </div>
-          <section className="three-columns">
-            <button className="action-card" onClick={() => practice()}>
-              <span className="card-number">01 / RETRIEVE</span>
-              <h3>Put an idea into words</h3>
-              <p>Guided lessons, contrasting cases, and checks that ask you to choose a reason from memory.</p>
-              <span className="text-link">Open practice →</span>
+          <section className="quick-jump-bar" aria-label="Quick jump">
+            <button type="button" className="quick-jump-link" onClick={() => practice()}>
+              <span className="quick-jump-kicker">01 / Retrieve</span>
+              <span className="quick-jump-sep" aria-hidden="true">—</span>
+              <span className="quick-jump-action">Open practice →</span>
             </button>
-            <button className="action-card" onClick={() => navigate('writing')}>
-              <span className="card-number">02 / APPLY</span>
-              <h3>Plan from a real text</h3>
-              <p>Develop a five-part lesson plan with one authored mentor text held steady throughout.</p>
-              <span className="text-link">Enter writing studio →</span>
+            <button type="button" className="quick-jump-link" onClick={() => navigate('writing')}>
+              <span className="quick-jump-kicker">02 / Apply</span>
+              <span className="quick-jump-sep" aria-hidden="true">—</span>
+              <span className="quick-jump-action">Enter writing studio →</span>
             </button>
-            <button className="action-card" onClick={() => navigate('evidence')}>
-              <span className="card-number">03 / REFLECT</span>
-              <h3>See what the work shows</h3>
-              <p>Keep hints, uncertainty, and revisions visible alongside your independent responses.</p>
-              <span className="text-link">Review your evidence →</span>
+            <button type="button" className="quick-jump-link" onClick={() => navigate('evidence')}>
+              <span className="quick-jump-kicker">03 / Reflect</span>
+              <span className="quick-jump-sep" aria-hidden="true">—</span>
+              <span className="quick-jump-action">Review your evidence →</span>
             </button>
           </section>
-          <section className="notice">
+          <section className="notice desk-boundaries">
             <strong>Honest evidence boundaries.</strong>
             <p>
               Prior conversation is context, not mastery. Source-checked tasks are model-compared rather than human-validated, and unverified legal specifics remain clearly marked as research gaps in the Standards map.

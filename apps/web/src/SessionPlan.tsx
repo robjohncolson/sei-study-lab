@@ -189,35 +189,39 @@ export function SessionPlan({
           </details>
         </>
       )}
-      <div className="panel space-top">
-        <label htmlFor="session-task-override">Choose any existing task</label>
-        <select id="session-task-override" value={chosen} onChange={e => setChosen(e.target.value)}>
-          {taskGroups.map(group => (
-            <optgroup key={group.label} label={group.label}>
-              {group.items.map(task => (
-                <option key={task.id} value={task.id}>
-                  {task.title} ({task.kind === 'mc' ? 'Choice' : task.kind === 'short' ? 'Short recall' : task.kind === 'case' ? 'Applied case' : 'Writing'})
-                </option>
+      <div className="panel space-top override-panel">
+        <div className="override-bar">
+          <div className="override-select-group">
+            <label htmlFor="session-task-override">Choose any existing task</label>
+            <select id="session-task-override" value={chosen} onChange={e => setChosen(e.target.value)}>
+              {taskGroups.map(group => (
+                <optgroup key={group.label} label={group.label}>
+                  {group.items.map(task => (
+                    <option key={task.id} value={task.id}>
+                      {task.title} ({task.kind === 'mc' ? 'Choice' : task.kind === 'short' ? 'Short recall' : task.kind === 'case' ? 'Applied case' : 'Writing'})
+                    </option>
+                  ))}
+                </optgroup>
               ))}
-            </optgroup>
-          ))}
-        </select>
-        <div className="button-row">
-          <button
-            type="button"
-            disabled={!chosen}
-            onClick={() => {
-              const task = tasks.find(t => t.id === chosen);
-              if (task) onOpenTask(task);
-            }}
-          >
-            Open chosen task
-          </button>
-          <button type="button" onClick={onSeeGaps}>
-            See statement gaps
-          </button>
+            </select>
+          </div>
+          <div className="override-actions">
+            <button
+              type="button"
+              disabled={!chosen}
+              onClick={() => {
+                const task = tasks.find(t => t.id === chosen);
+                if (task) onOpenTask(task);
+              }}
+            >
+              Open chosen task
+            </button>
+            <button type="button" onClick={onSeeGaps}>
+              See statement gaps
+            </button>
+          </div>
         </div>
-        <p className="small muted">
+        <p className="tiny muted override-note">
           Pick any task you like. Saved drafts keep their original start time and hint history; use “Start fresh retest” inside a task when you want a clean unaided attempt after the 24-hour cooldown.
         </p>
       </div>

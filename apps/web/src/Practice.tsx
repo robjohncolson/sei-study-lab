@@ -143,6 +143,11 @@ export function Practice({
     [tasks, outcomes],
   );
 
+  const activeTaskLesson = typeof task?.lessonId === 'string'
+    ? catalog.lessons.find(l => l.id === task.lessonId)
+    : undefined;
+  const stripLesson = activeTaskLesson ?? lesson;
+
   return (
     <>
       <PageHeading
@@ -221,6 +226,41 @@ export function Practice({
         </aside>
 
         <section className="practice-stage">
+          {(task || stripLesson) && (
+            <div className="practice-mode-bar">
+              <div className="practice-mode-info">
+                <span className="eyebrow">STUDY MODE</span>
+                {task && (
+                  <span className="practice-mode-title">
+                    <strong>Active check:</strong> {task.title}
+                  </span>
+                )}
+                {stripLesson && (
+                  <span className="small muted practice-mode-lesson">
+                    {activeTaskLesson ? 'Connected lesson:' : 'Open lesson:'} {stripLesson.title}
+                  </span>
+                )}
+              </div>
+              {stripLesson && (
+                <div className="practice-mode-actions">
+                  <button
+                    type="button"
+                    onClick={() => openLesson(stripLesson.id, true)}
+                  >
+                    Jump to lesson ↓
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLessonHidden(value => !value)}
+                    aria-expanded={!lessonHidden}
+                  >
+                    {lessonHidden ? 'Show lesson text' : 'Hide lesson for unaided check'}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
           {task ? (
             <PracticeCard
               key={`${task.id}@${task.version}`}
@@ -267,7 +307,7 @@ export function Practice({
 
               {!lessonHidden ? (
                 <>
-                  <LessonContent body={lesson.body} />
+                  <LessonContent body={lesson.body} lessonKey={lesson.id} />
                   <p className="tiny muted space-top">
                     Source references: {lesson.sourceRefs.map(ref => catalog.sources.find(s => s.id === ref)?.title ?? ref).join(' · ')}
                   </p>
