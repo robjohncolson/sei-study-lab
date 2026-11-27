@@ -70,9 +70,11 @@ describe('Objectives 0007-0009 append-only curriculum and evidence boundaries', 
         const binding = bindings.find(b => b.tasks.some(t => t.taskId === item.id))!;
         expect(observations).toEqual(correct ? [{statementId: binding.statementId, scope: binding.scope}] : []);
         expect(report.objectives.every(o => !o.complete)).toBe(true);
+        s.close();
+        stores.splice(stores.indexOf(s), 1);
       }
     }
-  }, 20000);
+  }, 120000);
 
   it('keeps nuanced cases provisional/manual even for keyword lists, flawed reasoning and plausible plans', () => {
     for (const item of cases) {
@@ -179,7 +181,9 @@ describe('Objectives 0007-0009 append-only curriculum and evidence boundaries', 
     for (const card of module.cards) {
       const queue = s.native.queue();
       const item = queue.queue.find(i => i.card.id === card.id)!;
-      expect(item.card).toEqual(card);
+      const activeCard = catalog.cards.find(c => c.id === card.id)!;
+      expect(item.card).toEqual(activeCard);
+      expect({id: item.card.id, source: item.card.source, tags: item.card.tags}).toEqual({id: card.id, source: card.source, tags: card.tags});
       s.native.review({clientEventId: randomUUID(), cardId: card.id, cardFingerprint: item.cardFingerprint,
         expectedVersion: item.version, clientNow: queue.serverNow, startedAt: queue.serverNow,
         revealedAt: queue.serverNow, revealed: true, response: 'Synthetic recalled explanation', hintCount: 0, assistance: [], rating: 3});

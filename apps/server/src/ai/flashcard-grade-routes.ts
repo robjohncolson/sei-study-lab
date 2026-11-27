@@ -78,7 +78,7 @@ export function registerFlashcardGradeRoutes(app: FastifyInstance, options: {
     let result: ReturnType<typeof validateFlashcardGradeOutput> | null = null;
     let responseCode = 502, errorMessage = FLASHCARD_INVALID_OUTPUT;
     try {
-      const response = await adapter.complete(preview.messages);
+      const response = await adapter.complete(preview.messages, { maxTokens: FLASHCARD_MAX_OUTPUT_TOKENS, temperature: 0 });
       if (response.usage) {
         retainReservation = false; costMicroUsd = usageCostMicroUsd(response.usage, config);
         inputTokens = response.usage.promptTokens; outputTokens = response.usage.completionTokens;
@@ -100,6 +100,6 @@ export function registerFlashcardGradeRoutes(app: FastifyInstance, options: {
     }
     await storage.settleUsage({ day, reservedMicroUsd, costMicroUsd, inputTokens, outputTokens, retainReservation });
     if (!result) return reply.code(responseCode).send({ error: errorMessage });
-    return { ...result, source: 'ai', warning: 'Unofficial AI closeness check. It is not an MTEL score and does not count as evidence.' };
+    return { ...result, source: 'ai', model: config.model, warning: 'Unofficial AI closeness check. It is not an MTEL score and does not count as evidence.' };
   }));
 }

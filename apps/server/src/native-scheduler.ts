@@ -40,12 +40,26 @@ export function currentNativeConfig(): NativeSchedulerConfig {
   return NativeSchedulerConfigSchema.parse({ ...base, hash: hashNative(base) });
 }
 
+export function isCurrentNativeConfig(config: NativeSchedulerConfig): boolean {
+  return canonicalJson(config) === canonicalJson(currentNativeConfig());
+}
+
 export function validateNativeConfig(input: unknown): NativeSchedulerConfig {
   const config = NativeSchedulerConfigSchema.parse(input);
   const { hash, ...base } = config;
   if (hashNative(base) !== hash) throw new Error('Native scheduler configuration hash mismatch');
-  const supported = currentNativeConfig();
-  if (canonicalJson(config) !== canonicalJson(supported)) throw new Error('Unsupported native scheduler configuration');
+  const { request_retention, maximum_interval, w } = config.parameters;
+  if (
+    config.library !== 'ts-fsrs' ||
+    config.model !== 'FSRS-6' ||
+    w.length !== 21 ||
+    w.some(weight => !Number.isFinite(weight)) ||
+    request_retention < 0.7 ||
+    request_retention > 0.99 ||
+    maximum_interval < 1
+  ) {
+    throw new Error('Unsupported native scheduler configuration');
+  }
   return config;
 }
 

@@ -39,7 +39,7 @@ test('portable base and legacy contract are digest-pinned; all prior entities re
     assert.deepEqual(Array.isArray(rows) ? catalog[key].slice(0, rows.length) : catalog[key], rows, key);
   }
   for (const key of ['objectives', 'statements', 'competencies', 'indicators', 'skills', 'alignments', 'prerequisites', 'mentorTexts', 'rubrics', 'cards']) {
-    assert.deepEqual(['cards', 'mentorTexts'].includes(key) ? catalog[key].slice(0, baseline[key].length) : catalog[key], baseline[key], key);
+    assert.deepEqual(['cards', 'mentorTexts', 'prerequisites'].includes(key) ? catalog[key].slice(0, baseline[key].length) : catalog[key], baseline[key], key);
   }
   assert.deepEqual(SOURCE_COVERAGE_CONTRACT.slice(0, baselineContract.length), baselineContract);
 });
@@ -221,11 +221,21 @@ test('portable recipe appends idempotently and rejects same-version conflicts or
     const run = () => execFileSync(process.execPath, ['--experimental-strip-types', resolve(dir, 'author-seed.ts')], {cwd: dir, stdio: 'pipe'});
     run();
     const installed = readFileSync(path);
-    assert.deepEqual(JSON.parse(installed.toString('utf8')), catalog);
+    const seeded = JSON.parse(installed.toString('utf8'));
+    for (const [key, value] of Object.entries(seeded)) {
+      if (key === 'prerequisites' || key === 'reviewEvents') {
+        assert.deepEqual(catalog[key].slice(0, value.length), value, key);
+      } else if (key === 'cards') {
+        assert.deepEqual(catalog.cards.slice(0, 12), seeded.cards.slice(0, 12), key);
+        assert.deepEqual(catalog.cards.map(({id, source, tags}) => ({id, source, tags})), seeded.cards.map(({id, source, tags}) => ({id, source, tags})), key);
+      } else {
+        assert.deepEqual(value, catalog[key], key);
+      }
+    }
     run();
     assert.deepEqual(readFileSync(path), installed, 'Second recipe run must be byte-idempotent');
     for (const [kind, id] of [['tasks', checks[0].id], ['sources', packet.sources[0].id], ['lessons', module.lessons[0].id], ['reviewEvents', reviews[0].id]]) {
-      const conflicting = structuredClone(catalog);
+      const conflicting = structuredClone(seeded);
       conflicting[kind].find(row => row.id === id).unexpectedConflict = true;
       const bytes = JSON.stringify(conflicting);
       writeFileSync(path, bytes);

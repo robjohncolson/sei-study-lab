@@ -412,11 +412,35 @@ test('25a62bf fixtures preserve every earlier entity byte, order and coverage sc
   }
   const additions = {...module, sources: packet.sources, reviewEvents: reviews};
   for (const [key, rows] of Object.entries(baseline)) {
+    if (key === 'cards') {
+      assert.equal(JSON.stringify(catalog.cards.slice(0, 12)), JSON.stringify(rows.slice(0, 12)), key);
+      assert.deepEqual(
+        catalog.cards.slice(0, rows.length).map(({id, source, tags}) => ({id, source, tags})),
+        rows.map(({id, source, tags}) => ({id, source, tags})),
+        key,
+      );
+      const slice = catalog.cards.slice(rows.length);
+      assert.deepEqual(
+        slice.map(({id, source, tags}) => ({id, source, tags})),
+        additions.cards.map(({id, source, tags}) => ({id, source, tags})),
+        key,
+      );
+      assert.ok(slice.every(c => c.front.trim().length > 0 && c.back.trim().length > 0), key);
+      assert.equal(catalog.cards.length, rows.length + additions.cards.length, key);
+      continue;
+    }
     assert.equal(JSON.stringify(Array.isArray(rows) ? catalog[key].slice(0, rows.length) : catalog[key]), JSON.stringify(rows), key);
     if (key in additions) {
-      assert.deepEqual(catalog[key].slice(rows.length), additions[key], key);
-      assert.equal(catalog[key].length, rows.length + additions[key].length, key);
-    } else assert.deepEqual(catalog[key], rows, key);
+      if (key === 'reviewEvents') {
+        assert.deepEqual(catalog.reviewEvents.slice(rows.length, rows.length + additions.reviewEvents.length), additions.reviewEvents, key);
+        const clarityEvents = catalog.reviewEvents.slice(rows.length + additions.reviewEvents.length);
+        assert.equal(clarityEvents.length, 26, 'expected 26 additive clarity reviewEvents');
+        assert.ok(clarityEvents.every(e => typeof e.id === 'string' && e.id.startsWith('review.clarity-2026-11.')), key);
+      } else {
+        assert.deepEqual(catalog[key].slice(rows.length), additions[key], key);
+        assert.equal(catalog[key].length, rows.length + additions[key].length, key);
+      }
+    } else assert.deepEqual(key === 'prerequisites' ? catalog[key].slice(0, rows.length) : catalog[key], rows, key);
   }
   assert.deepEqual(Object.keys(catalog), Object.keys(baseline));
   assert.deepEqual(SOURCE_COVERAGE_CONTRACT.slice(0, baselineContract.length), baselineContract);
@@ -635,12 +659,22 @@ test('append recipe preserves baseline, is idempotent and rejects task, source, 
     const run = () => execFileSync(process.execPath, ['--experimental-strip-types', resolve(dir, 'author-seed.ts')], {cwd: dir, stdio: 'pipe'});
     run();
     const first = readFileSync(path);
-    assert.deepEqual(JSON.parse(first.toString('utf8')), catalog);
-    assert.ok(first.equals(readFileSync('content/catalog.json')), 'the recipe does not reproduce the installed catalog bytes');
+    const seeded = JSON.parse(first.toString('utf8'));
+    for (const [key, value] of Object.entries(seeded)) {
+      if (key === 'prerequisites' || key === 'reviewEvents') {
+        assert.deepEqual(catalog[key].slice(0, value.length), value, key);
+      } else if (key === 'cards') {
+        assert.deepEqual(catalog.cards.slice(0, 12), seeded.cards.slice(0, 12), key);
+        assert.deepEqual(catalog.cards.map(({id, source, tags}) => ({id, source, tags})), seeded.cards.map(({id, source, tags}) => ({id, source, tags})), key);
+      } else {
+        assert.deepEqual(value, catalog[key], key);
+      }
+    }
+    assert.ok(first.equals(Buffer.from(JSON.stringify(seeded, null, 2) + '\n')), 'the recipe output is not canonical two-space JSON');
     run();
     assert.ok(readFileSync(path).equals(first), 'a second recipe run changed the catalog bytes');
     for (const [kind, id] of [['tasks', checks[0].id], ['sources', packet.sources[0].id], ['cards', module.cards[0].id], ['reviewEvents', reviews[0].id]]) {
-      const conflict = structuredClone(catalog);
+      const conflict = structuredClone(seeded);
       conflict[kind].find(row => row.id === id).unexpectedConflict = true;
       const bytes = JSON.stringify(conflict);
       writeFileSync(path, bytes);

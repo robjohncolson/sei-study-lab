@@ -6,17 +6,22 @@ export type PendingFlashcardWrite=
   |{kind:'review';request:NativeReviewInput}
   |{kind:'control';request:NativeControlInput};
 export type FlashcardCheck=
-  |{closeness:Closeness|'empty';source:RatingSource;explanation:string|null;suggestedRating:1|2|3|4}
+  |{closeness:Closeness|'empty';source:RatingSource;explanation:string|null;suggestedRating:1|2|3|4;model?:string|null}
   |{fallback:true;reason:string};
 export type FlashcardDraft={
   id:string;card:NativeCardContent;cardFingerprint:string;expectedVersion:number;
   response:string;hintCount:number;assistance:string[];startedAt:string;
   revealedAt:string|null;pending:PendingFlashcardWrite|null;heldReason:string|null;
+  firstKeystrokeAt?:string|null;activeVisibleMs?:number;tabHiddenCount?:number;lastVisibleAt?:string|null;
   check?:FlashcardCheck;
 };
 export type FlashcardRecovery={draft:FlashcardDraft;archivedAt:string;reason:string};
 export type FlashcardDraftFile={schemaVersion:1;active:FlashcardDraft|null;recovery:FlashcardRecovery[]};
 type StoragePort=Pick<Storage,'getItem'|'setItem'>;
+
+const checkKeys=new Set(['closeness','source','explanation','suggestedRating','model']);
+const gradeSources=new Set(['ai','exact','blank','dont_know','manual_ai_off','manual_timeout','manual_error','manual_recovered']);
+const telemetryKeys=new Set(['firstKeystrokeAt','activeVisibleMs','tabHiddenCount','gradeSource','aiModel','aiCloseness','aiExplanation','suggestedRating','ratingOverridden']);
 
 function record(value:unknown):value is Record<string,unknown>{return typeof value==='object'&&value!==null&&!Array.isArray(value);}
 function strings(value:unknown):value is string[]{return Array.isArray(value)&&value.every(item=>typeof item==='string');}
@@ -24,17 +29,37 @@ function instant(value:unknown):value is string{return typeof value==='string'&&
 function validCheck(value:unknown):value is FlashcardCheck {
   if(!record(value))return false;
   if('fallback' in value)return Object.keys(value).length===2&&value.fallback===true&&typeof value.reason==='string'&&value.reason.trim().length>0;
-  return Object.keys(value).length===4&&typeof value.closeness==='string'&&['correct','close','incorrect','empty'].includes(value.closeness)&&typeof value.source==='string'&&['exact','ai','empty','dont_know','manual'].includes(value.source)&&(value.explanation===null||(typeof value.explanation==='string'&&value.explanation.trim().length>0&&value.explanation.length<=300&&!/\p{Cc}/u.test(value.explanation)))&&typeof value.suggestedRating==='number'&&[1,2,3,4].includes(value.suggestedRating);
+  if(!Object.keys(value).every(k=>checkKeys.has(k)))return false;
+  if(!('closeness' in value)||!('source' in value)||!('explanation' in value)||!('suggestedRating' in value))return false;
+  if('model' in value&&value.model!==null&&(typeof value.model!=='string'||value.model.length>100||/\p{Cc}/u.test(value.model)))return false;
+  return typeof value.closeness==='string'&&['correct','close','incorrect','empty'].includes(value.closeness)&&typeof value.source==='string'&&['exact','ai','empty','dont_know','manual'].includes(value.source)&&(value.explanation===null||(typeof value.explanation==='string'&&value.explanation.trim().length>0&&value.explanation.length<=300&&!/\p{Cc}/u.test(value.explanation)))&&typeof value.suggestedRating==='number'&&[1,2,3,4].includes(value.suggestedRating);
+}
+function validTelemetry(value:unknown):boolean {
+  if(!record(value)||!Object.keys(value).every(k=>telemetryKeys.has(k)))return false;
+  if('firstKeystrokeAt' in value&&value.firstKeystrokeAt!==null&&!instant(value.firstKeystrokeAt))return false;
+  if('activeVisibleMs' in value&&(typeof value.activeVisibleMs!=='number'||!Number.isInteger(value.activeVisibleMs)||value.activeVisibleMs<0||value.activeVisibleMs>86_400_000))return false;
+  if('tabHiddenCount' in value&&(typeof value.tabHiddenCount!=='number'||!Number.isInteger(value.tabHiddenCount)||value.tabHiddenCount<0||value.tabHiddenCount>10_000))return false;
+  if('gradeSource' in value&&(typeof value.gradeSource!=='string'||!gradeSources.has(value.gradeSource)))return false;
+  if('aiModel' in value&&value.aiModel!==null&&(typeof value.aiModel!=='string'||value.aiModel.length>100))return false;
+  if('aiCloseness' in value&&value.aiCloseness!==null&&(typeof value.aiCloseness!=='string'||!['correct','close','incorrect'].includes(value.aiCloseness)))return false;
+  if('aiExplanation' in value&&value.aiExplanation!==null&&(typeof value.aiExplanation!=='string'||value.aiExplanation.length>300))return false;
+  if('suggestedRating' in value&&value.suggestedRating!==null&&(typeof value.suggestedRating!=='number'||![1,2,3,4].includes(value.suggestedRating)))return false;
+  if('ratingOverridden' in value&&typeof value.ratingOverridden!=='boolean')return false;
+  return true;
 }
 function validDraft(value:unknown):value is FlashcardDraft {
   if(!record(value)||typeof value.id!=='string'||!record(value.card)||typeof value.card.id!=='string'||typeof value.card.front!=='string'||typeof value.card.back!=='string'||typeof value.card.source!=='string'||!strings(value.card.tags))return false;
   if(typeof value.cardFingerprint!=='string'||!/^[a-f0-9]{64}$/.test(value.cardFingerprint)||!Number.isInteger(value.expectedVersion)||Number(value.expectedVersion)<1||typeof value.response!=='string'||!Number.isInteger(value.hintCount)||Number(value.hintCount)<0||!strings(value.assistance)||!instant(value.startedAt)||(value.revealedAt!==null&&!instant(value.revealedAt))||(value.heldReason!==null&&typeof value.heldReason!=='string'))return false;
+  if('firstKeystrokeAt' in value&&value.firstKeystrokeAt!==null&&!instant(value.firstKeystrokeAt))return false;
+  if('activeVisibleMs' in value&&(typeof value.activeVisibleMs!=='number'||!Number.isInteger(value.activeVisibleMs)||value.activeVisibleMs<0||value.activeVisibleMs>86_400_000))return false;
+  if('tabHiddenCount' in value&&(typeof value.tabHiddenCount!=='number'||!Number.isInteger(value.tabHiddenCount)||value.tabHiddenCount<0||value.tabHiddenCount>10_000))return false;
+  if('lastVisibleAt' in value&&value.lastVisibleAt!==null&&!instant(value.lastVisibleAt))return false;
   if('check' in value&&(!validCheck(value.check)||value.revealedAt===null))return false;
   if(value.pending!==null){
     if(!record(value.pending)||!['review','control'].includes(String(value.pending.kind))||!record(value.pending.request))return false;
     const pending=value.pending.request;
     if(typeof pending.clientEventId!=='string'||pending.cardId!==value.card.id||pending.cardFingerprint!==value.cardFingerprint||pending.expectedVersion!==value.expectedVersion||!instant(pending.clientNow))return false;
-    if(value.pending.kind==='review'&&(pending.response!==value.response||pending.hintCount!==value.hintCount||!strings(pending.assistance)||JSON.stringify(pending.assistance)!==JSON.stringify(value.assistance)||pending.startedAt!==value.startedAt||pending.revealedAt!==value.revealedAt||pending.revealed!==true||typeof pending.rating!=='number'||![1,2,3,4].includes(pending.rating)))return false;
+    if(value.pending.kind==='review'&&(pending.response!==value.response||pending.hintCount!==value.hintCount||!strings(pending.assistance)||JSON.stringify(pending.assistance)!==JSON.stringify(value.assistance)||pending.startedAt!==value.startedAt||pending.revealedAt!==value.revealedAt||pending.revealed!==true||typeof pending.rating!=='number'||![1,2,3,4].includes(pending.rating)||('telemetry' in pending&&!validTelemetry(pending.telemetry))))return false;
     if(value.pending.kind==='control'&&!['keep','reset','suspend','resume'].includes(String(pending.action)))return false;
   }
   return true;
@@ -65,8 +90,12 @@ export class FlashcardDraftStorage {
   }
 }
 
-export function freshFlashcardDraft(item:NativeQueueItem,id:string,now:string):FlashcardDraft {
-  return {id,card:item.card,cardFingerprint:item.cardFingerprint,expectedVersion:item.version,response:'',hintCount:0,assistance:[],startedAt:now,revealedAt:null,pending:null,heldReason:null};
+export function freshFlashcardDraft(item:NativeQueueItem,id:string,now:string,visible=true):FlashcardDraft {
+  return {
+    id,card:item.card,cardFingerprint:item.cardFingerprint,expectedVersion:item.version,
+    response:'',hintCount:0,assistance:[],startedAt:now,revealedAt:null,pending:null,heldReason:null,
+    firstKeystrokeAt:null,activeVisibleMs:0,tabHiddenCount:0,lastVisibleAt:visible?now:null,
+  };
 }
 export function draftMatchesCard(draft:FlashcardDraft,item:NativeQueueItem|undefined):boolean {
   return !!item&&item.card.id===draft.card.id&&item.card.front===draft.card.front&&item.card.back===draft.card.back&&item.card.source===draft.card.source&&JSON.stringify(item.card.tags)===JSON.stringify(draft.card.tags)&&!item.missing&&!item.stale&&!item.suspended&&item.cardFingerprint===draft.cardFingerprint&&item.version===draft.expectedVersion;

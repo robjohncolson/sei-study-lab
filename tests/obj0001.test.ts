@@ -46,7 +46,7 @@ describe('Objective 0001 supplied-packet curriculum boundaries', () => {
       }
     }
     for (const key of ['objectives', 'statements', 'competencies', 'indicators', 'alignments', 'skills', 'prerequisites', 'mentorTexts', 'rubrics', 'cards'] as const) {
-      expect(key === 'cards' || key === 'mentorTexts' ? catalog[key].slice(0, base[key].length) : catalog[key]).toEqual(base[key]);
+      expect(key === 'cards' || key === 'mentorTexts' || key === 'prerequisites' ? catalog[key].slice(0, base[key].length) : catalog[key]).toEqual(base[key]);
     }
     expect(catalog.objectives).toHaveLength(13);
     expect(catalog.statements).toHaveLength(60);

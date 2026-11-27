@@ -98,6 +98,36 @@ describe('native flashcard unfinished work',()=>{
     const file=pendingFile();
     expect(()=>decodeFlashcardDraftFile(JSON.stringify({...file,active:{...file.active,pending:null,revealedAt:null,check:correct}}))).toThrow('not been overwritten');
   });
+  it('recovers legacy v1 drafts without visibility/telemetry fields and validates check model and telemetry',()=>{
+    const legacy={
+      schemaVersion:1,
+      active:{
+        id:'legacy-draft',card:item.card,cardFingerprint:item.cardFingerprint,expectedVersion:1,
+        response:'Legacy recall',hintCount:0,assistance:[],startedAt:t0,revealedAt:null,pending:null,heldReason:null,
+      },
+      recovery:[],
+    };
+    const storage=memoryStorage();
+    storage.setItem(FLASHCARD_DRAFT_KEY,JSON.stringify(legacy));
+    expect(new FlashcardDraftStorage(storage).read()).toEqual(legacy);
+
+    const file=pendingFile();
+    file.active!.firstKeystrokeAt=t0;
+    file.active!.activeVisibleMs=4500;
+    file.active!.tabHiddenCount=2;
+    file.active!.lastVisibleAt=null;
+    file.active!.check={closeness:'close',source:'ai',explanation:'Tighten the named statute.',suggestedRating:2,model:'deepseek-flash'};
+    if(file.active!.pending?.kind==='review'){
+      file.active!.pending.request.telemetry={
+        firstKeystrokeAt:t0,activeVisibleMs:4500,tabHiddenCount:2,gradeSource:'ai',
+        aiModel:'deepseek-flash',aiCloseness:'close',aiExplanation:'Tighten the named statute.',
+        suggestedRating:2,ratingOverridden:true,
+      };
+    }
+    const roundTripped=decodeFlashcardDraftFile(JSON.stringify(file));
+    expect(roundTripped).toEqual(file);
+    expect(()=>decodeFlashcardDraftFile(JSON.stringify({...file,active:{...file.active,tabHiddenCount:-1}}))).toThrow('not been overwritten');
+  });
 });
 
 describe('native flashcard schedule labels',()=>{

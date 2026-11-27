@@ -4,11 +4,11 @@ import { z } from 'zod';
 import type { Catalog } from '../../../../packages/shared/src/index.js';
 import {
   NativeCardContentSchema, NativeControlSchema, NativeHashSchema, NativeInstantSchema,
-  NativeLibraryCardSchema, NativeLibraryLogSchema, NativeReviewSchema, NativeSchedulerConfigSchema,
+  NativeLibraryCardSchema, NativeReviewSchema,
   type NativeCardContent, type NativeControlInput, type NativeQueue, type NativeQueueItem,
   type NativeReceipt, type NativeReviewInput, type NativeSchedulerConfig,
 } from '../../../../packages/shared/src/native-fsrs.js';
-import { NativeStoreError, type NativeEvent, type NativeProjection } from '../native-store.js';
+import { computeDeltaMsSinceLastReview, NativeEventSchema, NativeStoreError, type NativeEvent, type NativeProjection } from '../native-store.js';
 import type { NativeStoragePort } from '../native-storage.js';
 import {
   canonicalJson, currentNativeConfig, forgetNative, hashNative, initialNativeCard,
@@ -19,14 +19,6 @@ const ProjectionSchema = z.object({
   cardId: z.string().min(1).max(200), version: z.number().int().positive(),
   cardFingerprint: NativeHashSchema, cardSnapshot: NativeCardContentSchema,
   suspended: z.boolean(), schedule: NativeLibraryCardSchema, serverUpdatedAt: NativeInstantSchema,
-}).strict();
-const EventSchema = z.object({
-  schemaVersion: z.literal(1), id: z.string().uuid(), kind: z.enum(['init', 'review', 'control']),
-  cardId: z.string().min(1).max(200), version: z.number().int().positive(),
-  cardFingerprint: NativeHashSchema, cardSnapshot: NativeCardContentSchema,
-  config: NativeSchedulerConfigSchema, configHash: NativeHashSchema, serverNow: NativeInstantSchema,
-  request: z.union([NativeReviewSchema, NativeControlSchema]).nullable(), requestHash: NativeHashSchema.nullable(),
-  before: ProjectionSchema.nullable(), after: ProjectionSchema, log: NativeLibraryLogSchema.nullable(),
 }).strict();
 const same = (left: unknown, right: unknown) => canonicalJson(left) === canonicalJson(right);
 const ordinal = (left: string, right: string) => left < right ? -1 : left > right ? 1 : 0;
@@ -94,7 +86,7 @@ export class PostgresNativeStore implements NativeStoragePort {
   }
 
   private async append(event: NativeEvent) {
-    EventSchema.parse(event);
+    NativeEventSchema.parse(event);
     await this.saveConfig(event.config);
     await this.saveContent(event.cardSnapshot);
     await this.client.query('INSERT INTO sei.native_flashcard_events(owner_id,id,event_version,client_event_id,request_hash,card_id,projection_version,kind,config_hash,fingerprint,server_now,event_hash,entity_json) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13::jsonb)',
@@ -105,7 +97,7 @@ export class PostgresNativeStore implements NativeStoragePort {
   }
 
   private decodeEvent(row: QueryResultRow): NativeEvent {
-    const event = EventSchema.parse(row.entity_json);
+    const event = NativeEventSchema.parse(row.entity_json);
     const serverNow = nativeClock(row.server_now instanceof Date ? row.server_now : new Date(String(row.server_now)));
     if (hashNative(event) !== row.event_hash || event.id !== row.id || event.cardId !== row.card_id ||
       event.version !== row.projection_version || event.kind !== row.kind || event.configHash !== row.config_hash ||
@@ -199,7 +191,8 @@ export class PostgresNativeStore implements NativeStoragePort {
     const transition = this.reviewTransition(before, card, request, now, config);
     const event: NativeEvent = { schemaVersion: 1, id: randomUUID(), kind: 'review', cardId: card.id,
       version: transition.after.version, cardFingerprint: fingerprint, cardSnapshot: card, config,
-      configHash: config.hash, serverNow: now, request, requestHash: hashNative(request), before, ...transition };
+      configHash: config.hash, serverNow: now, request, requestHash: hashNative(request), before, ...transition,
+      deltaMsSinceLastReview: computeDeltaMsSinceLastReview(before, now) };
     await this.append(event);
     return this.receipt(event);
   }

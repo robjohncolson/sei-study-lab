@@ -58,7 +58,7 @@ export const NativeParametersSchema = z.object({
   request_retention: finite.gt(0).lt(1),
   maximum_interval: count.positive(),
   w: z.array(finite).length(21),
-  enable_fuzz: z.literal(false),
+  enable_fuzz: z.boolean(),
   enable_short_term: z.boolean(),
   learning_steps: z.array(step).max(20),
   relearning_steps: z.array(step).max(20),
@@ -72,6 +72,22 @@ export const NativeSchedulerConfigSchema = z.object({
   hash: NativeHashSchema,
 }).strict();
 export type NativeSchedulerConfig = z.infer<typeof NativeSchedulerConfigSchema>;
+
+export const NativeReviewTelemetrySchema = z.object({
+  firstKeystrokeAt: NativeInstantSchema.nullable().optional(),
+  activeVisibleMs: z.number().int().min(0).max(86_400_000).optional(),
+  tabHiddenCount: z.number().int().min(0).max(10_000).optional(),
+  gradeSource: z.enum([
+    'ai', 'exact', 'blank', 'dont_know',
+    'manual_ai_off', 'manual_timeout', 'manual_error', 'manual_recovered',
+  ]).optional(),
+  aiModel: z.string().max(100).nullable().optional(),
+  aiCloseness: z.enum(['correct', 'close', 'incorrect']).nullable().optional(),
+  aiExplanation: z.string().max(300).nullable().optional(),
+  suggestedRating: NativeRatingSchema.nullable().optional(),
+  ratingOverridden: z.boolean().optional(),
+}).strict();
+export type NativeReviewTelemetry = z.infer<typeof NativeReviewTelemetrySchema>;
 
 const writeIdentity = {
   clientEventId: z.string().uuid(),
@@ -89,6 +105,7 @@ export const NativeReviewSchema = z.object({
   revealed: z.literal(true),
   revealedAt: NativeInstantSchema,
   startedAt: NativeInstantSchema,
+  telemetry: NativeReviewTelemetrySchema.optional(),
 }).strict();
 export type NativeReviewInput = z.infer<typeof NativeReviewSchema>;
 export type NativeReviewRequest = NativeReviewInput;

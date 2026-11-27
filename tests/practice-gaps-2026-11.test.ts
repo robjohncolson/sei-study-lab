@@ -183,7 +183,9 @@ describe('Practice-gaps slice: checks for unpractised statements and cards for O
     expect(s.native.initialize()).toEqual({initialized: catalog.cards.length});
     for (const card of module.cards) {
       const queue = s.native.queue(), item = queue.queue.find(i => i.card.id === card.id)!;
-      expect(item.card).toEqual(card);
+      const activeCard = catalog.cards.find(c => c.id === card.id)!;
+      expect(item.card).toEqual(activeCard);
+      expect({id: item.card.id, source: item.card.source, tags: item.card.tags}).toEqual({id: card.id, source: card.source, tags: card.tags});
       s.native.review({clientEventId: randomUUID(), cardId: card.id, cardFingerprint: item.cardFingerprint,
         expectedVersion: item.version, clientNow: queue.serverNow, startedAt: queue.serverNow,
         revealedAt: queue.serverNow, revealed: true, response: 'Synthetic recalled explanation', hintCount: 0, assistance: [], rating: 3});

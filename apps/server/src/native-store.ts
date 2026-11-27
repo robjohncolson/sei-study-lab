@@ -21,7 +21,7 @@ const ProjectionSchema = z.object({
   suspended: z.boolean(), schedule: NativeLibraryCardSchema, serverUpdatedAt: NativeInstantSchema,
 }).strict();
 export type NativeProjection = z.infer<typeof ProjectionSchema>;
-const EventSchema = z.object({
+export const NativeEventSchema = z.object({
   schemaVersion: z.literal(1), id: z.string().uuid(), kind: z.enum(['init', 'review', 'control']),
   cardId: z.string().min(1).max(200), version: z.number().int().positive(),
   cardFingerprint: NativeHashSchema, cardSnapshot: NativeCardContentSchema,
@@ -31,8 +31,16 @@ const EventSchema = z.object({
   requestHash: NativeHashSchema.nullable(),
   before: ProjectionSchema.nullable(), after: ProjectionSchema,
   log: NativeLibraryLogSchema.nullable(),
+  deltaMsSinceLastReview: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).nullable().optional(),
 }).strict();
-export type NativeEvent = z.infer<typeof EventSchema>;
+export type NativeEvent = z.infer<typeof NativeEventSchema>;
+
+export function computeDeltaMsSinceLastReview(before: NativeProjection, serverNow: string): number | null {
+  const lastReview = before.schedule.last_review;
+  if (typeof lastReview !== 'string') return null;
+  const lastReviewMs = Date.parse(lastReview);
+  return Number.isFinite(lastReviewMs) ? Math.max(0, Date.parse(serverNow) - lastReviewMs) : null;
+}
 
 /** Domain errors preserve 409 conflicts through the existing Fastify error boundary. */
 export class NativeStoreError extends Error {
@@ -90,7 +98,7 @@ export class NativeStore {
       .run(projection.cardId, projection.version, canonicalJson(projection));
   }
   private append(event: NativeEvent) {
-    EventSchema.parse(event);
+    NativeEventSchema.parse(event);
     this.saveConfig(event.config);
     this.saveContent(event.cardSnapshot);
     this.db.prepare('INSERT INTO native_flashcard_events(id,event_version,client_event_id,request_hash,card_id,projection_version,kind,config_hash,fingerprint,occurred_at,event_hash,entity_json) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)')
@@ -100,7 +108,7 @@ export class NativeStore {
     this.saveProjection(event.after);
   }
   private decodeEvent(row: Record<string, unknown>) {
-    const event = EventSchema.parse(JSON.parse(String(row.entity_json)));
+    const event = NativeEventSchema.parse(JSON.parse(String(row.entity_json)));
     if (hashNative(event) !== row.event_hash || event.id !== row.id || event.cardId !== row.card_id ||
       event.version !== row.projection_version || event.kind !== row.kind || event.configHash !== row.config_hash ||
       event.cardFingerprint !== row.fingerprint || event.serverNow !== row.occurred_at ||
@@ -190,7 +198,8 @@ export class NativeStore {
       const transition = this.reviewTransition(before, card, request, now, config);
       const event: NativeEvent = { schemaVersion: 1, id: randomUUID(), kind: 'review', cardId: card.id,
         version: transition.after.version, cardFingerprint: fingerprint, cardSnapshot: card, config,
-        configHash: config.hash, serverNow: now, request, requestHash: hashNative(request), before, ...transition };
+        configHash: config.hash, serverNow: now, request, requestHash: hashNative(request), before, ...transition,
+        deltaMsSinceLastReview: computeDeltaMsSinceLastReview(before, now) };
       this.append(event);
       return this.receipt(event);
     });

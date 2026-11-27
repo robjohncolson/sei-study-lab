@@ -170,4 +170,26 @@ describe('native review API, isolated in-memory databases', () => {
     expect((await preview(oldExport)).statusCode).toBe(200);
     expect((await preview({ ...oldExport, nativeScheduler: { model: 'FSRS-7' } })).statusCode).toBe(400);
   });
+
+  it('accepts optional lossless telemetry on reviews and rejects malformed telemetry', async () => {
+    const { input, review } = await setup();
+    const withTelemetry: NativeReviewInput = {
+      ...input,
+      telemetry: {
+        firstKeystrokeAt: input.startedAt,
+        activeVisibleMs: 3200,
+        tabHiddenCount: 1,
+        gradeSource: 'ai',
+        aiModel: 'deepseek-flash',
+        aiCloseness: 'close',
+        aiExplanation: 'Named the core idea.',
+        suggestedRating: 2,
+        ratingOverridden: true,
+      },
+    };
+    expect((await review({ ...withTelemetry, telemetry: { activeVisibleMs: -1 } })).statusCode).toBe(400);
+    const accepted = await review(withTelemetry);
+    expect(accepted.statusCode).toBe(200);
+    expect(accepted.json<NativeReceipt>().version).toBe(2);
+  });
 });

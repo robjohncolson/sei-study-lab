@@ -204,7 +204,7 @@ async function mockCardCheck(page: Page, options: { closeness?: 'correct' | 'clo
     expect(route.request().headers()['x-csrf-token']).toBeTruthy();
     if (options.fail) {
       await route.fulfill({ status: 429, json: { error: 'Daily AI grading limit reached. Choose a rating yourself.' } });
-    } else await route.fulfill({ json: { closeness: options.closeness ?? 'close', source: 'ai',
+    } else await route.fulfill({ json: { closeness: options.closeness ?? 'close', source: 'ai', model: 'deepseek-flash',
       explanation: 'You recalled the main idea; include the named concept.',
       warning: 'Unofficial AI closeness check. It is not an MTEL score and does not count as evidence.' } });
   });
@@ -250,12 +250,24 @@ test('AI closeness freezes the timer and recall; Continue saves only the strict 
   const write = page.waitForRequest(request => request.url().endsWith('/native-flashcards/reviews'));
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   const body: unknown = (await write).postDataJSON();
-  expect(NativeReviewSchema.parse(body)).toMatchObject({ cardId: item.card.id, response, rating: 2,
+  const parsed = NativeReviewSchema.parse(body);
+  expect(parsed).toMatchObject({ cardId: item.card.id, response, rating: 2,
     assistance: [], hintCount: 0, revealed: true });
   expect(Object.keys(body as Record<string, unknown>).sort()).toEqual([
     'assistance', 'cardFingerprint', 'cardId', 'clientEventId', 'clientNow', 'expectedVersion', 'hintCount',
-    'rating', 'response', 'revealed', 'revealedAt', 'startedAt',
+    'rating', 'response', 'revealed', 'revealedAt', 'startedAt', 'telemetry',
   ].sort());
+  expect(parsed.telemetry).toMatchObject({
+    gradeSource: 'ai',
+    aiModel: 'deepseek-flash',
+    aiCloseness: 'close',
+    aiExplanation: 'You recalled the main idea; include the named concept.',
+    suggestedRating: 2,
+    ratingOverridden: false,
+    tabHiddenCount: 0,
+  });
+  expect(parsed.telemetry?.activeVisibleMs).toBeGreaterThanOrEqual(0);
+  expect(parsed.telemetry?.firstKeystrokeAt).toBeTruthy();
   await expect(page.getByText('Review saved. This schedules the card only; it creates no learning evidence.', { exact: true })).toBeVisible();
 });
 
@@ -268,7 +280,9 @@ test('Change rating allows a manual override of an AI suggestion', async ({ page
   await page.getByRole('button', { name: 'Change rating', exact: true }).click();
   const write = page.waitForRequest(request => request.url().endsWith('/native-flashcards/reviews'));
   await page.getByRole('button', { name: 'Good', exact: true }).click();
-  expect(NativeReviewSchema.parse((await write).postDataJSON()).rating).toBe(3);
+  const parsed = NativeReviewSchema.parse((await write).postDataJSON());
+  expect(parsed.rating).toBe(3);
+  expect(parsed.telemetry).toMatchObject({ gradeSource: 'ai', suggestedRating: 2, ratingOverridden: true });
   await expect(page.getByText('Review saved. This schedules the card only; it creates no learning evidence.', { exact: true })).toBeVisible();
 });
 
@@ -334,12 +348,18 @@ test('the disclosure shows the exact three fields without requesting a grade', a
   await page.getByText('Show exactly what will be sent', { exact: true }).click();
   await expect(page.getByLabel('Preview prompt', { exact: true })).toBeVisible();
   expect(await page.getByLabel('Preview prompt', { exact: true }).textContent()).toBe(item.card.front);
-  expect(await page.getByLabel('Preview target answer', { exact: true }).textContent()).toBe(item.card.back);
+  const maskedTarget = await page.getByLabel('Preview target answer', { exact: true }).textContent();
+  expect(maskedTarget).toContain('held until you click Check answer');
+  expect(maskedTarget).not.toContain(item.card.back);
+  await expect(page.getByText(item.card.back, { exact: true })).toHaveCount(0);
   expect(await page.getByLabel('Preview recall', { exact: true }).textContent()).toBe(response);
   await expect(page.getByText(cardPrivacyNotice, { exact: true }).last()).toBeVisible();
   expect(service.previews).toEqual([{ cardId: item.card.id, cardFingerprint: item.cardFingerprint, response }]);
   expect(service.checks).toEqual([]);
   await expect(page.getByRole('button', { name: 'Check answer', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Check answer', exact: true }).click();
+  expect(await page.getByLabel('Preview target answer', { exact: true }).textContent()).toBe(item.card.back);
+  expect(service.checks).toEqual([]);
 });
 
 test('a correct fast recall with consulted materials is capped at Hard', async ({ page }) => {

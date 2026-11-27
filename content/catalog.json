@@ -3147,6 +3147,24 @@
       "fromSkillId": "sei.skill.assessment-purpose",
       "toSkillId": "sei.skill.rigorous-scaffolds",
       "rationale": "Clarifying the assessed construct helps choose supports without changing the goal. Soft recommendation; diagnostic bypass is allowed. Source: source.framework.2026-11-08."
+    },
+    {
+      "id": "prereq.academic-language.integrated-writing",
+      "fromSkillId": "sei.skill.academic-language",
+      "toSkillId": "sei.skill.integrated-writing",
+      "rationale": "Analyzing text-specific word, sentence, and discourse demands anchors Part I–IV instructional choices. Soft recommendation; diagnostic bypass is allowed. Source: source.framework.2026-11-08."
+    },
+    {
+      "id": "prereq.assessment-purpose.integrated-writing",
+      "fromSkillId": "sei.skill.assessment-purpose",
+      "toSkillId": "sei.skill.integrated-writing",
+      "rationale": "Separating content evidence from language evidence grounds assessment and differentiation decisions across the five-part response. Soft recommendation; diagnostic bypass is allowed. Source: source.framework.2026-11-08."
+    },
+    {
+      "id": "prereq.rigorous-scaffolds.integrated-writing",
+      "fromSkillId": "sei.skill.rigorous-scaffolds",
+      "toSkillId": "sei.skill.integrated-writing",
+      "rationale": "Designing access scaffolds while preserving grade-level reasoning underpins integrated lesson planning. Soft recommendation; diagnostic bypass is allowed. Source: source.framework.2026-11-08."
     }
   ],
   "lessons": [
@@ -9557,8 +9575,8 @@
     },
     {
       "id": "card.obj0004.language-dimensions.v1",
-      "front": "In WIDA 2020, what do discourse, sentence and word/phrase dimensions contribute?",
-      "back": "Discourse imparts overall meaning across a text; the sentence dimension contributes grammatical complexity; the word/phrase dimension adds precision.",
+      "front": "In WIDA 2020, what does each language dimension—discourse, sentence, and word/phrase—contribute?",
+      "back": "Discourse carries overall meaning across a text, sentences create grammatical complexity, and words or phrases add precision.",
       "source": "source.obj0004-0006.s2.2026-11-08",
       "tags": [
         "objective::0004",
@@ -9569,8 +9587,8 @@
     },
     {
       "id": "card.obj0004.cognate-check.v1",
-      "front": "What caution accompanies using cognates for academic vocabulary?",
-      "back": "Cognate relationships can help with new words, but not all languages lend themselves to those connections. Check whether an apparent cognate is a false cognate.",
+      "front": "What two cautions should you keep in mind when teaching cognates?",
+      "back": "Not every home language shares cognates with English, and look-alike false cognates can mislead unless you check their actual meanings.",
       "source": "source.obj0004-0006.s5.2026-11-08",
       "tags": [
         "objective::0004",
@@ -9581,8 +9599,8 @@
     },
     {
       "id": "card.obj0005.domain-snapshot.v1",
-      "front": "What does a WIDA proficiency level describe, and what does it not categorize?",
-      "back": "It describes a snapshot of language use at a point in time; performance can differ across domains. A proficiency level does not categorize the learner or describe cognitive ability.",
+      "front": "What does a WIDA proficiency level show—and what does it never label?",
+      "back": "It is a point-in-time snapshot of language use that can vary across domains; it never categorizes the student or measures cognitive ability.",
       "source": "source.obj0004-0006.s2.2026-11-08",
       "tags": [
         "objective::0005",
@@ -9593,8 +9611,8 @@
     },
     {
       "id": "card.obj0005.academic-interdependence.v1",
-      "front": "What relationship does the DESE SEI page's WIDA quotation describe between native-language and English academic development?",
-      "back": "Academic language development in a student's native language facilitates academic language development in English; academic development in English also informs development in the native language.",
+      "front": "How do academic language skills in a student's home language and in English affect each other?",
+      "back": "They reinforce each other both ways: home-language academic development supports English academic growth, and English growth informs the home language.",
       "source": "source.obj0004-0006.s9.2026-11-08",
       "tags": [
         "objective::0005",
@@ -9605,8 +9623,8 @@
     },
     {
       "id": "card.obj0006.intensive-vocabulary.v1",
-      "front": "What does Recommendation 1 of the April 2014 WWC K–8 guide recommend, and how is its evidence rated?",
-      "back": "Teach a set of academic vocabulary words intensively across several days using varied instructional activities. Recommendation 1 is rated Strong.",
+      "front": "How should teachers build academic vocabulary with ELs (WWC K–8, Strong evidence)?",
+      "back": "Teach a focused set of academic words intensively over several days through varied instructional activities.",
       "source": "source.obj0004-0006.s5.2026-11-08",
       "tags": [
         "objective::0006",
@@ -9617,8 +9635,8 @@
     },
     {
       "id": "card.obj0006.content-language.v1",
-      "front": "What does Recommendation 2 of the April 2014 WWC K–8 guide recommend, and what evidence qualification is supplied?",
-      "back": "Integrate oral and written English language instruction into content-area teaching. Recommendation 2 is rated Strong; the supplied evidence description specifies content-acquisition measures.",
+      "front": "How should oral and written English instruction connect to content teaching (WWC K–8)?",
+      "back": "Integrate oral and written English instruction directly into content-area lessons rather than isolating it (Strong evidence on content-acquisition measures).",
       "source": "source.obj0004-0006.s5.2026-11-08",
       "tags": [
         "objective::0006",
@@ -9629,8 +9647,8 @@
     },
     {
       "id": "card.obj0007.dual-standards.v1",
-      "front": "Which two standards sources guide sheltered content and language instruction together?",
-      "back": "The subject-area Frameworks and WIDA Standards guide instruction in tandem: preserve the content goal while planning the academic language needed to engage with it.",
+      "front": "Which two sets of standards do Massachusetts teachers pair when planning sheltered lessons?",
+      "back": "The subject-area Curriculum Frameworks and the WIDA Standards, taught in tandem to preserve content rigor while building academic language.",
       "source": "source.obj0004-0006.s7.2026-11-08",
       "tags": [
         "objective::0007",
@@ -9641,8 +9659,8 @@
     },
     {
       "id": "card.obj0007.core-esl.v1",
-      "front": "Does accessible SCI replace dedicated ESL, and should ESL remove learners from core SEI content?",
-      "back": "SCI and content accessibility alone do not provide enough dedicated language focus. Maintain dedicated ESL without removing EL students from core SEI content instruction.",
+      "front": "Does strong sheltered content instruction replace dedicated ESL—and should ESL pull ELs out of core content?",
+      "back": "No on both counts: accessible content teaching does not replace dedicated ESL, and ESL should not remove students from core SEI content.",
       "source": "source.obj0004-0006.s7.2026-11-08",
       "tags": [
         "objective::0007",
@@ -9653,8 +9671,8 @@
     },
     {
       "id": "card.obj0008.language-dimensions.v1",
-      "front": "What should a meaning-based analysis inspect at word/phrase, sentence and discourse dimensions?",
-      "back": "Inspect word/phrase precision and everyday, cross-disciplinary or technical choices; sentence grammatical complexity; and discourse meaning, cohesion and density across a text.",
+      "front": "When analyzing a classroom text for language demands, what do you examine at each level?",
+      "back": "Word/phrase precision (everyday, cross-disciplinary, technical), sentence grammatical complexity, and discourse meaning, cohesion, and density.",
       "source": "source.obj0004-0006.s2.2026-11-08",
       "tags": [
         "objective::0008",
@@ -9665,8 +9683,8 @@
     },
     {
       "id": "card.obj0008.frames-purpose.v1",
-      "front": "How do sentence frames fit into academic-language instruction in Objective 0008?",
-      "back": "Frames are one practice alongside explicit vocabulary and language-structure instruction and inclusion in classroom academic discourse; they support participation rather than replacing it.",
+      "front": "What role should sentence frames play in academic-language instruction?",
+      "back": "Use frames as one temporary bridge into authentic academic discussion alongside explicit vocabulary and structure teaching—never as a substitute for real talk.",
       "source": "source.obj0007-0009.s1.2026-11-08",
       "tags": [
         "objective::0008",
@@ -9677,8 +9695,8 @@
     },
     {
       "id": "card.obj0009.domain-composite.v1",
-      "front": "Why inspect ACCESS domains instead of relying only on an Overall composite?",
-      "back": "A higher result in one language domain can inflate a composite and mask differences. Individual domain performance is more informative than a single composite score.",
+      "front": "Why should teachers check individual ACCESS domain scores instead of just the Overall composite?",
+      "back": "A strong score in one domain can inflate the composite and hide needs in another, so domain scores give a clearer instructional picture.",
       "source": "source.obj0007-0009.s9.2026-11-08",
       "tags": [
         "objective::0009",
@@ -9689,8 +9707,8 @@
     },
     {
       "id": "card.obj0009.routine-accommodations.v1",
-      "front": "What routine-use and review principles does the supplied MCAS manual give for EL accommodations?",
-      "back": "Do not use accommodations only for testing. Avoid unfamiliar bilingual dictionaries or glossaries, and examine and revise supports annually as English proficiency grows.",
+      "front": "What are the core rules for choosing and updating EL testing accommodations (MCAS)?",
+      "back": "Use accommodations routinely in class—not just on test day—avoid unfamiliar bilingual dictionaries, and review supports annually as English grows.",
       "source": "source.obj0007-0009.s10.2026-11-08",
       "tags": [
         "objective::0009",
@@ -9701,8 +9719,8 @@
     },
     {
       "id": "card.obj0010.reading-demands.v1",
-      "front": "What should a teacher distinguish before selecting a reading support?",
-      "back": "Distinguish observed word-reading demands from language comprehension, background knowledge and strategic monitoring. These can interact. Use contrasting observations and text evidence; do not assume that every EL reading difficulty is phonics or infer ability from English proficiency.",
+      "front": "Before choosing a reading scaffold for an EL, what distinct sources of difficulty must you separate?",
+      "back": "Separate word-reading (decoding) demands from language comprehension, background knowledge, and strategy use—never assume every EL reading struggle is phonics.",
       "source": "source.framework.2026-11-08",
       "tags": [
         "objective::0010",
@@ -9713,8 +9731,8 @@
     },
     {
       "id": "card.obj0010.literacy-entry.v1",
-      "front": "How do entry points differ for an L1-literate reader and a learner not yet literate in any language?",
-      "back": "Build on demonstrated L1 reading strategies and teach relevant English print/language differences for the L1-literate reader. Provide explicit initial literacy with an oral-language foundation for a learner not yet literate. Both need comprehension development and access to meaningful grade-level content.",
+      "front": "How should reading instruction differ for an L1-literate EL versus a student new to print in any language?",
+      "back": "Build on transferable L1 strategies while teaching English differences for L1-literate readers; pair explicit initial literacy with oral language for pre-literate learners—keeping grade-level meaning central for both.",
       "source": "source.framework.2026-11-08",
       "tags": [
         "objective::0010",
@@ -9725,8 +9743,8 @@
     },
     {
       "id": "card.obj0011.read-revise.v1",
-      "front": "How can reading and writing support each other during revision?",
-      "back": "A draft can expose a misunderstanding or missing evidence. Reread the source, examine a quoted detail, give focused feedback on meaning and language, and ask the writer to revise and explain the change. Supported revision develops writing but is not unaided evidence.",
+      "front": "How do reading and writing reinforce each other when an EL revises a draft?",
+      "back": "A draft reveals gaps in meaning or evidence; rereading the source with focused feedback lets the student revise using text details and explain the change.",
       "source": "source.framework.2026-11-08",
       "tags": [
         "objective::0011",
@@ -9737,8 +9755,8 @@
     },
     {
       "id": "card.obj0011.writing-rating.v1",
-      "front": "What evidence level belongs to Recommendation 3 in the 2014 WWC English-learner guide?",
-      "back": "Minimal. The guide recommends structured, content-anchored writing opportunities with language supports, collaboration and constructive feedback, while retaining this evidence limitation. Strong ratings for other recommendations do not transfer to every writing scaffold.",
+      "front": "What does the WWC K–8 guide recommend for EL writing instruction—and how strong is its evidence rating?",
+      "back": "Provide structured, content-anchored writing with language supports, collaboration, and constructive feedback—rated Minimal evidence, so don't assume Strong ratings from other practices apply here.",
       "source": "source.obj0004-0006.s5.2026-11-08",
       "tags": [
         "objective::0011",
@@ -9749,8 +9767,8 @@
     },
     {
       "id": "card.obj0012.dual-goals.v1",
-      "front": "How should Massachusetts content frameworks and WIDA standards work in a lesson?",
-      "back": "Plan a content objective and a language objective together: preserve disciplinary thinking while teaching the language needed to participate. Assess the supported content claim and how language communicates it; one objective does not replace the other.",
+      "front": "How do a content objective and a language objective work together in a sheltered lesson?",
+      "back": "Plan and assess both side by side: protect grade-level disciplinary thinking while teaching the exact language students need to participate; neither objective replaces the other.",
       "source": "source.obj0004-0006.s7.2026-11-08",
       "tags": [
         "objective::0012",
@@ -9761,8 +9779,8 @@
     },
     {
       "id": "card.obj0012.authentic-access.v1",
-      "front": "What makes chunking an access scaffold rather than permanent text replacement?",
-      "back": "Chunk the authentic content text at meaningful boundaries, add needed visual or first-language supports, then reconnect the chunks and return to the original. Check understanding of content relationships, not only English form. A permanently simplified sole text loses the original reading demand.",
+      "front": "What turns text chunking into an access scaffold instead of permanent simplification?",
+      "back": "Break authentic grade-level text at meaningful boundaries with visual or L1 supports, then reconnect the chunks back to the full text so the original thinking demand stays intact.",
       "source": "source.framework.2026-11-08",
       "tags": [
         "objective::0012",
@@ -9773,8 +9791,8 @@
     },
     {
       "id": "card.obj0013.public-mentor.v1",
-      "front": "What public-sample limit and mentor rule must five-part practice preserve?",
-      "back": "S2/S3 publish a Part I sample only. Authored Parts II-V must be labeled original, unofficial practice. Identify one mentor in Part I(a) and use that same mentor throughout; quote its evidence to justify the analysis and instructional choices.",
+      "front": "How must you use the mentor text across a five-part MTEL SEI written response?",
+      "back": "Choose one mentor text in Part I and stay anchored to that exact text across all five parts, quoting it directly to justify your analysis and teaching choices.",
       "source": "source.rubric.2026-11-08",
       "tags": [
         "objective::0013",
@@ -9785,8 +9803,8 @@
     },
     {
       "id": "card.obj0013.holistic-comments.v1",
-      "front": "How do criterion comments differ from the public holistic score?",
-      "back": "Purpose, Subject Matter Knowledge, Support and Rationale inform one holistic 1-4/U/B judgment. Apply U/B gates first. Comments may cite response evidence and gaps; numeric per-criterion subscores or invented weights are not the official rubric. Any practice review score stays provisional.",
+      "front": "How do the four MTEL SEI rubric criteria combine into an official score?",
+      "back": "They aren't added or weighted—Purpose, Subject Matter Knowledge, Support, and Rationale inform one holistic 1–4 score (after checking unscorable/blank U/B gates first).",
       "source": "source.rubric.2026-11-08",
       "tags": [
         "objective::0013",
@@ -9797,8 +9815,8 @@
     },
     {
       "id": "card.obj0002.el-status-and-disability.v1",
-      "front": "By itself, what does English learner status tell a school about whether a student has a disability?",
-      "back": "Nothing either way. It is not, in itself, a basis for determining whether a student has a disability. Nor should it delay a special education evaluation when there is reason to suspect a disability.",
+      "front": "What does EL status by itself tell a school about whether a student has a disability?",
+      "back": "Nothing either way: EL status never establishes a disability, and it must never delay a special education evaluation when a disability is suspected.",
       "source": "source.obj0001.s9.2026-11-08",
       "tags": [
         "objective::0002",
@@ -9809,8 +9827,8 @@
     },
     {
       "id": "card.obj0002.slife-implications.v1",
-      "front": "What does identification as SLIFE (a student with limited or interrupted formal education) say about the learner's abilities or potential?",
-      "back": "Nothing negative: it does not reflect negatively on the learner's abilities or potential. It points to gaps in formal schooling that may call for significant support beyond existing English learner programs.",
+      "front": "What does identifying a student as SLIFE mean—and what does it never imply?",
+      "back": "It signals gaps in prior formal schooling that may need extra support beyond standard EL services; it never implies weak ability or lower potential.",
       "source": "source.obj0002-0003.s4.2026-11-08",
       "tags": [
         "objective::0002",
@@ -9821,8 +9839,8 @@
     },
     {
       "id": "card.obj0002.cultures-as-resources.v1",
-      "front": "How should a teacher make English learners' cultural backgrounds part of an inclusive classroom?",
-      "back": "By treating students' languages and cultures as valuable resources to be leveraged for schooling and classroom life, so that they are used in teaching and learning itself.",
+      "front": "How should a teacher position ELs' home languages and cultural backgrounds in class?",
+      "back": "Treat students' languages and cultures as active instructional assets to draw on in daily teaching and learning, not barriers to overcome.",
       "source": "source.obj0004-0006.s3.2026-11-08",
       "tags": [
         "objective::0002",
@@ -9833,8 +9851,8 @@
     },
     {
       "id": "card.obj0003.language-mixing-purposes.v1",
-      "front": "When English learners who share a first language use it alongside English with one another, what social purposes can this serve?",
-      "back": "Affirming their own identities and forming and maintaining relationships. Students communicate for these social purposes as well as to learn.",
+      "front": "Beyond academic learning, what social purposes do ELs serve when using their home language alongside English with peers?",
+      "back": "Affirming their identities and building or maintaining relationships with peers.",
       "source": "source.obj0004-0006.s2.2026-11-08",
       "tags": [
         "objective::0003",
@@ -9845,8 +9863,8 @@
     },
     {
       "id": "card.obj0003.first-family-meeting.v1",
-      "front": "Why should a teacher use a first meeting with an English learner's family mainly to listen and learn about the family?",
-      "back": "Because school-family partnerships are built through relationships based on mutual respect and trust, and families bring personal, social and cultural resources and experiences of their own.",
+      "front": "Why should a first meeting with an EL's family center on listening and learning from them?",
+      "back": "Strong school-family partnerships grow from mutual respect and trust, and families bring rich personal, cultural, and community knowledge that supports the student.",
       "source": "source.obj0002-0003.s7.2026-11-08",
       "tags": [
         "objective::0003",
@@ -9857,8 +9875,8 @@
     },
     {
       "id": "card.obj0003.first-language-reading-at-home.v1",
-      "front": "How does continued reading in the family's first language help a child learn to read English?",
-      "back": "Students who have literacy skills in their first language have knowledge and skills they can draw on when learning to read English.",
+      "front": "Why encourage families to keep reading with children in their home language?",
+      "back": "Home-language literacy builds transferable reading knowledge and skills that children actively draw on when learning to read English.",
       "source": "source.obj0002-0003.s8.2026-11-08",
       "tags": [
         "objective::0003",
@@ -14647,6 +14665,344 @@
       ],
       "payloadSha256": "e6a7be68f19325a1032abda67f3aef3ea7343227ffbaefbe35b2c09a3adb6167",
       "createdAt": "2026-11-20T14:43:06.707Z"
+    },
+    {
+      "id": "review.clarity-2026-11.card.obj0004.language-dimensions.v1",
+      "entityKind": "card",
+      "entityId": "card.obj0004.language-dimensions.v1",
+      "reviewState": "source_checked",
+      "reviewedBy": "model_assisted_clarity_pass",
+      "reviewedAt": "2026-11-27T16:46:00Z",
+      "sourceIds": [
+        "source.obj0004-0006.s2.2026-11-08"
+      ],
+      "payloadSha256": "7bdf80e51cc5cd736958b49999f154d5c5d646eeb07debbc15761fab1769b84f",
+      "notes": "Clarity rewrite into concise educator-facing active recall while preserving source boundaries."
+    },
+    {
+      "id": "review.clarity-2026-11.card.obj0004.cognate-check.v1",
+      "entityKind": "card",
+      "entityId": "card.obj0004.cognate-check.v1",
+      "reviewState": "source_checked",
+      "reviewedBy": "model_assisted_clarity_pass",
+      "reviewedAt": "2026-11-27T16:46:00Z",
+      "sourceIds": [
+        "source.obj0004-0006.s5.2026-11-08"
+      ],
+      "payloadSha256": "e7ee8a28a08149f56ede2b4dcced06bc0ce27978d1aa104df718a44730653c83",
+      "notes": "Clarity rewrite into concise educator-facing active recall while preserving source boundaries."
+    },
+    {
+      "id": "review.clarity-2026-11.card.obj0005.domain-snapshot.v1",
+      "entityKind": "card",
+      "entityId": "card.obj0005.domain-snapshot.v1",
+      "reviewState": "source_checked",
+      "reviewedBy": "model_assisted_clarity_pass",
+      "reviewedAt": "2026-11-27T16:46:00Z",
+      "sourceIds": [
+        "source.obj0004-0006.s2.2026-11-08"
+      ],
+      "payloadSha256": "02d6bfa63f6726a4e4c43c59b8bf85d5388e06903093edb12c0272c15178f9b5",
+      "notes": "Clarity rewrite into concise educator-facing active recall while preserving source boundaries."
+    },
+    {
+      "id": "review.clarity-2026-11.card.obj0005.academic-interdependence.v1",
+      "entityKind": "card",
+      "entityId": "card.obj0005.academic-interdependence.v1",
+      "reviewState": "source_checked",
+      "reviewedBy": "model_assisted_clarity_pass",
+      "reviewedAt": "2026-11-27T16:46:00Z",
+      "sourceIds": [
+        "source.obj0004-0006.s9.2026-11-08"
+      ],
+      "payloadSha256": "e567af89027feefe4a26a5e6672d8a5b99a22d37c7f895fd9a6621e05be92efa",
+      "notes": "Clarity rewrite into concise educator-facing active recall while preserving source boundaries."
+    },
+    {
+      "id": "review.clarity-2026-11.card.obj0006.intensive-vocabulary.v1",
+      "entityKind": "card",
+      "entityId": "card.obj0006.intensive-vocabulary.v1",
+      "reviewState": "source_checked",
+      "reviewedBy": "model_assisted_clarity_pass",
+      "reviewedAt": "2026-11-27T16:46:00Z",
+      "sourceIds": [
+        "source.obj0004-0006.s5.2026-11-08"
+      ],
+      "payloadSha256": "dedaedcd85a0e2927be1b63b34b2ed7662fdc06207220fbcca0b9898383bf607",
+      "notes": "Clarity rewrite into concise educator-facing active recall while preserving source boundaries."
+    },
+    {
+      "id": "review.clarity-2026-11.card.obj0006.content-language.v1",
+      "entityKind": "card",
+      "entityId": "card.obj0006.content-language.v1",
+      "reviewState": "source_checked",
+      "reviewedBy": "model_assisted_clarity_pass",
+      "reviewedAt": "2026-11-27T16:46:00Z",
+      "sourceIds": [
+        "source.obj0004-0006.s5.2026-11-08"
+      ],
+      "payloadSha256": "2ed4ebb11980ea518e76bd703078446f3478ceef8a1d46c5e911fca6d70d6756",
+      "notes": "Clarity rewrite into concise educator-facing active recall while preserving source boundaries."
+    },
+    {
+      "id": "review.clarity-2026-11.card.obj0007.dual-standards.v1",
+      "entityKind": "card",
+      "entityId": "card.obj0007.dual-standards.v1",
+      "reviewState": "source_checked",
+      "reviewedBy": "model_assisted_clarity_pass",
+      "reviewedAt": "2026-11-27T16:46:00Z",
+      "sourceIds": [
+        "source.obj0004-0006.s7.2026-11-08"
+      ],
+      "payloadSha256": "ea9db01da020727c0aae301dca5af3a24d22004a59ebe28e434cfecd9e95c78a",
+      "notes": "Clarity rewrite into concise educator-facing active recall while preserving source boundaries."
+    },
+    {
+      "id": "review.clarity-2026-11.card.obj0007.core-esl.v1",
+      "entityKind": "card",
+      "entityId": "card.obj0007.core-esl.v1",
+      "reviewState": "source_checked",
+      "reviewedBy": "model_assisted_clarity_pass",
+      "reviewedAt": "2026-11-27T16:46:00Z",
+      "sourceIds": [
+        "source.obj0004-0006.s7.2026-11-08"
+      ],
+      "payloadSha256": "7f4727812f3c1c6cb19fcc9b53fb2d67276e10ba78b06421c30ca21211140c39",
+      "notes": "Clarity rewrite into concise educator-facing active recall while preserving source boundaries."
+    },
+    {
+      "id": "review.clarity-2026-11.card.obj0008.language-dimensions.v1",
+      "entityKind": "card",
+      "entityId": "card.obj0008.language-dimensions.v1",
+      "reviewState": "source_checked",
+      "reviewedBy": "model_assisted_clarity_pass",
+      "reviewedAt": "2026-11-27T16:46:00Z",
+      "sourceIds": [
+        "source.obj0004-0006.s2.2026-11-08"
+      ],
+      "payloadSha256": "f27ef18e1e61e2d7259342cc37c516ecd4787d530fac4d25c405de1946ad8af7",
+      "notes": "Clarity rewrite into concise educator-facing active recall while preserving source boundaries."
+    },
+    {
+      "id": "review.clarity-2026-11.card.obj0008.frames-purpose.v1",
+      "entityKind": "card",
+      "entityId": "card.obj0008.frames-purpose.v1",
+      "reviewState": "source_checked",
+      "reviewedBy": "model_assisted_clarity_pass",
+      "reviewedAt": "2026-11-27T16:46:00Z",
+      "sourceIds": [
+        "source.obj0007-0009.s1.2026-11-08"
+      ],
+      "payloadSha256": "c9b21790a57858864dfd811a1a2c4bf60d7efc097e75b446acf54754afe667be",
+      "notes": "Clarity rewrite into concise educator-facing active recall while preserving source boundaries."
+    },
+    {
+      "id": "review.clarity-2026-11.card.obj0009.domain-composite.v1",
+      "entityKind": "card",
+      "entityId": "card.obj0009.domain-composite.v1",
+      "reviewState": "source_checked",
+      "reviewedBy": "model_assisted_clarity_pass",
+      "reviewedAt": "2026-11-27T16:46:00Z",
+      "sourceIds": [
+        "source.obj0007-0009.s9.2026-11-08"
+      ],
+      "payloadSha256": "2a208721f3ba32393457a5c698c38b004487012bcf0fc83274b0014dd1ab2b73",
+      "notes": "Clarity rewrite into concise educator-facing active recall while preserving source boundaries."
+    },
+    {
+      "id": "review.clarity-2026-11.card.obj0009.routine-accommodations.v1",
+      "entityKind": "card",
+      "entityId": "card.obj0009.routine-accommodations.v1",
+      "reviewState": "source_checked",
+      "reviewedBy": "model_assisted_clarity_pass",
+      "reviewedAt": "2026-11-27T16:46:00Z",
+      "sourceIds": [
+        "source.obj0007-0009.s10.2026-11-08"
+      ],
+      "payloadSha256": "e9b885ceb6b8d62bd87a9850491ab8e77177b5d23f4afb97142468a932fd7f72",
+      "notes": "Clarity rewrite into concise educator-facing active recall while preserving source boundaries."
+    },
+    {
+      "id": "review.clarity-2026-11.card.obj0010.reading-demands.v1",
+      "entityKind": "card",
+      "entityId": "card.obj0010.reading-demands.v1",
+      "reviewState": "source_checked",
+      "reviewedBy": "model_assisted_clarity_pass",
+      "reviewedAt": "2026-11-27T16:46:00Z",
+      "sourceIds": [
+        "source.framework.2026-11-08"
+      ],
+      "payloadSha256": "6dec81a8bdd596ba821a92a33e8ff0da5465f56a71c9c4b948b0b1b0ecaf47c1",
+      "notes": "Clarity rewrite into concise educator-facing active recall while preserving source boundaries."
+    },
+    {
+      "id": "review.clarity-2026-11.card.obj0010.literacy-entry.v1",
+      "entityKind": "card",
+      "entityId": "card.obj0010.literacy-entry.v1",
+      "reviewState": "source_checked",
+      "reviewedBy": "model_assisted_clarity_pass",
+      "reviewedAt": "2026-11-27T16:46:00Z",
+      "sourceIds": [
+        "source.framework.2026-11-08"
+      ],
+      "payloadSha256": "219e51aa5c5105bf672744c2abeda4ecb7038ffd20577cab875e67368457a5e0",
+      "notes": "Clarity rewrite into concise educator-facing active recall while preserving source boundaries."
+    },
+    {
+      "id": "review.clarity-2026-11.card.obj0011.read-revise.v1",
+      "entityKind": "card",
+      "entityId": "card.obj0011.read-revise.v1",
+      "reviewState": "source_checked",
+      "reviewedBy": "model_assisted_clarity_pass",
+      "reviewedAt": "2026-11-27T16:46:00Z",
+      "sourceIds": [
+        "source.framework.2026-11-08"
+      ],
+      "payloadSha256": "e27e3535bb40d0cf5998533206c7d5704a7d915c2298f938d7bfedaf031fe08c",
+      "notes": "Clarity rewrite into concise educator-facing active recall while preserving source boundaries."
+    },
+    {
+      "id": "review.clarity-2026-11.card.obj0011.writing-rating.v1",
+      "entityKind": "card",
+      "entityId": "card.obj0011.writing-rating.v1",
+      "reviewState": "source_checked",
+      "reviewedBy": "model_assisted_clarity_pass",
+      "reviewedAt": "2026-11-27T16:46:00Z",
+      "sourceIds": [
+        "source.obj0004-0006.s5.2026-11-08"
+      ],
+      "payloadSha256": "7949f289eab4d6e1cd3a495b6afa56ee93ab3760aa4b4efdc99cb29e5da18a19",
+      "notes": "Clarity rewrite into concise educator-facing active recall while preserving source boundaries."
+    },
+    {
+      "id": "review.clarity-2026-11.card.obj0012.dual-goals.v1",
+      "entityKind": "card",
+      "entityId": "card.obj0012.dual-goals.v1",
+      "reviewState": "source_checked",
+      "reviewedBy": "model_assisted_clarity_pass",
+      "reviewedAt": "2026-11-27T16:46:00Z",
+      "sourceIds": [
+        "source.obj0004-0006.s7.2026-11-08"
+      ],
+      "payloadSha256": "582733c40c6c972dd0cf8ea3dd637ce4c588f4904047f56cf0f8cb5dea0acbc3",
+      "notes": "Clarity rewrite into concise educator-facing active recall while preserving source boundaries."
+    },
+    {
+      "id": "review.clarity-2026-11.card.obj0012.authentic-access.v1",
+      "entityKind": "card",
+      "entityId": "card.obj0012.authentic-access.v1",
+      "reviewState": "source_checked",
+      "reviewedBy": "model_assisted_clarity_pass",
+      "reviewedAt": "2026-11-27T16:46:00Z",
+      "sourceIds": [
+        "source.framework.2026-11-08"
+      ],
+      "payloadSha256": "0942770d6f79574df926bd4f95112ab2037d833523d0500fa11c7b08bd50f972",
+      "notes": "Clarity rewrite into concise educator-facing active recall while preserving source boundaries."
+    },
+    {
+      "id": "review.clarity-2026-11.card.obj0013.public-mentor.v1",
+      "entityKind": "card",
+      "entityId": "card.obj0013.public-mentor.v1",
+      "reviewState": "source_checked",
+      "reviewedBy": "model_assisted_clarity_pass",
+      "reviewedAt": "2026-11-27T16:46:00Z",
+      "sourceIds": [
+        "source.rubric.2026-11-08"
+      ],
+      "payloadSha256": "53ba8c24cb5a5e243fb244fc9bab10107d44afbbe2590abff4102973511e50c7",
+      "notes": "Clarity rewrite into concise educator-facing active recall while preserving source boundaries."
+    },
+    {
+      "id": "review.clarity-2026-11.card.obj0013.holistic-comments.v1",
+      "entityKind": "card",
+      "entityId": "card.obj0013.holistic-comments.v1",
+      "reviewState": "source_checked",
+      "reviewedBy": "model_assisted_clarity_pass",
+      "reviewedAt": "2026-11-27T16:46:00Z",
+      "sourceIds": [
+        "source.rubric.2026-11-08"
+      ],
+      "payloadSha256": "ad8f7061fb011e10aeba16f6e97f0dcbea24a1f1bb1a762d688812f2b72dedd9",
+      "notes": "Clarity rewrite into concise educator-facing active recall while preserving source boundaries."
+    },
+    {
+      "id": "review.clarity-2026-11.card.obj0002.el-status-and-disability.v1",
+      "entityKind": "card",
+      "entityId": "card.obj0002.el-status-and-disability.v1",
+      "reviewState": "source_checked",
+      "reviewedBy": "model_assisted_clarity_pass",
+      "reviewedAt": "2026-11-27T16:46:00Z",
+      "sourceIds": [
+        "source.obj0001.s9.2026-11-08"
+      ],
+      "payloadSha256": "61a3efb2c1646c87fd40427233cb70101e6654890d6b2f9917660703bc8ed87e",
+      "notes": "Clarity rewrite into concise educator-facing active recall while preserving source boundaries."
+    },
+    {
+      "id": "review.clarity-2026-11.card.obj0002.slife-implications.v1",
+      "entityKind": "card",
+      "entityId": "card.obj0002.slife-implications.v1",
+      "reviewState": "source_checked",
+      "reviewedBy": "model_assisted_clarity_pass",
+      "reviewedAt": "2026-11-27T16:46:00Z",
+      "sourceIds": [
+        "source.obj0002-0003.s4.2026-11-08"
+      ],
+      "payloadSha256": "f89a1242030f86afe3d56b97a56b0f450ff4720e4f1e510a637761bc40961264",
+      "notes": "Clarity rewrite into concise educator-facing active recall while preserving source boundaries."
+    },
+    {
+      "id": "review.clarity-2026-11.card.obj0002.cultures-as-resources.v1",
+      "entityKind": "card",
+      "entityId": "card.obj0002.cultures-as-resources.v1",
+      "reviewState": "source_checked",
+      "reviewedBy": "model_assisted_clarity_pass",
+      "reviewedAt": "2026-11-27T16:46:00Z",
+      "sourceIds": [
+        "source.obj0004-0006.s3.2026-11-08"
+      ],
+      "payloadSha256": "c0f4effb7209f69d59d4dcefd0e0d1d93e32bfc8e75d4c804a0f426f90f56abd",
+      "notes": "Clarity rewrite into concise educator-facing active recall while preserving source boundaries."
+    },
+    {
+      "id": "review.clarity-2026-11.card.obj0003.language-mixing-purposes.v1",
+      "entityKind": "card",
+      "entityId": "card.obj0003.language-mixing-purposes.v1",
+      "reviewState": "source_checked",
+      "reviewedBy": "model_assisted_clarity_pass",
+      "reviewedAt": "2026-11-27T16:46:00Z",
+      "sourceIds": [
+        "source.obj0004-0006.s2.2026-11-08"
+      ],
+      "payloadSha256": "15abb140a20bef51907132cdb17a680b48157c89e3ae9740e1c0593bfde630ce",
+      "notes": "Clarity rewrite into concise educator-facing active recall while preserving source boundaries."
+    },
+    {
+      "id": "review.clarity-2026-11.card.obj0003.first-family-meeting.v1",
+      "entityKind": "card",
+      "entityId": "card.obj0003.first-family-meeting.v1",
+      "reviewState": "source_checked",
+      "reviewedBy": "model_assisted_clarity_pass",
+      "reviewedAt": "2026-11-27T16:46:00Z",
+      "sourceIds": [
+        "source.obj0002-0003.s7.2026-11-08"
+      ],
+      "payloadSha256": "a8131cda7556976fcdf4ce975a1a9d266d94359b982b78710242616f2da95adc",
+      "notes": "Clarity rewrite into concise educator-facing active recall while preserving source boundaries."
+    },
+    {
+      "id": "review.clarity-2026-11.card.obj0003.first-language-reading-at-home.v1",
+      "entityKind": "card",
+      "entityId": "card.obj0003.first-language-reading-at-home.v1",
+      "reviewState": "source_checked",
+      "reviewedBy": "model_assisted_clarity_pass",
+      "reviewedAt": "2026-11-27T16:46:00Z",
+      "sourceIds": [
+        "source.obj0002-0003.s8.2026-11-08"
+      ],
+      "payloadSha256": "821c38fb156934d0c2ba302a18f40d2b20b7ce3a1103be276a038c9e6454491f",
+      "notes": "Clarity rewrite into concise educator-facing active recall while preserving source boundaries."
     }
   ]
 }

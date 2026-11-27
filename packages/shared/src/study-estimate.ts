@@ -210,6 +210,25 @@ export function remainingStudySessions(k: number, e: number, K: number, E: numbe
   return r <= 0 ? Math.max(Math.ceil(k / K), Math.ceil(e / E)) : t + Math.ceil(r / (K + E));
 }
 
+export type SkillFreshness = {daysSinceLastSuccess: number | null; needsRefresher: boolean};
+
+/** Strictly advisory retention check for independent/transfer evidence; never changes readiness or creates evidence. */
+export function getSkillFreshness(
+  readiness: Pick<Readiness, 'status'> & {dates?: readonly string[]} | {status: string; dates?: readonly string[]},
+  now: string | number,
+  staleDays = 14,
+): SkillFreshness {
+  const clock = planningClock(now);
+  if ((readiness.status !== 'independent_evidence' && readiness.status !== 'transfer_evidence') || !readiness.dates?.length) {
+    return {daysSinceLastSuccess: null, needsRefresher: false};
+  }
+  const successTimes = readiness.dates.map(date => Date.parse(date)).filter(Number.isFinite);
+  if (successTimes.length === 0) return {daysSinceLastSuccess: null, needsRefresher: false};
+  const latestSuccessMs = Math.max(...successTimes);
+  const daysSinceLastSuccess = Math.floor((clock - latestSuccessMs) / RETEST_DELAY_MS);
+  return {daysSinceLastSuccess, needsRefresher: daysSinceLastSuccess >= staleDays};
+}
+
 export function estimateStudyPlan({catalog, state, flashcards, now}: {catalog: Catalog; state: PlannerState; flashcards: FlashcardSummary | null; now: string | number}): StudyEstimate {
   const clock = planningClock(now), today = etDate(clock), tilt = timeTilt(clock);
   const normalized = normalizeStudyState(catalog, state), coverage = deriveCoverage(catalog, normalized);
@@ -225,10 +244,13 @@ export function estimateStudyPlan({catalog, state, flashcards, now}: {catalog: C
   const objectives = catalog.objectives.filter(objective => /^mtel56\.obj\.00(?:0[1-9]|1[0-2])$/u.test(objective.id)).slice().sort((a, b) => compare(a.id, b.id)).map<ObjectiveEstimate>(objective => {
     const number = objective.id.slice(-4), statements = coverage.statements.filter(statement => statement.objectiveId === objective.id);
     const statementIds = new Set(statements.map(statement => statement.statementId));
-    const skillIds = [...new Set(catalog.alignments.filter(alignment => statementIds.has(alignment.statementId)).map(alignment => alignment.skillId))].sort(compare);
+    const alignedSkillIds = [...new Set(catalog.alignments.filter(alignment => statementIds.has(alignment.statementId)).map(alignment => alignment.skillId))].sort(compare);
     const lesson = catalog.lessons.filter(item => item.id.includes(`obj${number}`)).slice().sort((a, b) => compare(a.id, b.id))[0];
     const ownTasks = tasks.filter(task => reviewed(task) && task.kind !== 'writing' && ((lesson && task.lessonId === lesson.id)
       || statements.some(statement => statement.reviewedPractice.some(binding => binding.taskId === task.id && String(binding.taskVersion) === String(task.version)))));
+    const skillIds = alignedSkillIds.length > 0
+      ? alignedSkillIds
+      : [...new Set(ownTasks.flatMap(task => task.skillIds))].sort(compare);
     const ownAttempts = normalized.attempts.filter(attempt => ownTasks.some(task => task.id === attempt.taskId));
     const incorrectTasks = ownTasks.filter(task => {
       const effective = new Set(ownAttempts.filter(attempt => attempt.taskId === task.id).map(attempt => latestStudyAuthoritative(attempt.id, normalized.judgments)?.id));

@@ -6,7 +6,7 @@ import {
 } from '../packages/shared/src/native-fsrs.js';
 import {
   canonicalJson, currentNativeConfig, deserializeNativeCard, deserializeNativeLog, forgetNative,
-  hashNative, initialNativeCard, nativeClock, nativeContentVersion, scheduleNative,
+  hashNative, initialNativeCard, isCurrentNativeConfig, nativeClock, nativeContentVersion, scheduleNative,
   serializeNativeCard, serializeNativeLog, validateNativeConfig,
 } from '../apps/server/src/native-scheduler.js';
 
@@ -33,11 +33,24 @@ describe('pinned FSRS-6 scheduler', () => {
       hash: '2be6f90cea266a64acd9db252d5023c38a10c27060ef759857d130147151440b',
     });
     expect(validateNativeConfig(JSON.parse(JSON.stringify(config)))).toEqual(config);
+    expect(isCurrentNativeConfig(config)).toBe(true);
     expect(() => validateNativeConfig({ ...config, libraryVersion: '6.0.0' })).toThrow();
     expect(() => validateNativeConfig({ ...config, hash: '0'.repeat(64) })).toThrow('hash mismatch');
     const { hash: _hash, ...changed } = config;
-    changed.parameters = { ...changed.parameters, request_retention: 0.8 };
-    expect(() => validateNativeConfig({ ...changed, hash: hashNative(changed) })).toThrow('Unsupported');
+    const lowRetention = { ...changed, parameters: { ...changed.parameters, request_retention: 0.69 } };
+    expect(() => validateNativeConfig({ ...lowRetention, hash: hashNative(lowRetention) })).toThrow('Unsupported native scheduler configuration');
+    const highRetention = { ...changed, parameters: { ...changed.parameters, request_retention: 0.995 } };
+    expect(() => validateNativeConfig({ ...highRetention, hash: hashNative(highRetention) })).toThrow('Unsupported native scheduler configuration');
+
+    const altWeights = changed.parameters.w.map((weight, index) => (index === 0 ? weight + 0.05 : weight));
+    const altBase = {
+      ...changed,
+      parameters: { ...changed.parameters, request_retention: 0.85, enable_fuzz: true, w: altWeights },
+    };
+    const altConfig = { ...altBase, hash: hashNative(altBase) };
+    expect(validateNativeConfig(altConfig)).toEqual(altConfig);
+    expect(isCurrentNativeConfig(altConfig)).toBe(false);
+    expect(altConfig.hash).not.toBe(config.hash);
   });
 
   it('records a fixed initial due anchor', () => {

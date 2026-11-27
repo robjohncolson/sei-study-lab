@@ -32,9 +32,16 @@ export function recallSpeed(elapsedMs: number, back: string): RecallSpeed {
 }
 
 export function ratingFromCloseness(input: {
-  closeness: Closeness | 'empty'; elapsedMs: number; back: string; assistance: string[]; hintCount: number;
+  closeness: Closeness | 'empty';
+  elapsedMs: number;
+  activeVisibleMs?: number;
+  back: string;
+  response?: string;
+  assistance: string[];
+  hintCount: number;
 }): { rating: 1 | 2 | 3 | 4; speed: RecallSpeed; expectedMs: number; capped: boolean } {
-  const speed = recallSpeed(input.elapsedMs, input.back);
+  const effectiveMs = input.activeVisibleMs !== undefined ? input.activeVisibleMs : input.elapsedMs;
+  const speed = recallSpeed(effectiveMs, input.back);
   const expectedMs = expectedRecallMs(input.back);
   const initial = input.closeness === 'incorrect' || input.closeness === 'empty' ? 1
     : input.closeness === 'close' || speed === 'slow' ? 2

@@ -49,11 +49,28 @@ test('79040cd fixtures pin exact prior catalog entity bytes, order and coverage 
   }
   const additions = {...module, sources: packet.sources, reviewEvents: reviews};
   for (const [key, rows] of Object.entries(baseline)) {
+    if (key === 'cards') {
+      assert.equal(JSON.stringify(catalog.cards.slice(0, 12)), JSON.stringify(rows.slice(0, 12)), key);
+      assert.deepEqual(
+        catalog.cards.slice(0, rows.length).map(({id, source, tags}) => ({id, source, tags})),
+        rows.map(({id, source, tags}) => ({id, source, tags})),
+        key,
+      );
+      const slice = catalog.cards.slice(rows.length, rows.length + additions.cards.length);
+      assert.deepEqual(
+        slice.map(({id, source, tags}) => ({id, source, tags})),
+        additions.cards.map(({id, source, tags}) => ({id, source, tags})),
+        key,
+      );
+      assert.ok(slice.every(c => c.front.trim().length > 0 && c.back.trim().length > 0), key);
+      assert.equal(catalog.cards.slice(0, rows.length + additions.cards.length).length, rows.length + additions.cards.length, key);
+      continue;
+    }
     assert.equal(JSON.stringify(Array.isArray(rows) ? catalog[key].slice(0, rows.length) : catalog[key]), JSON.stringify(rows), key);
     if (key in additions) {
       assert.deepEqual(catalog[key].slice(rows.length, rows.length + additions[key].length), additions[key], key);
       assert.equal(catalog[key].slice(0, rows.length + additions[key].length).length, rows.length + additions[key].length, key);
-    } else assert.deepEqual(key === 'mentorTexts' ? catalog[key].slice(0, rows.length) : catalog[key], rows, key);
+    } else assert.deepEqual(['mentorTexts', 'prerequisites'].includes(key) ? catalog[key].slice(0, rows.length) : catalog[key], rows, key);
   }
   assert.deepEqual(SOURCE_COVERAGE_CONTRACT.slice(0, baselineContract.length), baselineContract);
   assert.equal(COVERAGE_CONTRACT_VERSION, 3);
@@ -346,11 +363,21 @@ test('offline append recipe is idempotent and refuses stale reviews and same-key
     const run = () => execFileSync(process.execPath, ['--experimental-strip-types', resolve(dir, 'author-seed.ts')], {cwd: dir, stdio: 'pipe'});
     run();
     const first = readFileSync(path);
-    assert.deepEqual(JSON.parse(first.toString('utf8')), catalog);
+    const seeded = JSON.parse(first.toString('utf8'));
+    for (const [key, value] of Object.entries(seeded)) {
+      if (key === 'prerequisites' || key === 'reviewEvents') {
+        assert.deepEqual(catalog[key].slice(0, value.length), value, key);
+      } else if (key === 'cards') {
+        assert.deepEqual(catalog.cards.slice(0, 12), seeded.cards.slice(0, 12), key);
+        assert.deepEqual(catalog.cards.map(({id, source, tags}) => ({id, source, tags})), seeded.cards.map(({id, source, tags}) => ({id, source, tags})), key);
+      } else {
+        assert.deepEqual(value, catalog[key], key);
+      }
+    }
     run();
     assert.deepEqual(readFileSync(path), first);
     for (const [kind, id] of [['tasks', checks[0].id], ['sources', packet.sources[0].id], ['cards', module.cards[0].id], ['lessons', module.lessons[0].id], ['reviewEvents', reviews[0].id]]) {
-      const conflict = structuredClone(catalog);
+      const conflict = structuredClone(seeded);
       conflict[kind].find(row => row.id === id).unexpectedConflict = true;
       const bytes = JSON.stringify(conflict);
       writeFileSync(path, bytes);

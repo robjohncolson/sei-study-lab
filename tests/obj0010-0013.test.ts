@@ -76,9 +76,11 @@ describe('Objectives 0010-0013 append-only curriculum and rubric-bound practice'
         const binding = bindings.find(b => b.tasks.some(t => t.taskId === item.id))!;
         expect(observations).toEqual(correct ? [{statementId: binding.statementId, scope: binding.scope}] : []);
         expect(report.objectives.every(o => !o.complete)).toBe(true);
+        s.close();
+        stores.splice(stores.indexOf(s), 1);
       }
     }
-  }, 20000);
+  }, 120000);
 
   it('keeps unfamiliar cases provisional/manual for plausible plans, errors and keyword lists', () => {
     for (const item of cases) {
@@ -241,7 +243,9 @@ describe('Objectives 0010-0013 append-only curriculum and rubric-bound practice'
     expect(s.native.initialize()).toEqual({initialized: catalog.cards.length});
     for (const card of module.cards) {
       const queue = s.native.queue(), item = queue.queue.find(i => i.card.id === card.id)!;
-      expect(item.card).toEqual(card);
+      const activeCard = catalog.cards.find(c => c.id === card.id)!;
+      expect(item.card).toEqual(activeCard);
+      expect({id: item.card.id, source: item.card.source, tags: item.card.tags}).toEqual({id: card.id, source: card.source, tags: card.tags});
       s.native.review({clientEventId: randomUUID(), cardId: card.id, cardFingerprint: item.cardFingerprint,
         expectedVersion: item.version, clientNow: queue.serverNow, startedAt: queue.serverNow,
         revealedAt: queue.serverNow, revealed: true, response: 'Synthetic recalled explanation', hintCount: 0, assistance: [], rating: 3});

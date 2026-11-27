@@ -67,6 +67,25 @@ describe('length-based timing and scheduling rating', () => {
     for (const closeness of ['empty', 'incorrect'] as const) expect(rating(closeness, 0, [], 2)).toMatchObject({ rating: 1, capped: false });
     expect(rating('correct', 0, ['other'])).toMatchObject({ rating: 4, capped: false });
   });
+  it('uses activeVisibleMs when provided so tab-away pauses never downgrade recall speed', () => {
+    expect(ratingFromCloseness({
+      closeness: 'correct',
+      elapsedMs: 120_000,
+      activeVisibleMs: 5_000,
+      back,
+      response: 'one two three four five',
+      assistance: [],
+      hintCount: 0,
+    })).toEqual({ rating: 4, speed: 'fast', expectedMs: 8000, capped: false });
+    expect(ratingFromCloseness({
+      closeness: 'correct',
+      elapsedMs: 120_000,
+      activeVisibleMs: 8_000,
+      back,
+      assistance: [],
+      hintCount: 0,
+    })).toEqual({ rating: 3, speed: 'typical', expectedMs: 8000, capped: false });
+  });
 });
 
 describe('elapsed display and privacy boundary', () => {

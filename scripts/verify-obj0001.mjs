@@ -24,7 +24,7 @@ test('all installed records and exact official inventories survive unchanged', (
     assert.deepEqual(catalog[key].slice(0, value.length), value, key);
   }
   for (const key of ['objectives', 'statements', 'competencies', 'indicators', 'skills', 'alignments', 'prerequisites', 'cards', 'mentorTexts', 'rubrics']) {
-    assert.deepEqual(['cards', 'mentorTexts'].includes(key) ? catalog[key].slice(0, base[key].length) : catalog[key], base[key], key);
+    assert.deepEqual(['cards', 'mentorTexts', 'prerequisites'].includes(key) ? catalog[key].slice(0, base[key].length) : catalog[key], base[key], key);
   }
   assert.equal(catalog.objectives.length, 13);
   assert.equal(catalog.statements.length, 60);

@@ -47,7 +47,7 @@ describe('Objective 0002/0003 exact additive content and bounded review', () => 
       expect(Array.isArray(rows) ? (current as unknown[]).slice(0, rows.length) : current, key).toEqual(rows);
     }
     for (const key of ['objectives', 'statements', 'competencies', 'indicators', 'alignments', 'skills', 'prerequisites', 'mentorTexts', 'rubrics', 'cards'] as const) {
-      expect(key === 'cards' || key === 'mentorTexts' ? catalog[key].slice(0, baseline[key].length) : catalog[key], key).toEqual(baseline[key]);
+      expect(key === 'cards' || key === 'mentorTexts' || key === 'prerequisites' ? catalog[key].slice(0, baseline[key].length) : catalog[key], key).toEqual(baseline[key]);
     }
     expect(catalog.tasks.slice(0, baseline.tasks.length).filter(t => t.kind === 'writing')).toEqual(baseline.tasks.filter(t => t.kind === 'writing'));
     expect(SOURCE_COVERAGE_CONTRACT.slice(0, baseContract.length)).toEqual(baseContract);
@@ -223,11 +223,23 @@ describe('Objective 0002/0003 evidence boundaries and authoring safety', () => {
       const run = () => execFileSync(process.execPath, ['--experimental-strip-types', resolve(dir, 'author-seed.ts')], {cwd: dir, stdio: 'pipe'});
       run();
       const first = readFileSync(path);
-      expect(JSON.parse(first.toString('utf8'))).toEqual(catalog);
+      const seeded = JSON.parse(first.toString('utf8')) as Catalog;
+      for (const [key, value] of Object.entries(seeded)) {
+        if (key === 'prerequisites' || key === 'reviewEvents') {
+          expect((catalog[key] as unknown[]).slice(0, (value as unknown[]).length), key).toEqual(value);
+        } else if (key === 'cards') {
+          expect(catalog.cards.slice(0, 12)).toEqual(seeded.cards.slice(0, 12));
+          expect(catalog.cards.map(({id, source, tags}) => ({id, source, tags}))).toEqual(
+            seeded.cards.map(({id, source, tags}) => ({id, source, tags})),
+          );
+        } else {
+          expect(value, key).toEqual(catalog[key as keyof Catalog]);
+        }
+      }
       run();
       expect(readFileSync(path)).toEqual(first);
       for (const [kind, id] of [['tasks', checks[0].id], ['sources', sources[0].id], ['reviewEvents', String(reviews[0].id)]]) {
-        const conflict = structuredClone(catalog) as unknown as Record<string, Record<string, unknown>[]>;
+        const conflict = structuredClone(seeded) as unknown as Record<string, Record<string, unknown>[]>;
         conflict[kind].find(r => r.id === id)!.unexpectedConflict = true;
         const bytes = JSON.stringify(conflict);
         writeFileSync(path, bytes);

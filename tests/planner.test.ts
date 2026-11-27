@@ -185,3 +185,118 @@ describe('uncertainty is not recovery', () => {
     expect(plan.gaps).toHaveLength(1);
   });
 });
+
+describe('prerequisite-aware and multi-skill diagnostic routing', () => {
+  const dagCatalog: Catalog = {
+    ...catalog,
+    skills: [
+      {id: 'skill.upstream', version: 1, title: 'Upstream foundation', status: 'source_checked'},
+      {id: 'skill.downstream', version: 1, title: 'Downstream synthesis', status: 'source_checked'},
+      {id: 'skill.unrelated', version: 1, title: 'Unrelated topic', status: 'source_checked'},
+    ],
+    alignments: [],
+    prerequisites: [
+      {id: 'prereq.up.down', fromSkillId: 'skill.upstream', toSkillId: 'skill.downstream', rationale: 'Foundation supports synthesis.'},
+    ],
+    tasks: [
+      {...task('a-unrelated', 'fam-unrelated'), skillIds: ['skill.unrelated']},
+      {...task('z-upstream-1', 'fam-up-1'), skillIds: ['skill.upstream']},
+      {...task('z-upstream-2', 'fam-up-2'), skillIds: ['skill.upstream']},
+      {...task('m-downstream-case', 'fam-down-case', 'case'), skillIds: ['skill.downstream']},
+      {...task('n-multi', 'fam-multi'), skillIds: ['skill.unrelated', 'skill.downstream']},
+      {...task('p-multi-up', 'fam-multi-up'), skillIds: ['skill.unrelated', 'skill.upstream']},
+    ],
+  };
+
+  it('promotes a single-skill foundation check when a downstream skill has an authoritative failure and upstream lacks independent evidence', () => {
+    const state: PlannerState = {
+      attempts: [observation('fail-case', 'm-downstream-case', 1)],
+      judgments: [{id: 'j-fail-case', attemptId: 'fail-case', createdAt: at(1), result: {status: 'incorrect', sourceChecked: true, provisional: false}}],
+      evidenceEvents: [],
+      drafts: [],
+    };
+    const rec = recommend(state, at(3), dagCatalog);
+    expect(rec.taskId).toBe('z-upstream-1');
+    expect(rec.reasons).toContain(
+      'Foundation check: a related skill (Downstream synthesis) needs review, and its prerequisite (Upstream foundation) does not yet have independent evidence. Shoring up the foundation first can make the downstream check click—or you can bypass and jump straight ahead.',
+    );
+  });
+
+  it('does not flag a foundation check once the upstream prerequisite already has independent evidence', () => {
+    const state: PlannerState = {
+      attempts: [
+        observation('up-1', 'z-upstream-1', 1),
+        observation('up-2', 'z-upstream-2', 3),
+        observation('fail-case', 'm-downstream-case', 4),
+      ],
+      judgments: [
+        {id: 'j-up-1', attemptId: 'up-1', createdAt: at(1), result: {status: 'correct', sourceChecked: true, provisional: false}},
+        {id: 'j-up-2', attemptId: 'up-2', createdAt: at(3), result: {status: 'correct', sourceChecked: true, provisional: false}},
+        {id: 'j-fail-case', attemptId: 'fail-case', createdAt: at(4), result: {status: 'incorrect', sourceChecked: true, provisional: false}},
+      ],
+      evidenceEvents: [
+        {id: 'e-up-1', attemptId: 'up-1', judgmentId: 'j-up-1', skillId: 'skill.upstream', eligible: true},
+        {id: 'e-up-2', attemptId: 'up-2', judgmentId: 'j-up-2', skillId: 'skill.upstream', eligible: true},
+      ],
+      drafts: [],
+    };
+    const rec = recommend(state, at(6), dagCatalog);
+    expect(rec.taskId).toBe('a-unrelated');
+    expect(rec.reasons.join(' ')).not.toContain('Foundation check:');
+  });
+
+  it('handles multi-skill task failures by prioritizing unmastered component skills and upstream foundations, deterministically under reordering', () => {
+    const multiOnlyCatalog: Catalog = {
+      ...dagCatalog,
+      prerequisites: [],
+      tasks: [
+        {...task('a-unrelated', 'fam-unrelated'), skillIds: ['skill.unrelated']},
+        {...task('a-unrelated-2', 'fam-unrelated-2'), skillIds: ['skill.unrelated']},
+        {...task('a-unrelated-3', 'fam-unrelated-3'), skillIds: ['skill.unrelated']},
+        {...task('z-downstream', 'fam-down'), skillIds: ['skill.downstream']},
+        {...task('n-multi', 'fam-multi'), skillIds: ['skill.unrelated', 'skill.downstream']},
+      ],
+    };
+    const state: PlannerState = {
+      attempts: [
+        observation('unrel-1', 'a-unrelated', 1),
+        observation('unrel-2', 'a-unrelated-2', 3),
+        observation('fail-multi', 'n-multi', 4, {hintCount: 1}),
+      ],
+      judgments: [
+        {id: 'j-u1', attemptId: 'unrel-1', createdAt: at(1), result: {status: 'correct', sourceChecked: true, provisional: false}},
+        {id: 'j-u2', attemptId: 'unrel-2', createdAt: at(3), result: {status: 'correct', sourceChecked: true, provisional: false}},
+        {id: 'j-fail-multi', attemptId: 'fail-multi', createdAt: at(4), result: {status: 'incorrect', sourceChecked: true, provisional: false}},
+      ],
+      evidenceEvents: [
+        {id: 'e-u1', attemptId: 'unrel-1', judgmentId: 'j-u1', skillId: 'skill.unrelated', eligible: true},
+        {id: 'e-u2', attemptId: 'unrel-2', judgmentId: 'j-u2', skillId: 'skill.unrelated', eligible: true},
+      ],
+      drafts: [],
+    };
+    // skill.unrelated already has independent_evidence, while skill.downstream lacks independent evidence on failed n-multi;
+    // z-downstream beats eligible unseen a-unrelated-3 as a single-skill diagnostic focus during n-multi cooldown.
+    const rec = recommend(state, at(4, 15), multiOnlyCatalog);
+    expect(rec.taskId).toBe('z-downstream');
+    expect(rec.reasons.join(' ')).toContain('Diagnostic focus:');
+
+    // With prerequisites active, upstream single-skill beats multi-skill p-multi-up and unrelated tasks,
+    // and stays identical under reordered catalog/state arrays.
+    const multiFailState: PlannerState = {
+      attempts: [observation('fail-multi', 'n-multi', 1)],
+      judgments: [{id: 'j-fail-multi', attemptId: 'fail-multi', createdAt: at(1), result: {status: 'incorrect', sourceChecked: true, provisional: false}}],
+      evidenceEvents: [],
+      drafts: [],
+    };
+    const first = planSession({catalog: dagCatalog, state: multiFailState, now: at(1, 15)});
+    expect(first.recommendations[0].taskId).toBe('z-upstream-1');
+    expect(first.recommendations[0].reasons.join(' ')).toContain('Foundation check: a related skill (Downstream synthesis)');
+    const reordered: Catalog = {
+      ...dagCatalog,
+      skills: [...dagCatalog.skills].reverse(),
+      prerequisites: [...dagCatalog.prerequisites].reverse(),
+      tasks: [...dagCatalog.tasks].reverse(),
+    };
+    expect(planSession({catalog: reordered, state: multiFailState, now: at(1, 15)})).toEqual(first);
+  });
+});

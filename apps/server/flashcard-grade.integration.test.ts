@@ -11,7 +11,7 @@ import { nativeContentVersion } from './src/native-scheduler.js';
 import { SqliteAiStorage } from './src/ai/sqlite-ai-storage.js';
 import { readAiConfig } from './src/ai/ai-config.js';
 import { estimateCostMicroUsd } from './src/ai/budget.js';
-import { buildFlashcardGradeRequest, FlashcardGradeOutputError, FlashcardGradeRequestError, validateFlashcardGradeOutput } from './src/ai/flashcard-grade.js';
+import { buildFlashcardGradeRequest, FLASHCARD_GRADE_SYSTEM_PROMPT, FlashcardGradeOutputError, FlashcardGradeRequestError, validateFlashcardGradeOutput } from './src/ai/flashcard-grade.js';
 
 const catalog = CatalogSchema.parse(JSON.parse(readFileSync('content/catalog.json', 'utf8')));
 const card = { id: 'synthetic-card-identity', front: 'What does SIFE mean?', back: 'Students with interrupted formal education', source: 'Derived practice', tags: [] };
@@ -124,11 +124,12 @@ describe('consented flashcard closeness routes with mocked provider transport', 
     const { app, headers, post, payload, fetch, reserve, settle, finish } = await setup(keyed, async () => Response.json(envelope(JSON.stringify({ closeness, explanation }))));
     const response = await post('/api/flashcard-grade', payload);
     expect(response.statusCode).toBe(200);
-    expect(response.json()).toEqual({ closeness, explanation, source: 'ai', warning: 'Unofficial AI closeness check. It is not an MTEL score and does not count as evidence.' });
+    expect(response.json()).toEqual({ closeness, explanation, source: 'ai', model: 'deepseek-flash', warning: 'Unofficial AI closeness check. It is not an MTEL score and does not count as evidence.' });
     expect(reserve).toHaveBeenCalledWith(day, expect.any(Number), 1_500_000, 50);
     expect(settle).toHaveBeenCalledWith({ day, reservedMicroUsd: expect.any(Number), costMicroUsd: 42, inputTokens: 100, outputTokens: 10, retainReservation: false });
     const outbound = JSON.parse(String(fetch.mock.calls[0][1]?.body));
-    expect(outbound).toMatchObject({ max_tokens: 200, response_format: { type: 'json_object' }, thinking: { type: 'disabled' } });
+    expect(outbound).toMatchObject({ max_tokens: 200, temperature: 0, response_format: { type: 'json_object' }, thinking: { type: 'disabled' } });
+    expect(outbound.messages[0]).toEqual({ role: 'system', content: FLASHCARD_GRADE_SYSTEM_PROMPT });
     expect(new Headers(fetch.mock.calls[0][1]?.headers).get('authorization')).toBe(`Bearer ${fakeKey}`);
     expect(outbound.messages).toHaveLength(2);
     expect(JSON.parse(outbound.messages[1].content)).toEqual({ card_prompt: card.front, target_answer: card.back, learner_recall: payload.response });

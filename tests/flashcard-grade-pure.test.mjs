@@ -38,6 +38,7 @@ test('timing boundaries and assistance only lower recall ratings', () => {
   }
   assert.equal(grade('correct', 0, [], 1).rating, 2);
   assert.equal(grade('empty', 0, [], 1).rating, 1);
+  assert.equal(ratingFromCloseness({ closeness: 'correct', elapsedMs: 120000, activeVisibleMs: 7000, back, response: 'recall', assistance: [], hintCount: 0 }).rating, 3);
 });
 
 test('elapsed time is readable and never negative', () => {

@@ -6,7 +6,9 @@ import {
   type NativeCardContent, type NativeControlInput, type NativeQueueItem, type NativeReviewInput,
 } from '../packages/shared/src/native-fsrs.js';
 import { NativeStore, NativeStoreError } from '../apps/server/src/native-store.js';
-import { canonicalJson, deserializeNativeCard, deserializeNativeLog, nativeContentVersion } from '../apps/server/src/native-scheduler.js';
+import {
+  canonicalJson, currentNativeConfig, deserializeNativeCard, deserializeNativeLog, hashNative, nativeContentVersion, scheduleNative,
+} from '../apps/server/src/native-scheduler.js';
 
 const t0 = '2026-11-09T00:00:00.000Z';
 const databases: DatabaseSync[] = [];
@@ -353,5 +355,89 @@ describe('native immutable flashcard storage', () => {
     store.queue();
     store.review(review(store.queue().queue[0]));
     expect(catalog.cards[0]).toEqual(original);
+  });
+
+  it('computes deltaMsSinceLastReview, preserves optional telemetry, and replays legacy and alternative FSRS-6 configs', () => {
+    const { db, store, catalog, clock, advance } = setup(['card-a']);
+    const first = store.queue().queue[0];
+    const telemetry = {
+      firstKeystrokeAt: '2026-11-09T00:00:01.000Z',
+      activeVisibleMs: 4200,
+      tabHiddenCount: 1,
+      gradeSource: 'ai' as const,
+      aiModel: 'deepseek-flash',
+      aiCloseness: 'correct' as const,
+      aiExplanation: 'Captured the core concept.',
+      suggestedRating: 4 as const,
+      ratingOverridden: true,
+    };
+    const r1 = store.review(review(first, {
+      rating: 3,
+      startedAt: '2026-11-09T00:00:00.000Z',
+      revealedAt: '2026-11-09T00:00:05.000Z',
+      clientNow: '2026-11-09T00:00:06.000Z',
+      telemetry,
+    }));
+    const event1 = store.history('card-a')[1];
+    expect(event1.deltaMsSinceLastReview).toBeNull();
+    expect(event1.request).toMatchObject({ telemetry });
+
+    const later = '2026-11-09T00:10:00.000Z';
+    advance(later);
+    const second = store.queue().queue[0];
+    expect(second.version).toBe(r1.version);
+    store.review(review(second, {
+      rating: 4,
+      startedAt: later,
+      revealedAt: later,
+      clientNow: later,
+    }));
+    const event2 = store.history('card-a')[2];
+    expect(event2.deltaMsSinceLastReview).toBe(10 * 60 * 1000);
+
+    // Simulate an appended historical event written under an alternative FSRS-6 config (e.g. request_retention: 0.85)
+    // and verify rebuild() replays using that event's frozen config parameters without failing.
+    const { hash: _h, ...baseCfg } = currentNativeConfig();
+    const altBase = { ...baseCfg, parameters: { ...baseCfg.parameters, request_retention: 0.85 } };
+    const altConfig = { ...altBase, hash: hashNative(altBase) };
+    db.prepare('INSERT INTO native_scheduler_configs(hash,entity_json) VALUES(?,?)').run(altConfig.hash, canonicalJson(altConfig));
+    const evenLater = '2026-11-25T00:00:00.000Z';
+    advance(evenLater);
+    const beforeProjection = store.history('card-a')[2].after;
+    const altRequest = review({ ...second, version: beforeProjection.version }, {
+      rating: 3,
+      startedAt: evenLater,
+      revealedAt: evenLater,
+      clientNow: evenLater,
+    });
+    const scheduled = scheduleNative(beforeProjection.schedule, new Date(evenLater), 3, altConfig);
+    const afterProjection = { ...beforeProjection, version: beforeProjection.version + 1, schedule: scheduled.card, serverUpdatedAt: evenLater };
+    // Omit deltaMsSinceLastReview on this synthetic legacy-shaped event to also verify optionality on replay.
+    const legacyShapedEvent = {
+      schemaVersion: 1 as const,
+      id: randomUUID(),
+      kind: 'review' as const,
+      cardId: 'card-a',
+      version: afterProjection.version,
+      cardFingerprint: beforeProjection.cardFingerprint,
+      cardSnapshot: beforeProjection.cardSnapshot,
+      config: altConfig,
+      configHash: altConfig.hash,
+      serverNow: evenLater,
+      request: altRequest,
+      requestHash: hashNative(altRequest),
+      before: beforeProjection,
+      after: afterProjection,
+      log: scheduled.log,
+    };
+    db.prepare('INSERT INTO native_flashcard_events(id,event_version,client_event_id,request_hash,card_id,projection_version,kind,config_hash,fingerprint,occurred_at,event_hash,entity_json) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)')
+      .run(legacyShapedEvent.id, legacyShapedEvent.schemaVersion, altRequest.clientEventId, legacyShapedEvent.requestHash,
+        legacyShapedEvent.cardId, legacyShapedEvent.version, legacyShapedEvent.kind, legacyShapedEvent.configHash, legacyShapedEvent.cardFingerprint,
+        legacyShapedEvent.serverNow, hashNative(legacyShapedEvent), canonicalJson(legacyShapedEvent));
+
+    const reopened = new NativeStore(db, catalog, clock);
+    expect(reopened.history('card-a')).toHaveLength(4);
+    expect(reopened.history('card-a')[3].configHash).toBe(altConfig.hash);
+    expect(readProjection(db, 'card-a')).toBe(canonicalJson(afterProjection));
   });
 });

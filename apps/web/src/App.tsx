@@ -7,7 +7,7 @@ import { Writing } from './Writing';
 import { Standards } from './Standards';
 import { SessionPlan } from './SessionPlan';
 import { StudyProgress } from './StudyProgress';
-import type { StudySlice } from '../../../packages/shared/src/study-estimate';
+import { getSkillFreshness, type StudySlice } from '../../../packages/shared/src/study-estimate';
 import { Exchange } from './Exchange';
 import { Flashcards } from './Flashcards';
 import { getReadiness } from '../../../packages/shared/src/index';
@@ -574,7 +574,18 @@ export function App() {
               const r = ready(s.id);
               const eligible = r.eligibleCount ?? 0;
               const families = r.familyCount ?? 0;
+              const totalFamilies = new Set(
+                catalog.tasks
+                  .filter(
+                    t =>
+                      t.kind !== 'writing'
+                      && ['source_checked', 'human_reviewed'].includes(t.reviewState)
+                      && t.skillIds.includes(s.id),
+                  )
+                  .map(t => t.familyId),
+              ).size;
               const spaced = r.status === 'independent_evidence' || r.status === 'transfer_evidence';
+              const freshness = getSkillFreshness(r, Date.now());
               return (
                 <section className="panel evidence-card" key={s.id}>
                   <Badge value={r.status} />
@@ -582,9 +593,15 @@ export function App() {
                   <ul className="milestone-chips" aria-label={`Progress checklist for ${s.title}`}>
                     <li className={eligible >= 2 ? 'met' : ''}>{eligible >= 2 ? '✓' : '○'} {eligible}/2+ unaided successes</li>
                     <li className={families >= 2 ? 'met' : ''}>{families >= 2 ? '✓' : '○'} {families}/2+ question families</li>
+                    <li>{families}/{totalFamilies} question families unaided</li>
                     <li className={spaced ? 'met' : ''}>{spaced ? '✓' : '○'} 24+ hr spacing met</li>
                   </ul>
                   <p className="small">{r.explanation ?? r.reason ?? 'Insufficient evidence.'}</p>
+                  {freshness.needsRefresher && (
+                    <p className="notice small">
+                      Worth a quick refresher: your last qualifying check was {freshness.daysSinceLastSuccess} days ago. Your saved evidence still stands, and a fresh unaided check will confirm it&apos;s still sharp.
+                    </p>
+                  )}
                   <p className="tiny muted">
                     {eligible} qualifying successes · {state.evidenceEvents.filter(e => e.skillId === s.id).length} total recorded events
                   </p>

@@ -3,7 +3,8 @@ import { parseAiUsage, type AiUsage } from './budget.js';
 import { AI_INVALID_RESPONSE, type AiMessage } from './feedback-request.js';
 
 export type AiAdapterResult = { content: string; usage: AiUsage | null };
-export type AiAdapter = { complete(messages: AiMessage[]): Promise<AiAdapterResult> };
+export type AiCompletionRequest = { maxTokens?: number; temperature?: number };
+export type AiAdapter = { complete(messages: AiMessage[], options?: AiCompletionRequest): Promise<AiAdapterResult> };
 export type AiAdapterOptions = { fetch?: typeof globalThis.fetch; clock?: () => Date };
 export class AiAdapterError extends Error {
   constructor(
@@ -16,7 +17,7 @@ export class AiAdapterError extends Error {
 }
 
 export class NullAdapter implements AiAdapter {
-  async complete(_messages: AiMessage[]): Promise<AiAdapterResult> {
+  async complete(_messages: AiMessage[], _options?: AiCompletionRequest): Promise<AiAdapterResult> {
     throw new AiAdapterError(501, 'AI feedback is not available (no provider key configured). Use manual review', false, null, 'unavailable');
   }
 }
@@ -24,8 +25,8 @@ export class NullAdapter implements AiAdapter {
 export class DeepSeekAdapter implements AiAdapter {
   constructor(private readonly config: AiConfig, private readonly options: AiAdapterOptions = {}) {}
 
-  async complete(messages: AiMessage[]): Promise<AiAdapterResult> {
-    if (!this.config.apiKey) return new NullAdapter().complete(messages);
+  async complete(messages: AiMessage[], requestOptions?: AiCompletionRequest): Promise<AiAdapterResult> {
+    if (!this.config.apiKey) return new NullAdapter().complete(messages, requestOptions);
     const controller = new AbortController();
     const clock = this.options.clock ?? (() => new Date());
     const deadline = clock().getTime() + 50_000;
@@ -36,10 +37,19 @@ export class DeepSeekAdapter implements AiAdapter {
       timer = setTimeout(() => { controller.abort(); reject(timedOut()); }, 50_000);
     });
     const operation = async (): Promise<AiAdapterResult> => {
+      const maxTokens = requestOptions?.maxTokens !== undefined ? requestOptions.maxTokens : this.config.maxOutputTokens;
+      const bodyPayload: Record<string, unknown> = {
+        model: this.config.model,
+        messages,
+        response_format: { type: 'json_object' },
+        thinking: { type: 'disabled' },
+        max_tokens: maxTokens,
+        ...(requestOptions?.temperature !== undefined ? { temperature: requestOptions.temperature } : {}),
+      };
       const response = await (this.options.fetch ?? globalThis.fetch)(`${DEEPSEEK_BASE_URL}/chat/completions`, {
         method: 'POST', redirect: 'error', signal: controller.signal,
         headers: { Authorization: `Bearer ${this.config.apiKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: this.config.model, messages, response_format: { type: 'json_object' }, thinking: { type: 'disabled' }, max_tokens: this.config.maxOutputTokens }),
+        body: JSON.stringify(bodyPayload),
       });
       responseReceived = true;
       if (clock().getTime() >= deadline) throw timedOut();

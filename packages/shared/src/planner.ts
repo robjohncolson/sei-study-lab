@@ -36,6 +36,7 @@ const object = (value: unknown): Row => value && typeof value === 'object' && !A
 const versionKey = (taskId: unknown, version: unknown) => `${String(taskId)}@${String(version)}`;
 const trackFor = (task: Catalog['tasks'][number]): PlannerTrack => task.kind === 'writing' ? 'WRITING' : task.kind === 'case' ? 'APPLICATION_TRANSFER' : 'RETRIEVAL';
 const hasAssistance = (row: Row) => Number(row.hintCount ?? 0) > 0 || (Array.isArray(row.assistance) && row.assistance.length > 0);
+const hasEvidence = (status: Readiness['status'] | undefined) => status === 'independent_evidence' || status === 'transfer_evidence';
 
 function latestAuthoritative(attemptId: unknown, judgments: Row[]): Row | undefined {
   const checked = judgments.filter(j => j.attemptId === attemptId && object(j.result).sourceChecked === true && object(j.result).provisional === false);
@@ -68,6 +69,55 @@ export function planSession({catalog, state, now}: {catalog: Catalog; state: Pla
   const readiness = new Map<string, Readiness>();
   for (const skill of catalog.skills.slice().sort((a, b) => compare(a.id, b.id))) {
     readiness.set(skill.id, getReadiness(skill.id, {...catalog, tasks}, attempts, judgments, evidenceEvents, historicalTasks));
+  }
+  type TaskOutcomeEntry = {attempt: Row; judgment: Row; status: string; time: number; skillIds: string[]};
+  const taskEntries = new Map<string, TaskOutcomeEntry[]>();
+  for (const a of attempts) {
+    const judgment = latestAuthoritative(a.id, judgments);
+    const status = String(object(judgment?.result).status ?? '');
+    if (status !== 'correct' && status !== 'incorrect') continue;
+    const snapshot = snapshots.get(versionKey(a.taskId, a.taskVersion));
+    const eventSkills = evidenceEvents.filter(e => e.attemptId === a.id && e.skillId).map(e => String(e.skillId));
+    const skillIds = snapshot?.skillIds ?? [...new Set(eventSkills)].sort(compare);
+    const time = Number.isFinite(instant(judgment?.createdAt)) ? instant(judgment?.createdAt) : (instant(a.submittedAt) || 0);
+    const key = String(a.taskId ?? '');
+    const list = taskEntries.get(key) ?? [];
+    list.push({attempt: a, judgment: judgment!, status, time, skillIds});
+    taskEntries.set(key, list);
+  }
+  const latestFailureTimeBySkill = new Map<string, number>();
+  const diagnosticFocusSkills = new Set<string>();
+  for (const entries of taskEntries.values()) {
+    entries.sort((x, y) => x.time - y.time || Number(x.status === 'incorrect') - Number(y.status === 'incorrect') || compare(id(x.judgment), id(y.judgment)) || compare(id(x.attempt), id(y.attempt)));
+    const latestEntry = entries.at(-1);
+    const hasUnrecoveredFailure = entries.some((entry, idx) => entry.status === 'incorrect'
+      && !entries.slice(idx + 1).some(later => later.time > entry.time && later.status === 'correct' && getAttemptEligibility(later.attempt as EligibilityAttempt, attempts as EligibilityAttempt[]).eligible));
+    if (latestEntry?.status !== 'incorrect' && !hasUnrecoveredFailure) continue;
+    const failureEntries = entries.filter(e => e.status === 'incorrect');
+    const latestFailure = failureEntries.at(-1)!;
+    const failureTime = Math.max(...failureEntries.map(e => e.time));
+    const skillIds = latestFailure.skillIds;
+    for (const skillId of skillIds) {
+      const prev = latestFailureTimeBySkill.get(skillId);
+      if (prev === undefined || failureTime > prev) latestFailureTimeBySkill.set(skillId, failureTime);
+      if (skillIds.length > 1 && !hasEvidence(readiness.get(skillId)?.status)) {
+        diagnosticFocusSkills.add(skillId);
+      }
+    }
+  }
+  const foundationNeedByUpstream = new Map<string, string>();
+  const sortedPrerequisites = [...catalog.prerequisites].sort((a, b) => compare(a.fromSkillId, b.fromSkillId) || compare(a.toSkillId, b.toSkillId) || compare(a.id, b.id));
+  for (const edge of sortedPrerequisites) {
+    if (catalog.skills.find(s => s.id === edge.fromSkillId)?.status === 'retired') continue;
+    if (hasEvidence(readiness.get(edge.fromSkillId)?.status)) continue;
+    const toStatus = readiness.get(edge.toSkillId);
+    const latestFail = latestFailureTimeBySkill.get(edge.toSkillId);
+    const latestSuccess = toStatus?.dates?.length ? Math.max(...toStatus.dates.map(d => Date.parse(d)).filter(Number.isFinite)) : undefined;
+    const recoveredAfterFailure = hasEvidence(toStatus?.status) && latestFail !== undefined && latestSuccess !== undefined && latestSuccess > latestFail;
+    const downstreamNeedsReview = toStatus?.status === 'needs_recheck' || (latestFail !== undefined && !recoveredAfterFailure);
+    if (downstreamNeedsReview && !foundationNeedByUpstream.has(edge.fromSkillId)) {
+      foundationNeedByUpstream.set(edge.fromSkillId, edge.toSkillId);
+    }
   }
   const sources = new Map(catalog.sources.map(s => [s.id, s]));
   const candidates: {recommendation: PlannerRecommendation; rank: number[]}[] = [];
@@ -120,6 +170,12 @@ export function planSession({catalog, state, now}: {catalog: Catalog; state: Pla
     const bound = coverage.statements.filter(s => s.reviewedPractice.some(p => p.taskId === task.id && String(p.taskVersion) === String(task.version))).sort((a, b) => compare(a.statementId, b.statementId));
     const missingEvidence = bound.filter(s => s.independentEvidence.length === 0).length;
     const independent = track === 'RETRIEVAL' && !!task.answerKey && !held;
+    const foundationTargetSkillId = track === 'RETRIEVAL' && task.skillIds.length === 1 && foundationNeedByUpstream.has(task.skillIds[0])
+      ? task.skillIds[0]
+      : undefined;
+    const foundationDownstreamId = foundationTargetSkillId ? foundationNeedByUpstream.get(foundationTargetSkillId) : undefined;
+    const isFoundationCheck = independent && !!foundationTargetSkillId;
+    const isDiagnosticFocus = independent && task.skillIds.length === 1 && diagnosticFocusSkills.has(task.skillIds[0]);
     const reasons: string[] = [];
     if (needsRecheck) {
       if (historicalSourceGap) reasons.push('Needs recheck: a historical task references missing, unverified or superseded source support. Older observations remain recorded and do not settle the current source gap.');
@@ -127,6 +183,15 @@ export function planSession({catalog, state, now}: {catalog: Catalog; state: Pla
         const status = readiness.get(skillId);
         if (status?.status === 'needs_recheck') reasons.push(`Needs recheck: ${catalog.skills.find(s => s.id === skillId)?.title ?? skillId}. ${status.explanation}`);
       }
+    }
+    if (foundationTargetSkillId && foundationDownstreamId) {
+      const upstreamTitle = catalog.skills.find(s => s.id === foundationTargetSkillId)?.title ?? foundationTargetSkillId;
+      const downstreamTitle = catalog.skills.find(s => s.id === foundationDownstreamId)?.title ?? foundationDownstreamId;
+      reasons.push(`Foundation check: a related skill (${downstreamTitle}) needs review, and its prerequisite (${upstreamTitle}) does not yet have independent evidence. Shoring up the foundation first can make the downstream check click—or you can bypass and jump straight ahead.`);
+    } else if (isDiagnosticFocus) {
+      const skillId = task.skillIds[0];
+      const skillTitle = catalog.skills.find(s => s.id === skillId)?.title ?? skillId;
+      reasons.push(`Diagnostic focus: a multi-skill task involving ${skillTitle} recently missed, and ${skillTitle} does not yet have independent evidence. Checking this component skill alone helps isolate what to revisit.`);
     }
     if (available !== undefined) reasons.push(`The latest same-task or item-family response was ${new Date(latest!).toISOString()}; a fresh start can qualify from ${new Date(available).toISOString()} (24-hour feedback cooldown).`);
     else reasons.push('No recorded same-task or item-family response starts a feedback cooldown for this task.');
@@ -151,8 +216,8 @@ export function planSession({catalog, state, now}: {catalog: Catalog; state: Pla
       ...(available === undefined ? {} : {availableAt: new Date(available).toISOString()}),
     };
     // Lexicographic priorities, not probabilities: eligible work, rechecks, unresolved
-    // assistance, family diversity, scoped gaps, delayed fresh work, stable identity.
-    candidates.push({recommendation, rank: [held ? 2 : independent ? 0 : 1, needsRecheck ? 0 : 1, familyFailure ? 0 : 1, priorAssistance && !familyHasSuccess ? 0 : 1, familyHasSuccess ? 1 : 0, missingEvidence ? 0 : 1, available !== undefined && !saved && !familyHasSuccess ? 0 : 1, saved ? 1 : 0, own.length]});
+    // assistance, family diversity, foundation/diagnostic checks, scoped gaps, delayed fresh work, stable identity.
+    candidates.push({recommendation, rank: [held ? 2 : independent ? 0 : 1, needsRecheck ? 0 : 1, familyFailure ? 0 : 1, priorAssistance && !familyHasSuccess ? 0 : 1, familyHasSuccess ? 1 : 0, isFoundationCheck ? 0 : 1, isDiagnosticFocus ? 0 : 1, missingEvidence ? 0 : 1, available !== undefined && !saved && !familyHasSuccess ? 0 : 1, saved ? 1 : 0, own.length]});
   }
 
   const recommendations = tracks.map(track => {

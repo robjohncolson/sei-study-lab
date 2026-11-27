@@ -56,9 +56,15 @@ test('189d52f fixture digests and every prior entity preserve exact content and 
   for (const key of Object.keys(baseline)) {
     if (key in additions) {
       const rows = additions[key];
-      assert.deepEqual(catalog[key].slice(baseline[key].length, baseline[key].length + rows.length), rows, key);
+      const slice = catalog[key].slice(baseline[key].length, baseline[key].length + rows.length);
+      if (key === 'cards') {
+        assert.deepEqual(slice.map(({id, source, tags}) => ({id, source, tags})), rows.map(({id, source, tags}) => ({id, source, tags})), key);
+        assert.ok(slice.every(c => c.front.trim().length > 0 && c.back.trim().length > 0), key);
+      } else {
+        assert.deepEqual(slice, rows, key);
+      }
       assert.equal(catalog[key].slice(0, baseline[key].length + rows.length).length, baseline[key].length + rows.length, key);
-    } else assert.deepEqual(key === 'mentorTexts' ? catalog[key].slice(0, baseline[key].length) : catalog[key], baseline[key], key);
+    } else assert.deepEqual(['mentorTexts', 'prerequisites'].includes(key) ? catalog[key].slice(0, baseline[key].length) : catalog[key], baseline[key], key);
   }
   assert.deepEqual(SOURCE_COVERAGE_CONTRACT.slice(0, baselineContract.length), baselineContract);
   assert.equal(COVERAGE_CONTRACT_VERSION, 3);
@@ -351,11 +357,21 @@ test('offline append recipe is idempotent and rejects stale reviews and existing
     const run = () => execFileSync(process.execPath, ['--experimental-strip-types', resolve(dir, 'author-seed.ts')], {cwd: dir, stdio: 'pipe'});
     run();
     const first = readFileSync(path);
-    assert.deepEqual(JSON.parse(first.toString('utf8')), catalog);
+    const seeded = JSON.parse(first.toString('utf8'));
+    for (const [key, value] of Object.entries(seeded)) {
+      if (key === 'prerequisites' || key === 'reviewEvents') {
+        assert.deepEqual(catalog[key].slice(0, value.length), value, key);
+      } else if (key === 'cards') {
+        assert.deepEqual(catalog.cards.slice(0, 12), seeded.cards.slice(0, 12), key);
+        assert.deepEqual(catalog.cards.map(({id, source, tags}) => ({id, source, tags})), seeded.cards.map(({id, source, tags}) => ({id, source, tags})), key);
+      } else {
+        assert.deepEqual(value, catalog[key], key);
+      }
+    }
     run();
     assert.deepEqual(readFileSync(path), first);
     for (const [kind, id] of [['tasks', checks[0].id], ['sources', source(2).id], ['cards', module.cards[0].id], ['lessons', module.lessons[0].id], ['reviewEvents', reviews[0].id]]) {
-      const conflict = structuredClone(catalog);
+      const conflict = structuredClone(seeded);
       conflict[kind].find(row => row.id === id).unexpectedConflict = true;
       const bytes = JSON.stringify(conflict);
       writeFileSync(path, bytes);

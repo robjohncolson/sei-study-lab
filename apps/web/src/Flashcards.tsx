@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { NativeControlInput, NativeQueue, NativeQueueItem, NativeReceipt } from '../../../packages/shared/src/native-fsrs';
+import type { NativeControlInput, NativeQueue, NativeQueueItem, NativeReceipt, NativeReviewTelemetry } from '../../../packages/shared/src/native-fsrs';
 import {
   exactRecallMatch,
   FLASHCARD_AI_PRIVACY_NOTICE,
@@ -42,7 +42,7 @@ type GradePreview = {
   previewSha256: string;
   privacyNotice: string;
 };
-type GradeResult = { closeness: Closeness; source: 'ai' | 'exact'; explanation: string };
+type GradeResult = { closeness: Closeness; source: 'ai' | 'exact'; explanation: string; model?: string | null };
 type PreviewState = { key: string; value?: GradePreview; error?: string };
 
 function errorMessage(error: unknown): string {
@@ -54,23 +54,33 @@ function conflict(error: unknown): boolean {
 function previewKey(draft: FlashcardDraft): string {
   return JSON.stringify([draft.id, draft.cardFingerprint, draft.response]);
 }
-function elapsed(draft: FlashcardDraft): number {
-  return Date.parse(draft.revealedAt ?? new Date().toISOString()) - Date.parse(draft.startedAt);
+function wallElapsedMs(draft: FlashcardDraft, nowMs = Date.now()): number {
+  const endMs = draft.revealedAt ? Date.parse(draft.revealedAt) : nowMs;
+  return Math.max(0, endMs - Date.parse(draft.startedAt));
+}
+function effectiveElapsedMs(draft: FlashcardDraft, nowMs = Date.now()): number {
+  if (draft.activeVisibleMs === undefined) return wallElapsedMs(draft, nowMs);
+  if (draft.revealedAt || !draft.lastVisibleAt) return Math.max(0, draft.activeVisibleMs);
+  return Math.max(0, draft.activeVisibleMs + Math.max(0, nowMs - Date.parse(draft.lastVisibleAt)));
 }
 function checkedDraft(
   draft: FlashcardDraft,
   closeness: Closeness | 'empty',
   source: 'ai' | 'exact' | 'empty' | 'dont_know',
   explanation: string | null,
+  model: string | null = null,
 ): FlashcardCheck {
   return {
     closeness,
     source,
     explanation,
+    ...(model ? { model } : {}),
     suggestedRating: ratingFromCloseness({
       closeness,
-      elapsedMs: elapsed(draft),
+      elapsedMs: wallElapsedMs(draft),
+      activeVisibleMs: draft.activeVisibleMs,
       back: draft.card.back,
+      response: draft.response,
       assistance: draft.assistance,
       hintCount: draft.hintCount,
     }).rating,
@@ -85,8 +95,10 @@ function verdict(check: Exclude<FlashcardCheck, { fallback: true }>): string {
 function ratingReason(draft: FlashcardDraft, check: Exclude<FlashcardCheck, { fallback: true }>): string {
   const mapped = ratingFromCloseness({
     closeness: check.closeness,
-    elapsedMs: elapsed(draft),
+    elapsedMs: wallElapsedMs(draft),
+    activeVisibleMs: draft.activeVisibleMs,
     back: draft.card.back,
+    response: draft.response,
     assistance: draft.assistance,
     hintCount: draft.hintCount,
   });
@@ -99,6 +111,60 @@ function ratingReason(draft: FlashcardDraft, check: Exclude<FlashcardCheck, { fa
     : mapped.speed === 'slow'
       ? 'Correct but slower than expected.'
       : 'Correct at a typical pace.';
+}
+function fallbackGradeSource(reason: string): NonNullable<NativeReviewTelemetry['gradeSource']> {
+  if (reason === 'AI checking is off; choose a rating.') return 'manual_ai_off';
+  if (/timed out/i.test(reason)) return 'manual_timeout';
+  return 'manual_error';
+}
+function buildReviewTelemetry(
+  draft: FlashcardDraft,
+  rating: 1 | 2 | 3 | 4,
+  aiStatus: GradeStatus | null,
+): NativeReviewTelemetry {
+  const check = draft.check;
+  let gradeSource: NonNullable<NativeReviewTelemetry['gradeSource']> = 'manual_recovered';
+  let aiModel: string | null = null;
+  let aiCloseness: 'correct' | 'close' | 'incorrect' | null = null;
+  let aiExplanation: string | null = null;
+  let suggestedRating: 1 | 2 | 3 | 4 | null = null;
+
+  if (check) {
+    if ('fallback' in check) {
+      gradeSource = fallbackGradeSource(check.reason);
+    } else {
+      suggestedRating = check.suggestedRating;
+      if (check.source === 'ai') {
+        gradeSource = 'ai';
+        const rawModel = check.model ?? (aiStatus?.model || null);
+        aiModel = rawModel ? rawModel.slice(0, 100) : null;
+        aiCloseness = check.closeness === 'empty' ? null : check.closeness;
+        aiExplanation = check.explanation ? check.explanation.slice(0, 300) : null;
+      } else if (check.source === 'exact') {
+        gradeSource = 'exact';
+      } else if (check.source === 'empty') {
+        gradeSource = 'blank';
+      } else if (check.source === 'dont_know') {
+        gradeSource = 'dont_know';
+      }
+    }
+  }
+
+  return {
+    firstKeystrokeAt: draft.firstKeystrokeAt ?? null,
+    ...(draft.activeVisibleMs !== undefined
+      ? { activeVisibleMs: Math.min(86_400_000, Math.max(0, Math.round(draft.activeVisibleMs))) }
+      : {}),
+    ...(draft.tabHiddenCount !== undefined
+      ? { tabHiddenCount: Math.min(10_000, Math.max(0, Math.round(draft.tabHiddenCount))) }
+      : {}),
+    gradeSource,
+    aiModel,
+    aiCloseness,
+    aiExplanation,
+    suggestedRating,
+    ratingOverridden: suggestedRating !== null && rating !== suggestedRating,
+  };
 }
 async function timedCheck<T>(request: (waiting: () => boolean) => Promise<T>): Promise<T> {
   let waiting = true;
@@ -285,6 +351,63 @@ export function Flashcards() {
   const mismatch = !!active && !!queue && !draftMatchesCard(active, current);
   const held = !!active && (!!active.heldReason || mismatch) && !active.pending;
 
+  useEffect(() => {
+    if (!loaded || !active || active.revealedAt || active.pending || held) return;
+    const onVisibilityChange = () => {
+      const draft = latest.current.active;
+      if (!draft || draft.revealedAt || draft.pending || held || inFlight.current || !store.current) return;
+      if (draft.activeVisibleMs === undefined) return;
+      const nowMs = Date.now();
+      const nowIso = new Date(nowMs).toISOString();
+      if (document.hidden) {
+        if (draft.lastVisibleAt === null) return;
+        const accumulated = Math.min(
+          86_400_000,
+          Math.max(0, Math.round(draft.activeVisibleMs + Math.max(0, nowMs - Date.parse(draft.lastVisibleAt ?? draft.startedAt)))),
+        );
+        save({
+          ...latest.current,
+          active: {
+            ...draft,
+            activeVisibleMs: accumulated,
+            tabHiddenCount: Math.min(10_000, (draft.tabHiddenCount ?? 0) + 1),
+            lastVisibleAt: null,
+          },
+        });
+      } else if (draft.lastVisibleAt === null) {
+        save({
+          ...latest.current,
+          active: {
+            ...draft,
+            lastVisibleAt: nowIso,
+          },
+        });
+      }
+    };
+    const currentDraft = latest.current.active;
+    if (
+      currentDraft &&
+      !currentDraft.revealedAt &&
+      !currentDraft.pending &&
+      !held &&
+      !inFlight.current &&
+      store.current &&
+      currentDraft.activeVisibleMs !== undefined &&
+      currentDraft.lastVisibleAt === null &&
+      !document.hidden
+    ) {
+      save({
+        ...latest.current,
+        active: {
+          ...currentDraft,
+          lastVisibleAt: new Date().toISOString(),
+        },
+      });
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', onVisibilityChange);
+  }, [active?.id, active?.revealedAt, active?.pending, held, loaded, save]);
+
   const change = (update: (draft: FlashcardDraft) => FlashcardDraft) => {
     const draft = latest.current.active;
     if (!draft || draft.revealedAt || draft.pending || inFlight.current) return;
@@ -296,7 +419,7 @@ export function Flashcards() {
 
   const begin = (item: NativeQueueItem) => {
     if (latest.current.active || inFlight.current || !loaded) return;
-    const next = freshFlashcardDraft(item, crypto.randomUUID(), new Date().toISOString());
+    const next = freshFlashcardDraft(item, crypto.randomUUID(), new Date().toISOString(), !document.hidden);
     if (save({ ...latest.current, active: next })) {
       setTick(Date.now());
       setError('');
@@ -416,6 +539,7 @@ export function Flashcards() {
         startedAt: draft.startedAt,
         revealedAt: draft.revealedAt,
         clientNow: new Date().toISOString(),
+        telemetry: buildReviewTelemetry(draft, rating, aiStatus),
       },
     };
     if (save({ ...latest.current, active: { ...draft, pending } })) void send(pending);
@@ -442,7 +566,17 @@ export function Flashcards() {
   const checkAnswer = async (dontKnow = false) => {
     const draft = latest.current.active;
     if (!draft || draft.revealedAt || draft.pending || held) return;
-    const frozen = { ...draft, revealedAt: new Date().toISOString() };
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
+    const frozenActiveVisibleMs =
+      draft.activeVisibleMs !== undefined
+        ? Math.min(86_400_000, Math.max(0, Math.round(effectiveElapsedMs(draft, nowMs))))
+        : undefined;
+    const frozen: FlashcardDraft = {
+      ...draft,
+      revealedAt: nowIso,
+      ...(frozenActiveVisibleMs !== undefined ? { activeVisibleMs: frozenActiveVisibleMs, lastVisibleAt: null } : {}),
+    };
     const useAi = aiStatus?.available && aiConsent;
     const initialCheck: FlashcardCheck = dontKnow
       ? checkedDraft(frozen, 'empty', 'dont_know', null)
@@ -489,18 +623,22 @@ export function Flashcards() {
           typeof checked.explanation !== 'string' ||
           !checked.explanation.trim() ||
           checked.explanation.length > 300 ||
-          /\p{Cc}/u.test(checked.explanation)
+          /\p{Cc}/u.test(checked.explanation) ||
+          (checked.model !== undefined &&
+            checked.model !== null &&
+            (typeof checked.model !== 'string' || checked.model.length > 100 || /\p{Cc}/u.test(checked.model)))
         ) {
           throw new Error('The AI check could not be validated. Choose a rating yourself.');
         }
         return checked;
       });
       if (mounted.current && latest.current.active?.id === frozen.id) {
+        const model = result.source === 'ai' ? (result.model ?? (aiStatus?.model || null)) : null;
         save({
           ...latest.current,
           active: {
             ...latest.current.active,
-            check: checkedDraft(frozen, result.closeness, result.source, result.explanation),
+            check: checkedDraft(frozen, result.closeness, result.source, result.explanation, model),
           },
         });
       }
@@ -628,7 +766,7 @@ export function Flashcards() {
             <p className="eyebrow">AUTHORED RECALL CARD · {active.card.id}</p>
             {!active.revealedAt && !active.pending && !held && (
               <span className="tiny muted" aria-live="off">
-                Time: {(Math.max(0, tick - Date.parse(active.startedAt)) / 1000).toFixed(1)} s
+                Time: {(effectiveElapsedMs(active, tick) / 1000).toFixed(1)} s
               </span>
             )}
           </div>
@@ -691,7 +829,15 @@ export function Flashcards() {
                 value={active.response}
                 readOnly={!!active.revealedAt}
                 disabled={!queue || busy}
-                onChange={event => change(draft => ({ ...draft, response: event.target.value }))}
+                onChange={event => {
+                  const nextResponse = event.target.value;
+                  change(draft => ({
+                    ...draft,
+                    response: nextResponse,
+                    firstKeystrokeAt:
+                      draft.firstKeystrokeAt ?? (nextResponse.length > 0 ? new Date().toISOString() : null),
+                  }));
+                }}
                 onKeyDown={event => {
                   if ((event.ctrlKey || event.metaKey) && event.key === 'Enter' && !active.revealedAt && !busy && queue) {
                     event.preventDefault();
@@ -783,7 +929,16 @@ export function Flashcards() {
                           <h3>Card prompt</h3>
                           <pre aria-label="Preview prompt">{preview.value.sentData.front}</pre>
                           <h3>Target answer</h3>
-                          <pre aria-label="Preview target answer">{preview.value.sentData.back}</pre>
+                          <pre aria-label="Preview target answer">
+                            {active.revealedAt
+                              ? preview.value.sentData.back
+                              : '[Target answer — held until you click Check answer]'}
+                          </pre>
+                          {!active.revealedAt && (
+                            <p className="tiny muted">
+                              The card&apos;s target answer will also be sent when you click Check answer.
+                            </p>
+                          )}
                           <h3>Your recall</h3>
                           <pre aria-label="Preview recall">{preview.value.sentData.response}</pre>
                         </>
@@ -804,7 +959,7 @@ export function Flashcards() {
                     <h3 tabIndex={-1} ref={answerHeading}>
                       Answer checked
                     </h3>
-                    <span className="small muted">You answered in {formatElapsed(elapsed(active))}</span>
+                    <span className="small muted">You answered in {formatElapsed(effectiveElapsedMs(active))}</span>
                   </div>
                   <div className="flashcard-compare">
                     <div>

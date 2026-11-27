@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { getReadiness } from '../../../packages/shared/src/index';
 import { api, printable } from './api';
 import { AnswerHistory, Badge, PageHeading } from './App';
 import { useDraftNavigation, useVersionedDraft } from './DraftNavigation';
@@ -557,11 +558,42 @@ function PracticeCard({
         {prerequisites.length > 0 && (
           <details className="recommendation">
             <summary>Helpful background · optional</summary>
-            {prerequisites.map(e => (
-              <p key={e.id}>
-                <strong>{catalog.skills.find(s => s.id === e.fromSkillId)?.title}:</strong> {e.rationale}
-              </p>
-            ))}
+            {prerequisites.map(e => {
+              const prereqTitle = catalog.skills.find(s => s.id === e.fromSkillId)?.title ?? e.fromSkillId;
+              const prereqReadiness = getReadiness(
+                e.fromSkillId,
+                catalog,
+                state.attempts,
+                state.judgments,
+                state.evidenceEvents,
+                state.taskVersions,
+              );
+              const prereqCandidates = catalog.tasks.filter(
+                t =>
+                  t.id !== task.id
+                  && t.kind !== 'writing'
+                  && ['source_checked', 'human_reviewed'].includes(t.reviewState)
+                  && t.skillIds.includes(e.fromSkillId),
+              );
+              const prereqTask =
+                prereqCandidates.find(t => t.skillIds.length === 1 && (t.kind === 'mc' || t.kind === 'short'))
+                ?? prereqCandidates.find(t => t.kind === 'mc' || t.kind === 'short')
+                ?? prereqCandidates[0];
+              return (
+                <div key={e.id}>
+                  <p>
+                    <strong>{prereqTitle}:</strong> <Badge value={prereqReadiness.status} /> {e.rationale}
+                  </p>
+                  {prereqTask && (
+                    <p>
+                      <button type="button" onClick={() => onSelectTask(prereqTask.id)}>
+                        Practice this foundation →
+                      </button>
+                    </p>
+                  )}
+                </div>
+              );
+            })}
             <p className="small muted">
               You can try this check now without completing the background skills first—use it to see what you already know.
             </p>

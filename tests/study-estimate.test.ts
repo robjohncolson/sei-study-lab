@@ -3,7 +3,7 @@ import {describe, expect, it} from 'vitest';
 import type {Catalog} from '../packages/shared/src/index.js';
 import type {PlannerState} from '../packages/shared/src/planner.js';
 import type {FlashcardSummary} from '../packages/shared/src/native-fsrs.js';
-import {allocateStudySlices, classifyObjective, estimateStudyPlan, etDate, remainingStudySessions, timeTilt} from '../packages/shared/src/study-estimate.js';
+import {allocateStudySlices, classifyObjective, estimateStudyPlan, etDate, getSkillFreshness, remainingStudySessions, timeTilt} from '../packages/shared/src/study-estimate.js';
 
 const catalog = JSON.parse(readFileSync('content/catalog.json', 'utf8')) as Catalog;
 const now = '2026-12-10T12:00:00-05:00';
@@ -292,5 +292,52 @@ describe('parallel sessions, flashcard catch-up and study days', () => {
     expect(first.planLine).toMatch(/^Today:/);
     expect([first.planLine, first.planningNote, ...first.slices.map(s => `${s.label} ${s.detail}`)].join(' ')).not.toMatch(/\b(pass|IQ|intelligence)\b/i);
     expect(first.planningNote).toBe('A planning estimate from your saved work, not a prediction of your exam result.');
+  });
+});
+
+describe('objective skill fallback and advisory skill freshness', () => {
+  it('populates skillIds from ownTasks for objectives without catalog.alignments and reflects skill needs_recheck', () => {
+    const baseline = estimate();
+    for (const suffix of ['0002', '0003', '0004', '0005', '0007', '0010', '0011', '0012']) {
+      const objective = baseline.objectives.find(o => o.id === `mtel56.obj.${suffix}`)!;
+      expect(objective.skillIds.length, objective.id).toBeGreaterThan(0);
+    }
+    // Fail an Objective 0008 task that shares sei.skill.academic-language with Objective 0004 (which has no catalog.alignments).
+    const obj8Task = catalog.tasks.find(t => t.lessonId === 'lesson.obj0008.academic-discourse.v1' && t.kind === 'mc' && t.skillIds.includes('sei.skill.academic-language'))!;
+    const state = empty();
+    const res = attempt('fail-0008', obj8Task, '2026-12-01T12:00:00Z');
+    state.attempts = [res];
+    state.judgments = [{id: 'j-fail-0008', attemptId: res.id, createdAt: res.submittedAt, result: {status: 'incorrect', sourceChecked: true, provisional: false}}];
+    state.evidenceEvents = [{id: 'e-fail-0008', attemptId: res.id, judgmentId: 'j-fail-0008', skillId: 'sei.skill.academic-language', eligible: true}];
+    const obj4 = estimate(state).objectives.find(o => o.id === 'mtel56.obj.0004')!;
+    expect(obj4.skillIds).toContain('sei.skill.academic-language');
+    expect(obj4).toMatchObject({status: 'missed', missSignals: 1});
+  });
+
+  it('computes strictly advisory retention freshness without modifying readiness', () => {
+    const base = {
+      explanation: 'Synthetic readiness',
+      eligibleCount: 2,
+      familyCount: 2,
+      dates: ['2026-11-01T12:00:00Z', '2026-11-10T12:00:00Z'],
+      observedCount: 2,
+      historicalVersionCount: 0,
+      exclusions: [],
+      policyVersion: 2 as const,
+    };
+    const independent = {...base, status: 'independent_evidence' as const};
+    const snapshot = structuredClone(independent);
+    expect(getSkillFreshness(independent, '2026-11-23T12:00:00Z')).toEqual({daysSinceLastSuccess: 13, needsRefresher: false});
+    expect(getSkillFreshness(independent, '2026-11-24T11:59:59Z')).toEqual({daysSinceLastSuccess: 13, needsRefresher: false});
+    expect(getSkillFreshness(independent, '2026-11-24T12:00:00Z')).toEqual({daysSinceLastSuccess: 14, needsRefresher: true});
+    expect(getSkillFreshness({...base, status: 'transfer_evidence' as const, dates: ['2026-11-10T12:00:00Z', '2026-11-01T12:00:00Z']}, '2026-11-30T12:00:00Z')).toEqual({daysSinceLastSuccess: 20, needsRefresher: true});
+    expect(getSkillFreshness(independent, '2026-11-15T12:00:00Z', 5)).toEqual({daysSinceLastSuccess: 5, needsRefresher: true});
+    expect(independent).toEqual(snapshot);
+
+    for (const status of ['unseen', 'exposed', 'practicing', 'needs_recheck'] as const) {
+      expect(getSkillFreshness({...base, status}, '2026-12-10T12:00:00Z')).toEqual({daysSinceLastSuccess: null, needsRefresher: false});
+    }
+    expect(getSkillFreshness({...independent, dates: []}, '2026-12-10T12:00:00Z')).toEqual({daysSinceLastSuccess: null, needsRefresher: false});
+    expect(() => getSkillFreshness(independent, 'not-a-date')).toThrow('injected planning time');
   });
 });
