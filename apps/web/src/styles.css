@@ -1795,6 +1795,103 @@ footer span {
   margin-bottom: 0;
 }
 
+.practice-ai-bar {
+  margin: 0.9rem 0 0;
+  padding: 0.85rem 1rem;
+  background: var(--paper-subtle);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.practice-ai-bar .checkbox {
+  margin: 0 0 0.35rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.practice-ai-bar > p {
+  margin-bottom: 0.35rem;
+}
+
+.practice-ai-bar details {
+  margin-top: 0.55rem;
+  border-top: 1px dashed var(--line-strong);
+  border-bottom: 0;
+}
+
+.practice-ai-bar summary {
+  font-size: 0.8rem;
+  color: var(--emerald);
+  padding: 0.45rem 0 0.25rem;
+}
+
+.practice-ai-bar summary[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.practice-ai-bar details h3 {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin: 0.75rem 0 0.3rem;
+}
+
+.practice-ai-bar details pre {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.65rem 0.8rem;
+  margin: 0 0 0.4rem;
+  font-size: 0.82rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.practice-ai-coaching {
+  margin: 1rem 0;
+  padding: 1rem 1.1rem;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--spruce);
+  border-radius: var(--radius-control);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.practice-ai-coaching h4 {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0;
+}
+
+.practice-ai-coaching > p {
+  margin: 0.65rem 0 0;
+  font-size: 0.9rem;
+  color: var(--body);
+}
+
+.practice-ai-coaching > .button-row {
+  margin: 0.75rem 0 0;
+}
+
+.practice-ai-next {
+  background: var(--paper-subtle);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--emerald);
+  border-radius: 6px;
+  padding: 0.65rem 0.85rem;
+  color: var(--ink);
+}
+
+.practice-ai-next strong {
+  color: var(--spruce);
+}
+
 /* Interactive Structured Lesson Reader */
 .lesson {
   border-top: 4px solid var(--emerald);
@@ -3253,6 +3350,11 @@ footer span {
   .practice-card,
   .lesson {
     padding: 1.15rem;
+  }
+
+  .practice-ai-bar,
+  .practice-ai-coaching {
+    padding: 0.8rem 0.85rem;
   }
 
   .spread {

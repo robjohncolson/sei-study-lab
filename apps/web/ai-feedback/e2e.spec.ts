@@ -127,3 +127,233 @@ test('unavailable hosted feedback recommends manual review', async ({ page }) =>
   await expect(page.getByText('AI feedback is not available. Use manual review.', { exact: true })).toBeVisible();
   await expect(page.getByText(/Exchange’s Grok handoff packet/)).toHaveCount(0);
 });
+
+const practicePrivacyNotice =
+  "Sends this practice prompt, its reference notes/sources, and your written response to DeepSeek. DeepSeek (Hangzhou DeepSeek AI Co.) states that it processes and stores data in the People's Republic of China. Do not include names or student information.";
+
+async function mockPracticeCoaching(
+  page: Page,
+  options: {
+    verdict?: 'on_track' | 'close' | 'needs_work';
+    feedback?: string;
+    nextStep?: string;
+  } = {},
+) {
+  const attempts: Record<string, unknown>[] = [];
+  const judgments: Record<string, unknown>[] = [];
+  const previews: Record<string, unknown>[] = [];
+  const requests: Record<string, unknown>[] = [];
+  const writes: string[] = [];
+  const external: string[] = [];
+  const drafts = new Map<string, { taskId: string; taskVersion: string | number; answer: unknown }>();
+
+  await page.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (!['127.0.0.1', 'localhost'].includes(url.hostname)) {
+      external.push(url.href);
+      await route.abort();
+      return;
+    }
+    if (!url.pathname.startsWith('/api/')) {
+      await route.continue();
+      return;
+    }
+    if (route.request().method() !== 'GET') writes.push(`${route.request().method()} ${url.pathname}`);
+    const body = route.request().method() === 'GET' ? undefined : route.request().postDataJSON() as Record<string, unknown>;
+    let result: unknown = {};
+    if (url.pathname === '/api/session') {
+      result = { csrfToken: 'test-session' };
+    } else if (url.pathname === '/api/catalog') {
+      result = catalog;
+    } else if (url.pathname === '/api/state') {
+      result = { attempts, judgments, evidenceEvents: [], taskVersions: catalog.tasks, drafts: [...drafts.values()] };
+    } else if (url.pathname.startsWith('/api/drafts/')) {
+      const taskId = decodeURIComponent(url.pathname.split('/').at(-1)!);
+      const task = catalog.tasks.find(item => item.id === taskId)!;
+      if (body) {
+        drafts.set(`${taskId}@${body.taskVersion}`, {
+          taskId,
+          taskVersion: body.taskVersion as string | number,
+          answer: body.answer,
+        });
+      }
+      result = {
+        answer: drafts.get(`${taskId}@${task.version}`)?.answer ?? null,
+        taskVersion: task.version,
+        currentTaskVersion: task.version,
+        olderDrafts: [],
+      };
+    } else if (url.pathname === '/api/attempts') {
+      const task = catalog.tasks.find(item => item.id === body!.taskId)!;
+      const attempt = {
+        id: `attempt-${attempts.length}`,
+        taskId: body!.taskId,
+        taskVersion: body!.taskVersion,
+        originalAnswer: body!.answer,
+        hintCount: body!.hintCount,
+        submittedAt: '2026-11-27T18:00:00.000Z',
+      };
+      attempts.push(attempt);
+      const judgment = {
+        id: `judgment-${judgments.length}`,
+        attemptId: attempt.id,
+        result: {
+          status: 'needs_review',
+          feedback: task.answerKey?.feedback
+            ? `This wording is not in the bounded answer key, so it remains unscored. Compare your reasoning with: ${task.answerKey.feedback}`
+            : 'Saved for review. An open response needs evidence-based human judgment; missing keywords alone do not make it wrong.',
+          provisional: true,
+          sourceChecked: true,
+        },
+      };
+      judgments.push(judgment);
+      result = { attempt, judgment };
+    } else if (url.pathname === '/api/practice-feedback/status') {
+      result = {
+        available: true,
+        model: 'deepseek-flash',
+        privacyNotice: practicePrivacyNotice,
+        remainingPracticeRequestsToday: 50,
+      };
+    } else if (url.pathname === '/api/practice-feedback/preview') {
+      previews.push(body!);
+      const task = catalog.tasks.find(item => item.id === body!.taskId)!;
+      result = {
+        available: true,
+        model: 'deepseek-flash',
+        previewSha256: 'b'.repeat(64),
+        privacyNotice: practicePrivacyNotice,
+        sentData: {
+          kind: task.kind,
+          title: task.title,
+          prompt: task.prompt,
+          referenceGuidance: task.answerKey?.feedback ?? null,
+          skills: task.skillIds.map(id => catalog.skills.find(s => s.id === id)?.title ?? id),
+          sources: task.sourceRefs.map(id => {
+            const source = catalog.sources.find(s => s.id === id);
+            return { title: source?.title ?? id, excerpt: source?.excerpt.slice(0, 120) ?? '' };
+          }),
+          response: body!.response,
+        },
+      };
+    } else if (url.pathname === '/api/practice-feedback') {
+      requests.push(body!);
+      expect(route.request().headers()['x-csrf-token']).toBeTruthy();
+      result = {
+        verdict: options.verdict ?? 'on_track',
+        feedback: options.feedback ?? 'You rightly named direct English proficiency assessment (such as WIDA) rather than survey assumptions.',
+        nextStep: options.nextStep ?? 'State explicitly that home-language survey answers only flag potential need and cannot determine proficiency.',
+        model: 'deepseek-flash',
+        warning: 'Provisional AI coaching. Unofficial—does not change your recorded attempt or establish independent evidence.',
+      };
+    }
+    await route.fulfill({ status: 200, json: result });
+  });
+
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Learn & practice', exact: false }).click();
+  return { attempts, judgments, previews, requests, writes, external };
+}
+
+test('short check with session AI coaching preserves needs_review attempt and shows provisional coaching', async ({ page }) => {
+  const service = await mockPracticeCoaching(page);
+  const shortTask = catalog.tasks.find(task => task.id === 'task.survey-recall')!;
+  await page.locator('.task-list').getByRole('button', { name: shortTask.title, exact: false }).click();
+
+  const toggle = page.getByRole('checkbox', { name: 'Use AI coaching for short & case responses this session', exact: true });
+  await expect(toggle).not.toBeChecked();
+  await toggle.check();
+
+  const responseText = 'WIDA level must be assessed.';
+  await page.getByLabel('Your response', { exact: true }).fill(responseText);
+  await page.getByRole('button', { name: 'Submit response', exact: true }).click();
+
+  await expect(page.getByRole('heading', { name: 'What this response shows', exact: true })).toBeVisible();
+  await expect(page.locator('.feedback .badge').first()).toHaveText('Saved for review');
+  await expect(page.getByRole('heading', { name: 'Provisional AI coaching', exact: true })).toBeVisible();
+  await expect(page.locator('.practice-ai-coaching .badge')).toHaveText('On track');
+  await expect(page.getByText(/You rightly named direct English proficiency assessment/)).toBeVisible();
+  await expect(page.locator('.practice-ai-next')).toContainText('Next step:');
+  await expect(page.locator('.practice-ai-next')).toContainText('home-language survey answers only flag potential need');
+  await expect(page.getByText('Unofficial AI coaching—your saved answer is unchanged, and this does not count as independent evidence.', { exact: true })).toBeVisible();
+
+  expect(service.attempts).toHaveLength(1);
+  expect(service.attempts[0]).toMatchObject({ taskId: shortTask.id, originalAnswer: responseText });
+  expect(service.judgments).toHaveLength(1);
+  expect((service.judgments[0] as { result: { status: string } }).result.status).toBe('needs_review');
+  expect(service.previews).toEqual([{ taskId: shortTask.id, taskVersion: shortTask.version, response: responseText }]);
+  expect(service.requests).toEqual([
+    { taskId: shortTask.id, taskVersion: shortTask.version, response: responseText, previewSha256: 'b'.repeat(64), consent: true },
+  ]);
+  expect(service.writes).toEqual([
+    `PUT /api/drafts/${shortTask.id}`,
+    'POST /api/attempts',
+    `PUT /api/drafts/${shortTask.id}`,
+    'POST /api/practice-feedback/preview',
+    'POST /api/practice-feedback',
+  ]);
+  expect(service.external).toEqual([]);
+});
+
+test('pre-submit preview masks reference guidance and does not call coaching endpoint', async ({ page }) => {
+  const service = await mockPracticeCoaching(page);
+  const shortTask = catalog.tasks.find(task => task.id === 'task.survey-recall')!;
+  await page.locator('.task-list').getByRole('button', { name: shortTask.title, exact: false }).click();
+
+  const responseText = 'WIDA level must be assessed.';
+  await page.getByLabel('Your response', { exact: true }).fill(responseText);
+  await page.getByText('Show exactly what will be sent', { exact: true }).click();
+
+  await expect(page.getByLabel('Preview task prompt', { exact: true })).toHaveText(shortTask.prompt);
+  await expect(page.getByLabel('Preview skills and sources', { exact: true })).toContainText('Skills:');
+  await expect(page.getByLabel('Preview response', { exact: true })).toHaveText(responseText);
+  const maskedGuidance = await page.getByLabel('Preview reference guidance', { exact: true }).textContent();
+  expect(maskedGuidance).toContain('held until after you submit');
+  expect(maskedGuidance).not.toContain(shortTask.answerKey!.feedback);
+  expect(service.previews).toHaveLength(1);
+  expect(service.requests).toEqual([]);
+
+  await page.getByRole('button', { name: 'Submit response', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'What this response shows', exact: true })).toBeVisible();
+  await expect(page.getByLabel('Preview reference guidance', { exact: true })).toHaveText(shortTask.answerKey!.feedback);
+  expect(service.requests).toEqual([]);
+});
+
+test('turning consent off skips coaching on case submit; on-demand consent button requests coaching explicitly', async ({ page }) => {
+  const service = await mockPracticeCoaching(page, {
+    verdict: 'close',
+    feedback: 'You separated language background from math reasoning and named a helpful scaffold.',
+    nextStep: 'Add what assessment evidence you would request next without inventing a cut score.',
+  });
+  const caseTask = catalog.tasks.find(task => task.id === 'task.case-new-student')!;
+  await page.locator('.task-list').getByRole('button', { name: caseTask.title, exact: false }).click();
+
+  const toggle = page.getByRole('checkbox', { name: 'Use AI coaching for short & case responses this session', exact: true });
+  await toggle.check();
+  await expect(toggle).toBeChecked();
+  await toggle.uncheck();
+  await expect(toggle).not.toBeChecked();
+
+  const responseText = 'The proportion solution shows math reasoning; use visual scaffolds while verifying English proficiency separately.';
+  await page.getByLabel('Your response', { exact: true }).fill(responseText);
+  await page.getByRole('button', { name: 'Submit response', exact: true }).click();
+
+  await expect(page.getByRole('heading', { name: 'What this response shows', exact: true })).toBeVisible();
+  await expect(page.locator('.feedback .badge').first()).toHaveText('Saved for review');
+  expect(service.previews).toEqual([]);
+  expect(service.requests).toEqual([]);
+
+  await expect(page.getByText(/Turn on session AI coaching above, or click below to consent/)).toBeVisible();
+  await page.getByRole('button', { name: 'Consent & get AI coaching', exact: true }).click();
+
+  await expect(page.getByRole('heading', { name: 'Provisional AI coaching', exact: true })).toBeVisible();
+  await expect(page.locator('.practice-ai-coaching .badge')).toHaveText('Close');
+  await expect(page.locator('.practice-ai-next')).toContainText('Add what assessment evidence you would request next');
+  expect(service.previews).toEqual([{ taskId: caseTask.id, taskVersion: caseTask.version, response: responseText }]);
+  expect(service.requests).toEqual([
+    { taskId: caseTask.id, taskVersion: caseTask.version, response: responseText, previewSha256: 'b'.repeat(64), consent: true },
+  ]);
+  expect(service.attempts).toHaveLength(1);
+  expect((service.judgments[0] as { result: { status: string } }).result.status).toBe('needs_review');
+  expect(service.external).toEqual([]);
+});

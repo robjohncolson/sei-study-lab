@@ -1,5 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getReadiness } from '../../../packages/shared/src/index';
+import {
+  PRACTICE_AI_PRIVACY_NOTICE,
+  PRACTICE_VERDICT_LABELS,
+  type PracticeVerdict,
+} from '../../../packages/shared/src/practice-feedback';
 import { api, printable } from './api';
 import { AnswerHistory, Badge, PageHeading } from './App';
 import { useDraftNavigation, useVersionedDraft } from './DraftNavigation';
@@ -370,6 +375,112 @@ function hintStrategy(kind: Task['kind']): string {
   return 'Recall the core distinction or term in your own words first—name what the evidence supports and one boundary on what it cannot prove.';
 }
 
+const PRACTICE_AI_CONSENT_KEY = 'sei.practice-ai-consent.v1';
+const PRACTICE_AI_DISCLAIMER =
+  'Unofficial AI coaching—your saved answer is unchanged, and this does not count as independent evidence.';
+
+type PracticeFeedbackStatus = {
+  available: boolean;
+  reason?: string;
+  model?: string;
+  privacyNotice?: string;
+  remainingPracticeRequestsToday?: number;
+};
+
+type PracticeFeedbackSentData = {
+  kind?: string;
+  title?: string;
+  prompt: string;
+  referenceGuidance?: string | null;
+  skills?: string[];
+  sources?: ({ title?: string; excerpt?: string } | string)[];
+  response: string;
+};
+
+type PracticeFeedbackPreview = {
+  available: boolean;
+  model?: string;
+  previewSha256: string;
+  sentData: PracticeFeedbackSentData;
+  privacyNotice?: string;
+};
+
+type PracticeFeedbackResult = {
+  verdict: PracticeVerdict;
+  feedback: string;
+  nextStep: string;
+  model?: string;
+  warning?: string;
+};
+
+type PracticeCoachingState = {
+  verdict: PracticeVerdict;
+  feedback: string;
+  nextStep: string;
+  model?: string;
+  warning?: string;
+};
+
+type PracticePreviewState = {
+  key: string;
+  value?: PracticeFeedbackPreview;
+  error?: string;
+};
+
+const verdictBadgeTone: Record<PracticeVerdict, 'green' | 'amber' | 'clay'> = {
+  on_track: 'green',
+  close: 'amber',
+  needs_work: 'clay',
+};
+
+function isPracticeVerdict(value: unknown): value is PracticeVerdict {
+  return value === 'on_track' || value === 'close' || value === 'needs_work';
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : 'The request could not be completed.';
+}
+
+function practicePreviewKey(taskId: string, taskVersion: string | number, response: string): string {
+  return JSON.stringify([taskId, String(taskVersion), response]);
+}
+
+function formatSkillsAndSources(sentData: PracticeFeedbackSentData): string {
+  const skills = Array.isArray(sentData.skills) ? sentData.skills : [];
+  const sources = Array.isArray(sentData.sources) ? sentData.sources : [];
+  const skillsLine = `Skills: ${skills.length > 0 ? skills.join(', ') : 'None'}`;
+  const sourcesText =
+    sources.length > 0
+      ? sources
+          .map(source =>
+            typeof source === 'string'
+              ? `- ${source}`
+              : `- ${source.title ?? 'Source'}${source.excerpt ? `: ${source.excerpt}` : ''}`,
+          )
+          .join('\n')
+      : 'None';
+  return `${skillsLine}\nSources:\n${sourcesText}`;
+}
+
+async function timedPracticeCheck<T>(request: (waiting: () => boolean) => Promise<T>): Promise<T> {
+  let waiting = true;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      request(() => waiting),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => {
+          waiting = false;
+          reject(new Error('The AI coaching request timed out. Review the reference notes yourself.'));
+        }, 55_000);
+      }),
+    ]);
+  } finally {
+    waiting = false;
+    clearTimeout(timer);
+  }
+}
+
 function feedbackTone(feedback: unknown): 'correct' | 'incorrect' | 'review' {
   if (typeof feedback === 'object' && feedback !== null && 'status' in feedback) {
     const status = String((feedback as { status?: string }).status ?? '');
@@ -377,6 +488,18 @@ function feedbackTone(feedback: unknown): 'correct' | 'incorrect' | 'review' {
     if (status === 'incorrect') return 'incorrect';
   }
   return 'review';
+}
+
+function feedbackStatusValue(feedback: unknown): string {
+  if (typeof feedback === 'object' && feedback !== null && 'status' in feedback) {
+    return String((feedback as { status?: unknown }).status ?? '');
+  }
+  return '';
+}
+
+function needsReviewCoaching(feedback: unknown): boolean {
+  const status = feedbackStatusValue(feedback);
+  return status === 'needs_review' || status === 'pending_review';
 }
 
 function feedbackStatusLabel(status: string): string {
@@ -414,10 +537,103 @@ function PracticeCard({
     savedText: 'Draft saved on this device.',
   });
   const { response: answer, hintCount: hints, parentAttemptId } = draft.data;
+  const aiEligibleTask = task.kind === 'short' || task.kind === 'case';
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<unknown>(null);
+  const [submittedResponse, setSubmittedResponse] = useState('');
+  const [aiStatus, setAiStatus] = useState<PracticeFeedbackStatus | null>(null);
+  const [aiConsent, setAiConsent] = useState(() => {
+    try {
+      return sessionStorage.getItem(PRACTICE_AI_CONSENT_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [preview, setPreview] = useState<PracticePreviewState | null>(null);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState('');
+  const [aiCoaching, setAiCoaching] = useState<PracticeCoachingState | null>(null);
   const submission = useRef<Promise<void> | null>(null);
+  const mounted = useRef(true);
+  const coachingRequestId = useRef(0);
+  const previewRef = useRef<PracticePreviewState | null>(null);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!aiEligibleTask) return;
+    let cancelled = false;
+    void api<Partial<PracticeFeedbackStatus>>('/practice-feedback/status')
+      .then(result => {
+        if (cancelled) return;
+        if (result && result.available === true) {
+          setAiStatus({
+            available: true,
+            reason: typeof result.reason === 'string' ? result.reason : '',
+            model: typeof result.model === 'string' ? result.model : '',
+            privacyNotice: typeof result.privacyNotice === 'string' ? result.privacyNotice : '',
+            remainingPracticeRequestsToday:
+              typeof result.remainingPracticeRequestsToday === 'number'
+                ? result.remainingPracticeRequestsToday
+                : undefined,
+          });
+        } else {
+          setAiStatus({
+            available: false,
+            reason: typeof result?.reason === 'string' ? result.reason : '',
+          });
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setAiStatus({ available: false, reason: '' });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [aiEligibleTask, task.id, task.version]);
+
+  useEffect(() => {
+    if (previewOpen && !answer.trim()) setPreviewOpen(false);
+  }, [previewOpen, answer]);
+
+  useEffect(() => {
+    if (!previewOpen || !aiEligibleTask || !aiStatus?.available || !answer.trim()) return;
+    const key = practicePreviewKey(task.id, task.version, answer);
+    if (previewRef.current?.key === key && previewRef.current.value) return;
+    let cancelled = false;
+    const pendingPreview = { key };
+    previewRef.current = pendingPreview;
+    setPreview(pendingPreview);
+    void timedPracticeCheck(() =>
+      api<PracticeFeedbackPreview>('/practice-feedback/preview', 'POST', {
+        taskId: task.id,
+        taskVersion: task.version,
+        response: answer,
+      }),
+    )
+      .then(value => {
+        if (cancelled) return;
+        const resolved = { key, value };
+        previewRef.current = resolved;
+        setPreview(resolved);
+      })
+      .catch(cause => {
+        if (cancelled) return;
+        const failed = { key, error: errorMessage(cause) };
+        previewRef.current = failed;
+        setPreview(failed);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [previewOpen, aiEligibleTask, aiStatus?.available, task.id, task.version, answer]);
 
   useEffect(
     () =>
@@ -432,6 +648,69 @@ function PracticeCard({
 
   const save = () => {
     void draft.flush().catch(() => {});
+  };
+
+  const requestAiCoaching = async (submittedAnswer: string) => {
+    if (!aiEligibleTask || !aiStatus?.available || !submittedAnswer.trim()) return;
+    const reqId = ++coachingRequestId.current;
+    setAiLoading(true);
+    setAiError('');
+    setAiCoaching(null);
+    try {
+      const result = await timedPracticeCheck(async waiting => {
+        const payload = { taskId: task.id, taskVersion: task.version, response: submittedAnswer };
+        const shown = await api<PracticeFeedbackPreview>('/practice-feedback/preview', 'POST', payload);
+        if (!waiting() || !mounted.current || reqId !== coachingRequestId.current) {
+          throw new Error('The AI coaching request was cancelled.');
+        }
+        if (
+          !shown.available ||
+          typeof shown.previewSha256 !== 'string' ||
+          !shown.previewSha256 ||
+          shown.sentData?.response !== submittedAnswer
+        ) {
+          throw new Error('The AI preview could not be validated. Review the reference notes yourself.');
+        }
+        const key = practicePreviewKey(task.id, task.version, submittedAnswer);
+        const resolvedPreview = { key, value: shown };
+        previewRef.current = resolvedPreview;
+        setPreview(resolvedPreview);
+
+        const res = await api<PracticeFeedbackResult>('/practice-feedback', 'POST', {
+          ...payload,
+          previewSha256: shown.previewSha256,
+          consent: true,
+        });
+        if (!waiting() || !mounted.current || reqId !== coachingRequestId.current) {
+          throw new Error('The AI coaching request was cancelled.');
+        }
+        if (
+          !isPracticeVerdict(res.verdict) ||
+          typeof res.feedback !== 'string' ||
+          !res.feedback.trim() ||
+          typeof res.nextStep !== 'string' ||
+          !res.nextStep.trim()
+        ) {
+          throw new Error('The AI coaching response could not be validated. Review the reference notes yourself.');
+        }
+        return res;
+      });
+      if (!mounted.current || reqId !== coachingRequestId.current) return;
+      setAiCoaching({
+        verdict: result.verdict,
+        feedback: result.feedback.trim(),
+        nextStep: result.nextStep.trim(),
+        model: typeof result.model === 'string' && result.model.trim() ? result.model.trim() : aiStatus.model || undefined,
+        warning: typeof result.warning === 'string' && result.warning.trim() ? result.warning.trim() : undefined,
+      });
+    } catch (cause) {
+      if (!mounted.current || reqId !== coachingRequestId.current) return;
+      setAiError(errorMessage(cause));
+    } finally {
+      if (mounted.current && reqId === coachingRequestId.current) {
+        setAiLoading(false);
+      }
+    }
   };
 
   const submit = (value = answer) => {
@@ -452,10 +731,25 @@ function PracticeCard({
           parentAttemptId: current.parentAttemptId,
           startedAt: current.startedAt,
         });
-        setFeedback(result.judgment?.result ?? { status: 'needs_review', feedback: 'Response preserved for review.' });
+        const resolvedFeedback = result.judgment?.result ?? { status: 'needs_review', feedback: 'Response preserved for review.' };
+        coachingRequestId.current++;
+        setAiCoaching(null);
+        setAiError('');
+        setAiLoading(false);
+        setSubmittedResponse(current.response);
+        setFeedback(resolvedFeedback);
         draft.change(d => ({ ...d, parentAttemptId: result.attempt.id }));
         await draft.flush();
         await refresh();
+        if (
+          aiEligibleTask &&
+          aiStatus?.available &&
+          aiConsent &&
+          current.response.trim() !== "I don't know" &&
+          needsReviewCoaching(resolvedFeedback)
+        ) {
+          void requestAiCoaching(current.response);
+        }
       } catch (e) {
         setError((e as Error).message);
       } finally {
@@ -480,7 +774,15 @@ function PracticeCard({
         parentAttemptId: previous?.id ?? parentAttemptId,
         startedAt: new Date().toISOString(),
       });
+      coachingRequestId.current++;
       setFeedback(null);
+      setSubmittedResponse('');
+      setAiCoaching(null);
+      setAiError('');
+      setAiLoading(false);
+      setPreviewOpen(false);
+      previewRef.current = null;
+      setPreview(null);
       await draft.flush();
     } catch (e) {
       setError((e as Error).message);
@@ -494,6 +796,14 @@ function PracticeCard({
     ? catalog.lessons.find(l => l.id === task.lessonId)
     : undefined;
   const tone = feedbackTone(feedback);
+  const currentPreviewKey = practicePreviewKey(task.id, task.version, answer);
+  const activePreview = preview?.key === currentPreviewKey ? preview : null;
+  const canOfferAiCoaching =
+    aiEligibleTask &&
+    feedback !== null &&
+    needsReviewCoaching(feedback) &&
+    submittedResponse.trim() !== "I don't know" &&
+    submittedResponse.trim().length > 0;
 
   return (
     <>
@@ -544,7 +854,12 @@ function PracticeCard({
                         assistance: [...previous.assistance, 'copied_prior_version'],
                         startedAt: new Date().toISOString(),
                       });
+                      coachingRequestId.current++;
                       setFeedback(null);
+                      setSubmittedResponse('');
+                      setAiCoaching(null);
+                      setAiError('');
+                      setAiLoading(false);
                     }
                   }}
                 >
@@ -607,25 +922,27 @@ function PracticeCard({
           }}
         >
           <fieldset disabled={!draft.loaded || busy}>
-            <legend>Your response</legend>
             {task.options?.length ? (
-              task.options.map(o => (
-                <label className={`choice ${answer === o.id ? 'chosen' : ''}`} key={o.id}>
-                  <input
-                    type="radio"
-                    name={`answer-${task.id}`}
-                    value={o.id}
-                    checked={answer === o.id}
-                    onChange={() => {
-                      draft.change(d => ({ ...d, response: o.id }));
-                      setFeedback(null);
-                    }}
-                  />
-                  <span>
-                    <strong>{o.id.toUpperCase()}</strong> {o.text}
-                  </span>
-                </label>
-              ))
+              <>
+                <legend>Your response</legend>
+                {task.options.map(o => (
+                  <label className={`choice ${answer === o.id ? 'chosen' : ''}`} key={o.id}>
+                    <input
+                      type="radio"
+                      name={`answer-${task.id}`}
+                      value={o.id}
+                      checked={answer === o.id}
+                      onChange={() => {
+                        draft.change(d => ({ ...d, response: o.id }));
+                        setFeedback(null);
+                      }}
+                    />
+                    <span>
+                      <strong>{o.id.toUpperCase()}</strong> {o.text}
+                    </span>
+                  </label>
+                ))}
+              </>
             ) : (
               <>
                 <label htmlFor="practice-answer">Your response</label>
@@ -635,7 +952,12 @@ function PracticeCard({
                   value={answer}
                   onChange={e => {
                     draft.change(d => ({ ...d, response: e.target.value }));
+                    coachingRequestId.current++;
                     setFeedback(null);
+                    setSubmittedResponse('');
+                    setAiCoaching(null);
+                    setAiError('');
+                    setAiLoading(false);
                   }}
                   placeholder={
                     task.kind === 'case'
@@ -644,6 +966,83 @@ function PracticeCard({
                   }
                 />
               </>
+            )}
+
+            {aiEligibleTask && aiStatus?.available && (
+              <div className="practice-ai-bar">
+                <label className="checkbox">
+                  <input
+                    type="checkbox"
+                    checked={aiConsent}
+                    disabled={aiLoading}
+                    onChange={event => {
+                      const consent = event.target.checked;
+                      try {
+                        sessionStorage.setItem(PRACTICE_AI_CONSENT_KEY, String(consent));
+                        setAiConsent(consent);
+                      } catch {
+                        setAiConsent(false);
+                        setAiError('Session consent could not be saved.');
+                      }
+                    }}
+                  />
+                  Use AI coaching for short &amp; case responses this session
+                </label>
+                <p className="tiny muted">
+                  {aiStatus.privacyNotice || PRACTICE_AI_PRIVACY_NOTICE}
+                </p>
+                <details
+                  open={previewOpen}
+                  onToggle={event => {
+                    const opened = event.currentTarget.open;
+                    if (!answer.trim()) {
+                      event.currentTarget.open = false;
+                      setPreviewOpen(false);
+                    } else {
+                      setPreviewOpen(opened);
+                    }
+                  }}
+                >
+                  <summary
+                    aria-disabled={!answer.trim()}
+                    onClick={event => {
+                      if (!answer.trim()) event.preventDefault();
+                    }}
+                  >
+                    Show exactly what will be sent
+                  </summary>
+                  {previewOpen && Boolean(answer.trim()) && (
+                    <div>
+                      {activePreview?.value ? (
+                        <>
+                          <h3>Task prompt</h3>
+                          <pre aria-label="Preview task prompt">{activePreview.value.sentData.prompt}</pre>
+                          <h3>Skills &amp; sources</h3>
+                          <pre aria-label="Preview skills and sources">
+                            {formatSkillsAndSources(activePreview.value.sentData)}
+                          </pre>
+                          <h3>Reference guidance</h3>
+                          <pre aria-label="Preview reference guidance">
+                            {feedback !== null
+                              ? activePreview.value.sentData.referenceGuidance || '(No bounded answer key for this open check.)'
+                              : '[Reference guidance — held until after you submit]'}
+                          </pre>
+                          <h3>Your response</h3>
+                          <pre aria-label="Preview response">{activePreview.value.sentData.response}</pre>
+                        </>
+                      ) : activePreview?.error ? (
+                        <p role="alert" className="error">
+                          {activePreview.error}
+                        </p>
+                      ) : (
+                        <p className="small muted" aria-live="polite">
+                          Loading preview…
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </details>
+              </div>
             )}
 
             <div className="button-row">
@@ -728,6 +1127,58 @@ function PracticeCard({
             <p className="small muted">
               Your answer is preserved as written. Correcting an answer right after seeing feedback is great practice, though it does not count as a fresh independent observation.
             </p>
+            {aiEligibleTask && aiLoading && (
+              <div className="practice-ai-coaching">
+                <p className="small muted" aria-live="polite">
+                  Getting provisional AI coaching from DeepSeek…
+                </p>
+              </div>
+            )}
+            {aiEligibleTask && !aiLoading && aiCoaching && (
+              <div className="practice-ai-coaching">
+                <div className="spread">
+                  <h4>Provisional AI coaching</h4>
+                  <span className={`badge ${verdictBadgeTone[aiCoaching.verdict]}`}>
+                    {PRACTICE_VERDICT_LABELS[aiCoaching.verdict]}
+                  </span>
+                </div>
+                <p>{aiCoaching.feedback}</p>
+                <p className="practice-ai-next">
+                  <strong>Next step:</strong> {aiCoaching.nextStep}
+                </p>
+                <p className="tiny muted">{PRACTICE_AI_DISCLAIMER}</p>
+              </div>
+            )}
+            {canOfferAiCoaching && !aiLoading && !aiCoaching && aiStatus?.available && (
+              <div className="practice-ai-coaching">
+                {aiError && (
+                  <p className="error" role="alert">
+                    {aiError}
+                  </p>
+                )}
+                {aiConsent ? (
+                  <div className="button-row">
+                    <button type="button" onClick={() => void requestAiCoaching(submittedResponse)}>
+                      Get provisional AI coaching
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <p className="small muted">
+                      Turn on session AI coaching above, or click below to consent and check this response:
+                    </p>
+                    <div className="button-row">
+                      <button type="button" onClick={() => void requestAiCoaching(submittedResponse)}>
+                        Consent &amp; get AI coaching
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+            {canOfferAiCoaching && !aiLoading && !aiCoaching && aiStatus && !aiStatus.available && aiStatus.reason && (
+              <p className="tiny muted">{aiStatus.reason}</p>
+            )}
             <div className="button-row">
               {nextCheck && (
                 <button type="button" className="primary" onClick={() => onSelectTask(nextCheck.id)}>
