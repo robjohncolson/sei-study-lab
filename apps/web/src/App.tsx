@@ -533,7 +533,7 @@ export function App() {
           hosted={hosted}
         />
       )}
-      {view === 'flashcards' && <Flashcards />}
+      {view === 'flashcards' && <Flashcards objectives={catalog.objectives} />}
       {view === 'evidence' && (
         <>
           <PageHeading

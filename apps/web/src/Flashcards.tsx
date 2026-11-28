@@ -15,10 +15,18 @@ import {
   type FlashcardAppealResult,
   type FlashcardAppealTurn,
 } from '../../../packages/shared/src/flashcard-grade';
+import {
+  levelForObjectiveXp,
+  SCHEDULER_READINESS_THRESHOLDS,
+  xpForRating,
+  type FlashcardStatsResponse,
+  type ObjectiveLevelProgress,
+} from '../../../packages/shared/src/flashcard-stats';
 import { api, download } from './api';
 import { PageHeading } from './App';
 import { useDraftNavigation } from './DraftNavigation';
 import { flashcardTime } from './flashcard-time';
+import type { Catalog } from './types';
 import {
   archiveFlashcardDraft,
   draftMatchesCard,
@@ -61,6 +69,117 @@ function conflict(error: unknown): boolean {
 }
 function previewKey(draft: FlashcardDraft): string {
   return JSON.stringify([draft.id, draft.cardFingerprint, draft.response]);
+}
+/** Session-only motivation counters. Never used as evidence, schedule state, or a score. */
+type SessionLevelUp = { code: string; label: string; level: number };
+type SessionStats = {
+  cardsDone: number;
+  accurateCount: number;
+  sessionXp: number;
+  levelUps: SessionLevelUp[];
+  summaryOpen: boolean;
+};
+const sessionStatsKey = 'sei.flashcard-session-stats.v1';
+function emptySessionStats(): SessionStats {
+  return { cardsDone: 0, accurateCount: 0, sessionXp: 0, levelUps: [], summaryOpen: false };
+}
+function readSessionStats(): SessionStats {
+  try {
+    const raw = sessionStorage.getItem(sessionStatsKey);
+    if (!raw) return emptySessionStats();
+    const value = JSON.parse(raw) as Partial<SessionStats> | null;
+    if (!value || typeof value !== 'object') return emptySessionStats();
+    const count = (input: unknown, max: number) =>
+      typeof input === 'number' && Number.isInteger(input) && input >= 0 && input <= max ? input : 0;
+    const levelUps = Array.isArray(value.levelUps)
+      ? value.levelUps
+          .filter(
+            (entry): entry is SessionLevelUp =>
+              !!entry &&
+              typeof entry.code === 'string' &&
+              /^\d{4}$/u.test(entry.code) &&
+              typeof entry.label === 'string' &&
+              entry.label.length <= 60 &&
+              typeof entry.level === 'number' &&
+              Number.isInteger(entry.level) &&
+              entry.level >= 0 &&
+              entry.level <= 5,
+          )
+          .slice(0, 50)
+      : [];
+    const cardsDone = count(value.cardsDone, 1_000_000);
+    return {
+      cardsDone,
+      accurateCount: Math.min(cardsDone, count(value.accurateCount, 1_000_000)),
+      sessionXp: count(value.sessionXp, 1_000_000_000),
+      levelUps,
+      summaryOpen: value.summaryOpen === true,
+    };
+  } catch {
+    return emptySessionStats();
+  }
+}
+function writeSessionStats(value: SessionStats): void {
+  try {
+    sessionStorage.setItem(sessionStatsKey, JSON.stringify(value));
+  } catch {
+    /* Session stats are a display nicety; losing them changes nothing saved in review history. */
+  }
+}
+function objectiveLevelMap(stats: FlashcardStatsResponse | null): Map<string, number> {
+  const levels = new Map<string, number>();
+  for (const objective of stats?.gamification.objectiveLevels ?? []) levels.set(objective.code, objective.level);
+  return levels;
+}
+function detectLevelUps(before: ReadonlyMap<string, number>, after: FlashcardStatsResponse | null): SessionLevelUp[] {
+  if (!after || before.size === 0) return [];
+  const raised: SessionLevelUp[] = [];
+  for (const objective of after.gamification.objectiveLevels) {
+    const prior = before.get(objective.code);
+    if (prior !== undefined && objective.level > prior) {
+      raised.push({ code: objective.code, label: objective.label, level: objective.level });
+    }
+  }
+  return raised;
+}
+function mergeLevelUps(existing: readonly SessionLevelUp[], raised: readonly SessionLevelUp[]): SessionLevelUp[] {
+  const merged = new Map(existing.map(entry => [entry.code, entry]));
+  for (const entry of raised) {
+    const prior = merged.get(entry.code);
+    if (!prior || entry.level > prior.level) merged.set(entry.code, entry);
+  }
+  return [...merged.values()].sort((left, right) => left.code.localeCompare(right.code)).slice(0, 50);
+}
+function objectiveLevelPercent(objective: FlashcardStatsResponse['gamification']['objectiveLevels'][number]): number {
+  if (!objective.xpForNextLevel || objective.xpForNextLevel <= 0) return 100;
+  return Math.max(0, Math.min(100, Math.round((objective.xpIntoLevel / objective.xpForNextLevel) * 100)));
+}
+function shortObjectiveTitle(title: string, code: string): string {
+  const text = title.trim();
+  if (!text || text === `Objective ${code}`) return `Objective ${code}`;
+  return text.length > 76 ? `${text.slice(0, 75)}…` : text;
+}
+/**
+ * The stats response already includes catalog objectives, but the prop keeps the
+ * panel complete if a hosted catalog is ahead of the stats endpoint's snapshot.
+ */
+function withObjectiveFallbacks(
+  levels: readonly ObjectiveLevelProgress[],
+  objectives: Catalog['objectives'],
+): ObjectiveLevelProgress[] {
+  const byCode = new Map(levels.map(level => [level.code, level]));
+  for (const objective of objectives) {
+    const match = /^objective::(\d{4})$/u.exec(objective.id);
+    if (!match || byCode.has(match[1])) continue;
+    byCode.set(match[1], {
+      code: match[1],
+      objectiveId: objective.id,
+      title: objective.text,
+      xp: 0,
+      ...levelForObjectiveXp(0),
+    });
+  }
+  return [...byCode.values()].sort((left, right) => left.code.localeCompare(right.code));
 }
 const appealStarterChips = ['Why wasn\u2019t this marked correct?', 'My wording captures the same rule'] as const;
 const appealMaxUserTurns = Math.floor(FLASHCARD_APPEAL_MAX_HISTORY_MESSAGES / 2);
@@ -309,7 +428,7 @@ function ShortcutLegend({ start = false }: { start?: boolean }) {
   );
 }
 
-export function Flashcards() {
+export function Flashcards({ objectives = [] }: { objectives?: Catalog['objectives'] }) {
   const navigation = useDraftNavigation();
   const [queue, setQueue] = useState<NativeQueue | null>(null);
   const [file, setFile] = useState<FlashcardDraftFile>(emptyFile);
@@ -342,6 +461,12 @@ export function Flashcards() {
   const [appealOpen, setAppealOpen] = useState(false);
   const [appealInput, setAppealInput] = useState('');
   const [appealError, setAppealError] = useState('');
+  const [stats, setStats] = useState<FlashcardStatsResponse | null>(null);
+  const [sessionStats, setSessionStats] = useState<SessionStats>(readSessionStats);
+  const [receiptXp, setReceiptXp] = useState<number | null>(null);
+  const [receiptLevelUps, setReceiptLevelUps] = useState<SessionLevelUp[]>([]);
+
+  const statsRef = useRef<FlashcardStatsResponse | null>(null);
 
   const store = useRef<FlashcardDraftStorage | null>(null);
   const latest = useRef(file);
@@ -375,6 +500,36 @@ export function Flashcards() {
     }
   }, []);
 
+  const updateSessionStats = useCallback((update: (value: SessionStats) => SessionStats) => {
+    setSessionStats(value => {
+      const next = update(value);
+      writeSessionStats(next);
+      return next;
+    });
+  }, []);
+
+  const loadStats = useCallback(async (): Promise<FlashcardStatsResponse | null> => {
+    // Motivation and benchmark-readiness data are optional display state. A stats
+    // failure must never block the due queue or raise an alert during initialization recovery.
+    try {
+      const value = await api<FlashcardStatsResponse>('/native-flashcards/stats');
+      if (
+        !value ||
+        typeof value.gamification?.totalXp !== 'number' ||
+        !Array.isArray(value.gamification.objectiveLevels) ||
+        !value.schedulerData ||
+        !Array.isArray(value.schedulerData.readiness?.checks)
+      ) {
+        return null;
+      }
+      statsRef.current = value;
+      if (mounted.current) setStats(value);
+      return value;
+    } catch {
+      return null;
+    }
+  }, []);
+
   const refresh = useCallback(async (): Promise<NativeQueue> => {
     // Entering this workspace deliberately enrolls new cards through the protected
     // command. Share the request across concurrent refreshes; a failed/lost
@@ -386,14 +541,14 @@ export function Flashcards() {
       });
     }
     await initialization.current;
-    const result = await api<NativeQueue>('/native-flashcards');
+    const [result] = await Promise.all([api<NativeQueue>('/native-flashcards'), loadStats()]);
     if (mounted.current) {
       setQueue(result);
       setLastDue(result.summary?.due ?? result.queue.length);
       setQueueError('');
     }
     return result;
-  }, []);
+  }, [loadStats]);
 
   useEffect(() => {
     mounted.current = true;
@@ -594,6 +749,8 @@ export function Flashcards() {
     const next = freshFlashcardDraft(item, crypto.randomUUID(), new Date().toISOString(), !document.hidden);
     if (save({ ...latest.current, active: next })) {
       setTick(Date.now());
+      setReceiptXp(null);
+      setReceiptLevelUps([]);
       setError('');
       setStatus('Front shown. Type what you remember, then check.');
       holdShortcuts();
@@ -638,6 +795,8 @@ export function Flashcards() {
     if (inFlight.current) return null;
     const draft = latest.current.active;
     if (!draft || draft.pending?.request.clientEventId !== pending.request.clientEventId) return null;
+    // Snapshot before this review so a later stats refresh can detect objective level-ups.
+    const priorLevels = objectiveLevelMap(statsRef.current);
     // Retry always uses these frozen bytes, including the original client time.
     if (!save(latest.current)) return null;
     inFlight.current = true;
@@ -684,6 +843,15 @@ export function Flashcards() {
             } catch {
               /* Momentum is a session-only display; losing it changes nothing saved. */
             }
+            const xp = xpForRating(pending.request.rating);
+            setReceiptXp(xp);
+            setReceiptLevelUps([]);
+            updateSessionStats(value => ({
+              ...value,
+              cardsDone: value.cardsDone + 1,
+              accurateCount: value.accurateCount + (pending.request.rating >= 3 ? 1 : 0),
+              sessionXp: value.sessionXp + xp,
+            }));
           }
           if (!options.batch) {
             setStatus(
@@ -696,6 +864,16 @@ export function Flashcards() {
       }
       const refreshed = await refresh();
       if (mounted.current) {
+        if (accepted && pending.kind === 'review' && !options.batch) {
+          const levelUps = detectLevelUps(priorLevels, statsRef.current);
+          if (levelUps.length > 0) {
+            setReceiptLevelUps(levelUps);
+            updateSessionStats(value => ({ ...value, levelUps: mergeLevelUps(value.levelUps, levelUps) }));
+          }
+          if (refreshed.queue.length === 0) {
+            updateSessionStats(value => ({ ...value, summaryOpen: true }));
+          }
+        }
         holdShortcuts();
         if (!options.batch) requestAnimationFrame(() => queueHeading.current?.focus());
         if (accepted && pending.kind === 'review' && !options.batch) scheduleAdvance(refreshed);
@@ -944,6 +1122,18 @@ export function Flashcards() {
     }
   };
 
+  const startFreshSession = () => {
+    updateSessionStats(emptySessionStats);
+    momentumRef.current = 0;
+    setMomentum(0);
+    try {
+      sessionStorage.removeItem(momentumKey);
+    } catch {
+      /* Momentum is a session-only display. */
+    }
+    setStatus('Started a fresh session. Saved reviews and total XP are unchanged.');
+  };
+
   const checkAnswer = async (dontKnow = false) => {
     const draft = latest.current.active;
     if (!draft || draft.revealedAt || draft.pending || held) return;
@@ -1091,6 +1281,12 @@ export function Flashcards() {
   const appealing = !!view && appealingId === view.id;
   const appeal = view?.appeal && view.appeal.turns.length > 0 ? view.appeal : null;
   const atAppealLimit = userAppealTurns(appeal?.turns ?? []) >= appealMaxUserTurns;
+  const streakDays = stats?.gamification.currentStreakDays ?? 0;
+  const totalXp = stats?.gamification.totalXp ?? 0;
+  const objectiveLevels = stats ? withObjectiveFallbacks(stats.gamification.objectiveLevels, objectives) : [];
+  const sessionAccuracy =
+    sessionStats.cardsDone > 0 ? Math.round((sessionStats.accurateCount / sessionStats.cardsDone) * 100) : 0;
+  const scheduler = stats?.schedulerData ?? null;
 
   const aiStrip = (
     <section className="fc-ai-strip" aria-label="AI checking">
@@ -1165,6 +1361,25 @@ export function Flashcards() {
               ))}
             </span>
           </span>
+          {stats && (
+            <div className="fc-hud-stats">
+              <span
+                className="fc-stat-chip"
+                title="Consecutive America/New_York days with at least one saved recall review. Motivation only, not mastery or an exam score."
+              >
+                Streak: {streakDays} {streakDays === 1 ? 'day' : 'days'}
+              </span>
+              <span
+                className="fc-stat-chip"
+                title="Recall-practice XP earned in this browser session. It is not an MTEL score or learning evidence."
+              >
+                +{sessionStats.sessionXp} XP
+              </span>
+              <span className="fc-stat-chip fc-stat-quiet" title="Total recall-practice XP in your saved review history.">
+                {totalXp} XP total
+              </span>
+            </div>
+          )}
           <label className="fc-toggle">
             <input
               type="checkbox"
@@ -1174,6 +1389,15 @@ export function Flashcards() {
             />
             Auto-advance
           </label>
+          {!focus && sessionStats.cardsDone > 0 && (
+            <button
+              type="button"
+              className="text-button fc-end-session"
+              onClick={() => updateSessionStats(value => ({ ...value, summaryOpen: true }))}
+            >
+              End session
+            </button>
+          )}
         </div>
         {!focus && queue?.summary && (
           <ul className="fc-deck-pills" aria-label="Deck status">
@@ -1271,6 +1495,16 @@ export function Flashcards() {
               <br />
               Receipt: {receipt.eventId}
             </p>
+            {receiptXp !== null && (
+              <p className="fc-receipt-xp">
+                <strong>+{receiptXp} XP</strong> <span className="tiny muted">recall practice only, not exam credit</span>
+              </p>
+            )}
+            {receiptLevelUps.map(levelUp => (
+              <p className="fc-receipt-levelup" key={`${levelUp.code}-${levelUp.level}`}>
+                Obj. {levelUp.code} reached Level {levelUp.level} · {levelUp.label}
+              </p>
+            ))}
           </div>
         </section>
       )}
@@ -1762,6 +1996,179 @@ export function Flashcards() {
             {queue.queue.length > 0 && <ShortcutLegend start />}
           </div>
         </section>
+      )}
+
+      {queue && !view && sessionStats.summaryOpen && sessionStats.cardsDone > 0 && (
+        <section className="fc-session-summary" aria-label="Session summary">
+          <div className="fc-summary-head">
+            <div>
+              <p className="eyebrow">THIS SESSION</p>
+              <h2>Session summary</h2>
+            </div>
+            <button
+              type="button"
+              className="text-button"
+              onClick={() => updateSessionStats(value => ({ ...value, summaryOpen: false }))}
+            >
+              Close
+            </button>
+          </div>
+          <dl className="fc-summary-grid">
+            <div>
+              <dt>Cards done</dt>
+              <dd>{sessionStats.cardsDone}</dd>
+            </div>
+            <div>
+              <dt>Accuracy</dt>
+              <dd>{sessionAccuracy}%</dd>
+            </div>
+            <div>
+              <dt>Session XP</dt>
+              <dd>{sessionStats.sessionXp} XP</dd>
+            </div>
+            <div>
+              <dt>Daily streak</dt>
+              <dd>
+                {streakDays} {streakDays === 1 ? 'day' : 'days'}
+              </dd>
+            </div>
+          </dl>
+          {sessionStats.levelUps.length > 0 && (
+            <div className="fc-summary-levelups">
+              <h3>Objective level-ups</h3>
+              <ul>
+                {sessionStats.levelUps.map(levelUp => (
+                  <li key={`${levelUp.code}-${levelUp.level}`}>
+                    Obj. {levelUp.code} reached Level {levelUp.level} · {levelUp.label}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <p className="tiny muted">
+            Recall-practice motivation counters only. They are not MTEL scores, pass predictions, or formal learning evidence.
+          </p>
+          <div className="button-row">
+            <button type="button" onClick={startFreshSession}>
+              Start fresh session
+            </button>
+            {queue.queue.length > 0 && (
+              <button
+                type="button"
+                className="text-button"
+                onClick={() => {
+                  updateSessionStats(value => ({ ...value, summaryOpen: false }));
+                  requestAnimationFrame(() => queueHeading.current?.focus());
+                }}
+              >
+                Continue reviewing
+              </button>
+            )}
+          </div>
+        </section>
+      )}
+
+      {queue && !view && (
+        <section className="fc-scheduler-panel" aria-label="Scheduler data">
+          <div className="fc-summary-head">
+            <div>
+              <p className="eyebrow">SCHEDULER READINESS</p>
+              <h2>Scheduler data</h2>
+            </div>
+            {scheduler && (
+              <span className="badge" data-status={scheduler.readiness.status}>
+                {scheduler.readiness.status === 'ready' ? 'ready for benchmark' : 'collecting'}
+              </span>
+            )}
+          </div>
+          <p className="small muted">
+            FSRS-6 active · {scheduler?.readiness.ready ? 'benchmark data ready' : 'collecting benchmark data'}
+          </p>
+          {scheduler ? (
+            <>
+              <div className="fc-scheduler-grid">
+                <div>
+                  <span>Total reviews</span>
+                  <strong>{scheduler.totalReviews}</strong>
+                </div>
+                <div>
+                  <span>Reviews / card</span>
+                  <strong>{scheduler.meanReviewsPerCard}</strong>
+                  <small>
+                    {scheduler.cardsWithMinReviews}/{scheduler.totalCatalogCards} cards with ≥{' '}
+                    {SCHEDULER_READINESS_THRESHOLDS.minReviewsPerCardForDepth} reviews
+                  </small>
+                </div>
+                <div>
+                  <span>Days of history</span>
+                  <strong>{scheduler.daysOfHistory}</strong>
+                  <small>{scheduler.activeReviewDays} active study days</small>
+                </div>
+                <div>
+                  <span>Appealed reviews</span>
+                  <strong>{scheduler.appealedReviews}</strong>
+                  <small>{scheduler.appealChangedReviews} changed after appeal</small>
+                </div>
+              </div>
+              <p className="fc-scheduler-readiness" data-status={scheduler.readiness.status}>
+                {scheduler.readiness.message}
+              </p>
+              <details className="fc-scheduler-checks">
+                <summary>Threshold checks ({scheduler.readiness.checks.filter(check => check.met).length}/{scheduler.readiness.checks.length} met)</summary>
+                <ul>
+                  {scheduler.readiness.checks.map(check => (
+                    <li key={check.key} className={check.met ? 'is-met' : ''}>
+                      <span>{check.met ? '✓' : '○'} {check.label}</span>
+                      <strong>
+                        {check.current} / {check.target}
+                      </strong>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            </>
+          ) : (
+            <p className="small muted">Scheduler data is unavailable right now. Your due cards are unaffected.</p>
+          )}
+        </section>
+      )}
+
+      {queue && !view && stats && objectiveLevels.length > 0 && (
+        <details className="fc-objective-levels">
+          <summary>MTEL objective levels</summary>
+          <p className="tiny muted">
+            Recall-practice XP by objective tag. These levels are motivation only—not exam mastery, a pass prediction, or learning evidence.
+          </p>
+          <ul>
+            {objectiveLevels.map(objective => (
+              <li key={objective.code}>
+                <div className="fc-objective-line">
+                  <span className="fc-objective-code">Obj. {objective.code}</span>
+                  <span className="fc-objective-title">{shortObjectiveTitle(objective.title, objective.code)}</span>
+                  <span className="fc-objective-tier" data-level={objective.level}>
+                    Level {objective.level} · {objective.label}
+                  </span>
+                </div>
+                <div
+                  className="fc-objective-bar"
+                  role="progressbar"
+                  aria-label={`Objective ${objective.code} recall-practice XP`}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={objectiveLevelPercent(objective)}
+                >
+                  <span style={{ width: `${objectiveLevelPercent(objective)}%` }} />
+                </div>
+                <span className="fc-objective-xp">
+                  {objective.xp} XP
+                  {objective.nextLevelXp !== null
+                    ? ` · ${objective.xpIntoLevel}/${objective.xpForNextLevel} into Level ${objective.level}`
+                    : ' · top tier'}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
 
       {queue && queue.held.length > 0 && !focus && (

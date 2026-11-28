@@ -3373,6 +3373,295 @@ footer span {
   margin: 0.6rem 0 0;
 }
 
+/* Gamification HUD, session summary, objective levels & scheduler readiness */
+.fc-hud-stats {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.fc-stat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.62rem;
+  border-radius: 999px;
+  border: 1px solid var(--sage-border);
+  background: var(--sage-bg);
+  color: var(--sage-ink, var(--spruce));
+  font-size: 0.74rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.fc-stat-quiet {
+  background: var(--paper-subtle);
+  border-color: var(--line);
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.fc-end-session {
+  font-size: 0.76rem;
+  margin-left: auto;
+}
+
+.fc-session-summary,
+.fc-scheduler-panel {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 1.1rem 1.2rem;
+  margin-bottom: 1rem;
+  min-width: 0;
+}
+
+.fc-summary-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+}
+
+.fc-summary-head h2 {
+  margin: 0.1rem 0 0;
+  font-size: 1.05rem;
+}
+
+.fc-summary-head .eyebrow {
+  margin: 0;
+  font-size: 0.62rem;
+}
+
+.fc-summary-grid,
+.fc-scheduler-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.7rem;
+  margin: 0.9rem 0 0;
+}
+
+.fc-summary-grid div,
+.fc-scheduler-grid div {
+  min-width: 0;
+  background: var(--paper-subtle);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.55rem 0.7rem;
+}
+
+.fc-summary-grid dt,
+.fc-scheduler-grid span {
+  display: block;
+  margin-bottom: 0.2rem;
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.fc-summary-grid dd,
+.fc-scheduler-grid strong {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.18rem;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.fc-scheduler-grid small {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.68rem;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.fc-summary-levelups {
+  margin-top: 0.85rem;
+}
+
+.fc-summary-levelups h3 {
+  margin: 0 0 0.3rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.fc-summary-levelups ul {
+  margin: 0;
+  padding-left: 1.05rem;
+  font-size: 0.8rem;
+}
+
+.fc-session-summary > .tiny {
+  margin: 0.85rem 0 0;
+}
+
+.fc-session-summary .button-row {
+  margin: 0.8rem 0 0;
+}
+
+.fc-scheduler-readiness {
+  margin: 0.9rem 0 0;
+  padding: 0.55rem 0.7rem;
+  border-left: 3px solid var(--emerald);
+  border-radius: 6px;
+  background: var(--sage-bg);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--body);
+  overflow-wrap: anywhere;
+}
+
+.fc-scheduler-readiness[data-status='ready'] {
+  border-left-color: var(--spruce);
+}
+
+.fc-scheduler-checks {
+  margin-top: 0.75rem;
+}
+
+.fc-scheduler-checks summary {
+  font-size: 0.78rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.fc-scheduler-checks ul {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.fc-scheduler-checks li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.fc-scheduler-checks li.is-met {
+  color: var(--spruce);
+}
+
+.fc-scheduler-checks li strong {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.fc-objective-levels {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 0.9rem 1.1rem;
+  margin-bottom: 1rem;
+  min-width: 0;
+}
+
+.fc-objective-levels > summary {
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fc-objective-levels > .tiny {
+  margin: 0.5rem 0 0.7rem;
+}
+
+.fc-objective-levels ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.fc-objective-levels li {
+  min-width: 0;
+}
+
+.fc-objective-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.6rem;
+  min-width: 0;
+}
+
+.fc-objective-code {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--spruce);
+}
+
+.fc-objective-title {
+  flex: 1 1 12rem;
+  min-width: 0;
+  font-size: 0.8rem;
+  color: var(--body);
+  overflow-wrap: anywhere;
+}
+
+.fc-objective-tier {
+  padding: 0.12rem 0.5rem;
+  border: 1px solid var(--sage-border);
+  border-radius: 999px;
+  background: var(--sage-bg);
+  color: var(--sage-ink, var(--spruce));
+  font-size: 0.68rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.fc-objective-bar {
+  height: 0.4rem;
+  margin: 0.35rem 0 0.2rem;
+  border-radius: 999px;
+  background: #e5ece8;
+  overflow: hidden;
+}
+
+.fc-objective-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--emerald);
+}
+
+.fc-objective-xp {
+  font-size: 0.68rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.fc-receipt-xp {
+  margin: 0.4rem 0 0;
+  font-size: 0.8rem;
+  color: var(--spruce);
+}
+
+.fc-receipt-levelup {
+  margin: 0.3rem 0 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--sage-ink, var(--spruce));
+}
+
 /* Tactile 4-Button Rating Bar */
 .fc-ratings-group {
   margin-top: 1rem;
@@ -4677,6 +4966,27 @@ button.primary .fc-kbd {
   .fc-hud-main {
     flex-wrap: wrap;
     gap: 0.5rem 0.65rem;
+  }
+
+  .fc-hud-stats {
+    width: 100%;
+  }
+
+  .fc-end-session {
+    margin-left: 0;
+  }
+
+  .fc-summary-grid,
+  .fc-scheduler-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fc-objective-title {
+    flex-basis: 100%;
+  }
+
+  .fc-objective-tier {
+    white-space: normal;
   }
 
   .fc-card {

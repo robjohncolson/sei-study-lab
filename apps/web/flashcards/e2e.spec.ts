@@ -679,3 +679,108 @@ test('an upheld appeal keeps the original rating and logs the upheld outcome', a
   });
   await expect(page.getByText('Review saved. This schedules the card only; it creates no learning evidence.', { exact: true })).toBeVisible();
 });
+
+test('reviewing a card updates HUD XP and streak, and End session summarizes the session', async ({ page }) => {
+  await openDeck(page);
+  await page.getByRole('button', { name: 'Review next card', exact: true }).click();
+  await page.getByLabel('Your recall', { exact: true }).fill('A session summary recall.');
+  await page.getByRole('button', { name: 'Check answer', exact: true }).click();
+  await page.getByRole('button', { name: 'Good', exact: true }).click();
+  await expect(page.getByText('Review saved. This schedules the card only; it creates no learning evidence.', { exact: true })).toBeVisible();
+
+  // The receipt and HUD both surface the calm +XP metadata; the live stats route drives the streak.
+  await expect(page.getByText('+15 XP', { exact: true }).first()).toBeVisible();
+  await expect(page.getByText(/^Streak: \d+ days?$/)).toBeVisible();
+  await expect(page.getByText(/^\d+ XP total$/)).toBeVisible();
+
+  await page.getByRole('button', { name: 'End session', exact: true }).click();
+  const summary = page.getByRole('region', { name: 'Session summary' });
+  await expect(summary).toBeVisible();
+  await expect(summary).toContainText('Cards done');
+  await expect(summary).toContainText('100%');
+  await expect(summary).toContainText('15 XP');
+  await expect(summary).toContainText('Daily streak');
+  await expect(summary.getByRole('button', { name: 'Start fresh session', exact: true })).toBeVisible();
+  await expect(summary.getByRole('button', { name: 'Continue reviewing', exact: true })).toBeVisible();
+});
+
+function readyStats() {
+  return {
+    serverNow: new Date().toISOString(),
+    gamification: {
+      totalXp: 640,
+      reviewedToday: 4,
+      currentStreakDays: 9,
+      longestStreakDays: 12,
+      activeDays: 18,
+      objectiveLevels: [
+        {
+          code: '0001', objectiveId: 'objective::0001', title: 'Foundations of sheltered instruction',
+          xp: 140, level: 3, label: 'Steady', nextLevelXp: 220, xpIntoLevel: 20, xpForNextLevel: 100,
+        },
+      ],
+    },
+    schedulerData: {
+      activeScheduler: 'FSRS-6', totalReviews: 420, uniqueCardsReviewed: 38, totalCatalogCards: 38,
+      meanReviewsPerCard: 11.1, medianReviewsPerCard: 10, cardsWithMinReviews: 38,
+      daysOfHistory: 45, activeReviewDays: 21, firstReviewAt: null, latestReviewAt: null,
+      appealedReviews: 6, appealChangedReviews: 3, reviewsWithFullHistory: 400,
+      readiness: {
+        ready: true, status: 'ready',
+        message: 'Enough review history for a fair offline RWKV-style vs FSRS-6 benchmark comparison. FSRS-6 remains the active scheduler; this is a data-readiness check, not a score or exam prediction.',
+        checks: [
+          { key: 'totalReviews', label: 'Total reviews', current: 420, target: 400, met: true },
+          { key: 'meanReviewsPerCard', label: 'Mean reviews per reviewed card', current: 11.1, target: 5, met: true },
+          { key: 'cardsWithDepth', label: 'Cards with at least 4 reviews', current: 38, target: 25, met: true },
+          { key: 'daysOfHistory', label: 'Calendar days of history', current: 45, target: 30, met: true },
+          { key: 'activeReviewDays', label: 'Active study days', current: 21, target: 14, met: true },
+        ],
+      },
+    },
+  };
+}
+
+test('Scheduler data shows the live collecting metrics and readiness message', async ({ page }) => {
+  await openDeck(page);
+  const panel = page.getByRole('region', { name: 'Scheduler data' });
+  await expect(panel).toBeVisible();
+  await expect(panel.getByText('FSRS-6 active', { exact: false })).toBeVisible();
+  await expect(panel.getByText('Total reviews', { exact: true })).toBeVisible();
+  await expect(panel.getByText('Reviews / card', { exact: true })).toBeVisible();
+  await expect(panel.getByText('Days of history', { exact: true })).toBeVisible();
+  await expect(panel.getByText(/cards with ≥ 4 reviews/)).toBeVisible();
+  await expect(panel.getByText(/Collecting benchmark data:/)).toBeVisible();
+  await expect(panel.getByText(/collecting/, { exact: false }).first()).toBeVisible();
+});
+
+test('Scheduler data renders a mocked ready benchmark state', async ({ page }) => {
+  await page.route('**/api/native-flashcards/stats', route => route.fulfill({ json: readyStats() }));
+  await openDeck(page);
+  const panel = page.getByRole('region', { name: 'Scheduler data' });
+  await expect(panel).toBeVisible();
+  await expect(panel.getByText('ready for benchmark', { exact: true })).toBeVisible();
+  await expect(panel.getByText('420', { exact: true })).toBeVisible();
+  await expect(panel.getByText('11.1', { exact: true })).toBeVisible();
+  await expect(panel.getByText('45', { exact: true })).toBeVisible();
+  await expect(panel.getByText(/Enough review history for a fair offline RWKV-style vs FSRS-6 benchmark comparison/)).toBeVisible();
+  await page.getByText(/Threshold checks \(5\/5 met\)/, { exact: false }).click();
+  await expect(panel.getByText('420 / 400', { exact: true })).toBeVisible();
+});
+
+test('mobile layout keeps gamification and scheduler panels within the viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openDeck(page);
+  await expect(page.getByRole('region', { name: 'Scheduler data' })).toBeVisible();
+  await page.getByText('MTEL objective levels', { exact: true }).click();
+  await expect(page.getByText('Obj. 0001', { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  await page.getByRole('button', { name: 'Review next card', exact: true }).click();
+  await page.getByLabel('Your recall', { exact: true }).fill('A narrow viewport recall.');
+  await page.getByRole('button', { name: 'Check answer', exact: true }).click();
+  await page.getByRole('button', { name: 'Good', exact: true }).click();
+  await expect(page.getByText('Review saved. This schedules the card only; it creates no learning evidence.', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'End session', exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Session summary' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
