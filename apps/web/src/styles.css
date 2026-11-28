@@ -3183,6 +3183,196 @@ footer span {
   gap: 0.65rem;
 }
 
+/* Appeal / ask why */
+.fc-appeal {
+  margin-top: 0.7rem;
+}
+
+.fc-appeal-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--amber-border);
+  background: var(--amber-bg);
+  color: var(--amber-ink);
+  box-shadow: none;
+}
+
+.fc-appeal-panel {
+  margin-top: 0.25rem;
+  padding: 0.95rem 1rem;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--spruce);
+  border-radius: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.fc-appeal-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+}
+
+.fc-appeal-head h4 {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.fc-appeal-panel > .tiny {
+  margin: 0.4rem 0 0.7rem;
+}
+
+.fc-appeal-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.2rem 0 0.75rem;
+}
+
+.fc-appeal-chip {
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 0.38rem 0.72rem;
+  border-radius: 999px;
+  background: var(--paper-subtle);
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  text-align: left;
+  justify-content: flex-start;
+  box-shadow: none;
+  line-height: 1.35;
+}
+
+.fc-appeal-chip:hover:not(:disabled) {
+  background: var(--sage-bg);
+  border-color: var(--emerald);
+  color: var(--sage-ink);
+}
+
+.fc-appeal-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 300px;
+  overflow-y: auto;
+  margin: 0.5rem 0 0.75rem;
+  padding-right: 0.15rem;
+}
+
+.fc-appeal-msg {
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--paper-subtle);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.fc-appeal-msg p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.fc-appeal-user {
+  background: var(--sage-bg);
+  border-color: var(--sage-border);
+  align-self: flex-end;
+  max-width: 92%;
+}
+
+.fc-appeal-assistant {
+  border-left: 3px solid var(--spruce);
+}
+
+.fc-appeal-role {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.2rem;
+}
+
+.fc-appeal-user .fc-appeal-role {
+  color: var(--sage-ink);
+}
+
+.fc-appeal-assistant .fc-appeal-role {
+  color: var(--spruce);
+}
+
+.fc-appeal-ruling {
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--emerald);
+  background: var(--paper-subtle);
+  border-radius: 8px;
+  padding: 0.6rem 0.8rem;
+  margin: 0 0 0.8rem;
+}
+
+.fc-appeal-ruling[data-decision='change'] {
+  background: var(--sage-bg);
+  border-color: var(--sage-border);
+  border-left-color: var(--emerald);
+}
+
+.fc-appeal-ruling strong {
+  font-size: 0.86rem;
+  color: var(--ink);
+}
+
+.fc-appeal-ruling p {
+  margin: 0.25rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--body);
+  overflow-wrap: anywhere;
+}
+
+.fc-appeal-form {
+  margin-top: 0.35rem;
+}
+
+.fc-appeal-form label {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-bottom: 0.3rem;
+}
+
+.fc-appeal-form textarea {
+  min-height: 60px;
+  font-size: 0.88rem;
+  margin: 0;
+}
+
+.fc-appeal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+}
+
+.fc-appeal-form .error {
+  margin: 0.6rem 0 0;
+}
+
 /* Tactile 4-Button Rating Bar */
 .fc-ratings-group {
   margin-top: 1rem;
@@ -4495,6 +4685,18 @@ button.primary .fc-kbd {
 
   .fc-reveal {
     padding: 0.95rem 0.9rem;
+  }
+
+  .fc-appeal-panel {
+    padding: 0.8rem 0.85rem;
+  }
+
+  .fc-appeal-user {
+    max-width: 100%;
+  }
+
+  .fc-appeal-actions button {
+    flex: 1 1 auto;
   }
 
   .fc-ready {

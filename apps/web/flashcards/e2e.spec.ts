@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { NativeReviewSchema, type NativeQueueResponse, type NativeReceipt, type NativeReviewInput } from '../../../packages/shared/src/native-fsrs';
+import { FLASHCARD_APPEAL_PRIVACY_NOTICE } from '../../../packages/shared/src/flashcard-grade';
 
 const exactRecall = '  Espa\u00f1ol \ud83c\udf31\n\tkeep  spacing e\u0301  ';
 async function openDeck(page: Page) {
@@ -537,4 +538,144 @@ test('batch keep schedule sequentially acknowledges updated cards with per-card 
   expect(controlCalls.map(call => call.action)).toEqual(['keep', 'keep']);
   expect(new Set(controlCalls.map(call => call.clientEventId)).size).toBe(2);
   await expect(page.getByText('Kept 2 of 2 updated cards · per-card receipts', { exact: true })).toBeVisible();
+});
+
+type AppealInput = {
+  cardId: string;
+  cardFingerprint: string;
+  response: string;
+  originalCloseness: 'correct' | 'close' | 'incorrect';
+  originalExplanation: string | null;
+  currentCloseness: 'correct' | 'close' | 'incorrect';
+  history: Array<{ role: 'user' | 'assistant'; content: string }>;
+  message: string;
+  consent: true;
+};
+
+test('appealing a close AI verdict updates the saved FSRS rating, survives reload, and logs the original verdict', async ({ page }) => {
+  await mockCardCheck(page, { closeness: 'close' });
+  const appeals: AppealInput[] = [];
+  await page.route('**/api/flashcard-grade/appeal', async route => {
+    const body = route.request().postDataJSON() as AppealInput;
+    appeals.push(body);
+    expect(route.request().headers()['x-csrf-token']).toBeTruthy();
+    await route.fulfill({ json: {
+      reply: 'Your wording names the same rule, so I will mark this correct.',
+      decision: 'change',
+      closeness: 'correct',
+      reason: 'The recall names the required rule in different words.',
+      model: 'deepseek-flash',
+      remainingFlashcardRequestsToday: 49,
+      warning: 'Unofficial AI appeal review. It is not an MTEL score and does not count as evidence.',
+    } });
+  });
+  const response = 'A different wording that captures the same rule.';
+  const item = await startCheck(page, response);
+  await page.getByRole('button', { name: 'Check answer', exact: true }).click();
+  await expect(page.getByText('Rating to save: Hard', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Appeal / ask why', exact: true }).click();
+  await expect(page.getByText(FLASHCARD_APPEAL_PRIVACY_NOTICE, { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'My wording captures the same rule', exact: true }).click();
+  const appealMessage = page.getByLabel('Your question or appeal', { exact: true });
+  await expect(appealMessage).toHaveValue('My wording captures the same rule');
+  await appealMessage.press('Control+Enter');
+  await expect(page.getByText(/^Updated to (Good|Easy) \(from Hard\)$/)).toBeVisible();
+  await expect(page.getByText('The recall names the required rule in different words.', { exact: true })).toBeVisible();
+  const ratingLine = page.getByText(/^Rating to save: (Good|Easy)$/);
+  await expect(ratingLine).toBeVisible();
+  const finalName = ((await ratingLine.textContent()) ?? '').replace('Rating to save: ', '').trim();
+  const expectedRating = finalName === 'Easy' ? 4 : 3;
+  expect(appeals).toHaveLength(1);
+  expect(appeals[0]).toMatchObject({
+    cardId: item.card.id,
+    cardFingerprint: item.cardFingerprint,
+    response,
+    originalCloseness: 'close',
+    originalExplanation: 'You recalled the main idea; include the named concept.',
+    currentCloseness: 'close',
+    history: [],
+    message: 'My wording captures the same rule',
+    consent: true,
+  });
+  expect(Object.keys(appeals[0]).sort()).toEqual([
+    'cardId', 'cardFingerprint', 'response', 'originalCloseness', 'originalExplanation',
+    'currentCloseness', 'history', 'message', 'consent',
+  ].sort());
+  // Reload reopens the saved thread and keeps the updated suggested rating.
+  await page.reload();
+  await page.getByRole('button', { name: 'Flashcards', exact: false }).click();
+  await expect(page.getByLabel('Appeal conversation', { exact: true })).toBeVisible();
+  await expect(page.getByText('Your wording names the same rule, so I will mark this correct.', { exact: true })).toBeVisible();
+  await expect(page.getByText(`Updated to ${finalName} (from Hard)`, { exact: true })).toBeVisible();
+  await expect(page.getByText(`Rating to save: ${finalName}`, { exact: true })).toBeVisible();
+  expect(appeals).toHaveLength(1);
+  const write = page.waitForRequest(request => request.url().endsWith('/native-flashcards/reviews'));
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  const parsed = NativeReviewSchema.parse((await write).postDataJSON());
+  expect(parsed.rating).toBe(expectedRating);
+  expect(parsed.telemetry).toMatchObject({
+    gradeSource: 'ai',
+    aiCloseness: 'close',
+    aiExplanation: 'You recalled the main idea; include the named concept.',
+    suggestedRating: 2,
+    appealed: true,
+    appealOutcome: 'changed',
+    appealFinalCloseness: 'correct',
+    appealFinalRating: expectedRating,
+    appealReason: 'The recall names the required rule in different words.',
+    appealTurns: 1,
+    ratingOverridden: false,
+  });
+  await expect(page.getByText('Review saved. This schedules the card only; it creates no learning evidence.', { exact: true })).toBeVisible();
+});
+
+test('an upheld appeal keeps the original rating and logs the upheld outcome', async ({ page }) => {
+  await mockCardCheck(page, { closeness: 'close' });
+  const appeals: AppealInput[] = [];
+  await page.route('**/api/flashcard-grade/appeal', async route => {
+    const body = route.request().postDataJSON() as AppealInput;
+    appeals.push(body);
+    await route.fulfill({ json: {
+      reply: 'The target answer requires the named concept, so the original grade stands.',
+      decision: 'uphold',
+      closeness: 'close',
+      reason: 'The response omits the named concept required by the target.',
+      model: 'deepseek-flash',
+      remainingFlashcardRequestsToday: 48,
+      warning: 'Unofficial AI appeal review. It is not an MTEL score and does not count as evidence.',
+    } });
+  });
+  const response = 'An answer that stays close but leaves out the named idea.';
+  const item = await startCheck(page, response);
+  await page.getByRole('button', { name: 'Check answer', exact: true }).click();
+  await expect(page.getByText('Rating to save: Hard', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Appeal / ask why', exact: true }).click();
+  await page.getByLabel('Your question or appeal', { exact: true }).fill('Why does this not count as correct?');
+  await page.getByRole('button', { name: 'Send', exact: true }).click();
+  await expect(page.getByText('Upheld', { exact: true })).toBeVisible();
+  await expect(page.getByText('The response omits the named concept required by the target.', { exact: true })).toBeVisible();
+  await expect(page.getByText('Rating to save: Hard', { exact: true })).toBeVisible();
+  expect(appeals).toHaveLength(1);
+  expect(appeals[0]).toMatchObject({
+    cardId: item.card.id,
+    currentCloseness: 'close',
+    message: 'Why does this not count as correct?',
+  });
+  const write = page.waitForRequest(request => request.url().endsWith('/native-flashcards/reviews'));
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  const parsed = NativeReviewSchema.parse((await write).postDataJSON());
+  expect(parsed.rating).toBe(2);
+  expect(parsed.telemetry).toMatchObject({
+    gradeSource: 'ai',
+    aiCloseness: 'close',
+    suggestedRating: 2,
+    appealed: true,
+    appealOutcome: 'upheld',
+    appealFinalCloseness: 'close',
+    appealFinalRating: 2,
+    appealReason: 'The response omits the named concept required by the target.',
+    appealTurns: 1,
+    ratingOverridden: false,
+  });
+  await expect(page.getByText('Review saved. This schedules the card only; it creates no learning evidence.', { exact: true })).toBeVisible();
 });

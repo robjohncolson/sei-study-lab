@@ -3,10 +3,17 @@ import type { NativeControlInput, NativeQueue, NativeQueueItem, NativeReceipt, N
 import {
   exactRecallMatch,
   FLASHCARD_AI_PRIVACY_NOTICE,
+  FLASHCARD_APPEAL_MAX_HISTORY_MESSAGES,
+  FLASHCARD_APPEAL_MAX_MESSAGE_CHARS,
+  FLASHCARD_APPEAL_MAX_REASON_CHARS,
+  FLASHCARD_APPEAL_MAX_REPLY_CHARS,
+  FLASHCARD_APPEAL_PRIVACY_NOTICE,
   formatElapsed,
   isBlankRecall,
   ratingFromCloseness,
   type Closeness,
+  type FlashcardAppealResult,
+  type FlashcardAppealTurn,
 } from '../../../packages/shared/src/flashcard-grade';
 import { api, download } from './api';
 import { PageHeading } from './App';
@@ -20,6 +27,7 @@ import {
   freshFlashcardDraft,
   type FlashcardCheck,
   type FlashcardDraft,
+  type FlashcardDraftAppeal,
   type FlashcardDraftFile,
   type PendingFlashcardWrite,
 } from './native-flashcard-draft';
@@ -53,6 +61,34 @@ function conflict(error: unknown): boolean {
 }
 function previewKey(draft: FlashcardDraft): string {
   return JSON.stringify([draft.id, draft.cardFingerprint, draft.response]);
+}
+const appealStarterChips = ['Why wasn\u2019t this marked correct?', 'My wording captures the same rule'] as const;
+const appealMaxUserTurns = Math.floor(FLASHCARD_APPEAL_MAX_HISTORY_MESSAGES / 2);
+function userAppealTurns(turns: readonly FlashcardAppealTurn[]): number {
+  return turns.filter(turn => turn.role === 'user').length;
+}
+function appealChanged(appeal: FlashcardDraftAppeal): boolean {
+  return appeal.finalSuggestedRating !== appeal.originalSuggestedRating || appeal.finalCloseness !== appeal.originalCloseness;
+}
+function appealRulingLabel(appeal: FlashcardDraftAppeal): string {
+  return appeal.decision === 'change'
+    ? `Updated to ${ratingNames[appeal.finalSuggestedRating - 1]} (from ${ratingNames[appeal.originalSuggestedRating - 1]})`
+    : 'Upheld';
+}
+function appealBadgeLabel(appeal: FlashcardDraftAppeal): string {
+  return appeal.decision === 'change'
+    ? `Appealed \u00b7 Updated to ${ratingNames[appeal.finalSuggestedRating - 1]}`
+    : 'Appealed \u00b7 Upheld';
+}
+/** The AI reply is display/chat text; keep the same bounds the draft decoder enforces. */
+function validAppealResult(value: FlashcardAppealResult): boolean {
+  if (typeof value.reply !== 'string' || value.reply.trim().length === 0 || value.reply.length > FLASHCARD_APPEAL_MAX_REPLY_CHARS) return false;
+  if (/\p{Cc}/u.test(value.reply.replace(/\n/gu, ''))) return false;
+  if (typeof value.reason !== 'string' || value.reason.trim().length === 0 || value.reason.length > FLASHCARD_APPEAL_MAX_REASON_CHARS) return false;
+  if (/\p{Cc}/u.test(value.reason)) return false;
+  if (value.decision !== 'uphold' && value.decision !== 'change') return false;
+  if (value.closeness !== 'correct' && value.closeness !== 'close' && value.closeness !== 'incorrect') return false;
+  return typeof value.model === 'string';
 }
 function wallElapsedMs(draft: FlashcardDraft, nowMs = Date.now()): number {
   const endMs = draft.revealedAt ? Date.parse(draft.revealedAt) : nowMs;
@@ -123,6 +159,9 @@ function buildReviewTelemetry(
   aiStatus: GradeStatus | null,
 ): NativeReviewTelemetry {
   const check = draft.check;
+  const appeal = draft.appeal;
+  const appealed = Boolean(appeal && appeal.turns.length > 0);
+  const original = appealed && appeal ? appeal : null;
   let gradeSource: NonNullable<NativeReviewTelemetry['gradeSource']> = 'manual_recovered';
   let aiModel: string | null = null;
   let aiCloseness: 'correct' | 'close' | 'incorrect' | null = null;
@@ -138,8 +177,10 @@ function buildReviewTelemetry(
         gradeSource = 'ai';
         const rawModel = check.model ?? (aiStatus?.model || null);
         aiModel = rawModel ? rawModel.slice(0, 100) : null;
-        aiCloseness = check.closeness === 'empty' ? null : check.closeness;
-        aiExplanation = check.explanation ? check.explanation.slice(0, 300) : null;
+        // Keep the original AI verdict even after an appeal changes the saved rating.
+        aiCloseness = original ? original.originalCloseness : check.closeness === 'empty' ? null : check.closeness;
+        aiExplanation = original ? original.originalExplanation : check.explanation ? check.explanation.slice(0, 300) : null;
+        suggestedRating = original ? original.originalSuggestedRating : check.suggestedRating;
       } else if (check.source === 'exact') {
         gradeSource = 'exact';
       } else if (check.source === 'empty') {
@@ -150,11 +191,10 @@ function buildReviewTelemetry(
     }
   }
 
+  const finalSuggestedRating = original ? original.finalSuggestedRating : suggestedRating;
   return {
     firstKeystrokeAt: draft.firstKeystrokeAt ?? null,
-    ...(draft.activeVisibleMs !== undefined
-      ? { activeVisibleMs: Math.min(86_400_000, Math.max(0, Math.round(draft.activeVisibleMs))) }
-      : {}),
+    activeVisibleMs: Math.min(86_400_000, Math.max(0, Math.round(draft.activeVisibleMs ?? wallElapsedMs(draft)))),
     ...(draft.tabHiddenCount !== undefined
       ? { tabHiddenCount: Math.min(10_000, Math.max(0, Math.round(draft.tabHiddenCount))) }
       : {}),
@@ -163,7 +203,17 @@ function buildReviewTelemetry(
     aiCloseness,
     aiExplanation,
     suggestedRating,
-    ratingOverridden: suggestedRating !== null && rating !== suggestedRating,
+    ratingOverridden: finalSuggestedRating !== null && rating !== finalSuggestedRating,
+    appealed,
+    ...(original
+      ? {
+          appealOutcome: appealChanged(original) ? ('changed' as const) : ('upheld' as const),
+          appealReason: original.reason,
+          appealFinalCloseness: original.finalCloseness,
+          appealFinalRating: original.finalSuggestedRating,
+          appealTurns: userAppealTurns(original.turns),
+        }
+      : {}),
   };
 }
 async function timedCheck<T>(request: (waiting: () => boolean) => Promise<T>): Promise<T> {
@@ -288,6 +338,10 @@ export function Flashcards() {
   const [lastDue, setLastDue] = useState<number | null>(null);
   const [batch, setBatch] = useState<BatchProgress | null>(null);
   const [batchSummary, setBatchSummary] = useState<BatchSummary | null>(null);
+  const [appealingId, setAppealingId] = useState<string | null>(null);
+  const [appealOpen, setAppealOpen] = useState(false);
+  const [appealInput, setAppealInput] = useState('');
+  const [appealError, setAppealError] = useState('');
 
   const store = useRef<FlashcardDraftStorage | null>(null);
   const latest = useRef(file);
@@ -415,6 +469,10 @@ export function Flashcards() {
     setChangeRating(false);
     setPreviewOpen(false);
     setPreview(null);
+    // Reopen a restored appeal thread; a fresh card starts with the panel closed.
+    setAppealOpen(!!active?.appeal && active.appeal.turns.length > 0);
+    setAppealInput('');
+    setAppealError('');
   }, [active?.id]);
 
   useEffect(() => {
@@ -670,7 +728,7 @@ export function Flashcards() {
 
   const grade = (rating: 1 | 2 | 3 | 4) => {
     const draft = latest.current.active;
-    if (!draft || !draft.revealedAt || draft.pending || inFlight.current || held || !current || !draftMatchesCard(draft, current)) {
+    if (!draft || !draft.revealedAt || draft.pending || inFlight.current || held || appealingId === draft.id || !current || !draftMatchesCard(draft, current)) {
       return;
     }
     holdShortcuts();
@@ -693,6 +751,115 @@ export function Flashcards() {
       },
     };
     if (save({ ...latest.current, active: { ...draft, pending } })) void send(pending);
+  };
+
+  const submitAppeal = async (message: string) => {
+    const draft = latest.current.active;
+    const check = draft?.check;
+    if (
+      !draft ||
+      !draft.revealedAt ||
+      draft.pending ||
+      inFlight.current ||
+      held ||
+      appealingId === draft.id ||
+      !check ||
+      'fallback' in check ||
+      check.source !== 'ai' ||
+      check.closeness === 'empty'
+    ) {
+      return;
+    }
+    const text = message.replace(/\r\n?/gu, '\n').trim();
+    if (!text || text.length > FLASHCARD_APPEAL_MAX_MESSAGE_CHARS) {
+      setAppealError(`Write a short question of ${FLASHCARD_APPEAL_MAX_MESSAGE_CHARS} characters or fewer.`);
+      return;
+    }
+    if (/\p{Cc}/u.test(text.replace(/\n/gu, ''))) {
+      setAppealError('Use plain text only; control characters are not supported.');
+      return;
+    }
+    const previous = draft.appeal && draft.appeal.turns.length > 0 ? draft.appeal : null;
+    if (userAppealTurns(previous?.turns ?? []) >= appealMaxUserTurns) {
+      setAppealError('This card has reached its appeal limit for the session.');
+      return;
+    }
+    // The first AI verdict is frozen here and never replaced by later turns.
+    const original: FlashcardDraftAppeal = previous ?? {
+      originalCloseness: check.closeness,
+      originalExplanation: check.explanation,
+      originalSuggestedRating: check.suggestedRating,
+      turns: [],
+      decision: null,
+      finalCloseness: check.closeness,
+      finalSuggestedRating: check.suggestedRating,
+      reason: null,
+    };
+    const history = previous ? previous.turns.slice(-FLASHCARD_APPEAL_MAX_HISTORY_MESSAGES) : [];
+    setAppealingId(draft.id);
+    setAppealError('');
+    setStatus('Asking DeepSeek about this card\u2026');
+    try {
+      const result = await timedCheck(() =>
+        api<FlashcardAppealResult>('/flashcard-grade/appeal', 'POST', {
+          cardId: draft.card.id,
+          cardFingerprint: draft.cardFingerprint,
+          response: draft.response,
+          originalCloseness: original.originalCloseness,
+          originalExplanation: original.originalExplanation,
+          currentCloseness: check.closeness,
+          history,
+          message: text,
+          consent: true,
+        }),
+      );
+      if (!validAppealResult(result)) throw new Error('The appeal response could not be validated. Your answer is unchanged.');
+      if (!mounted.current || latest.current.active?.id !== draft.id) return;
+      const live = latest.current.active;
+      const liveCheck = live.check;
+      if (!liveCheck || 'fallback' in liveCheck) return;
+      const finalSuggestedRating = ratingFromCloseness({
+        closeness: result.closeness,
+        elapsedMs: wallElapsedMs(live),
+        activeVisibleMs: live.activeVisibleMs,
+        back: live.card.back,
+        response: live.response,
+        assistance: live.assistance,
+        hintCount: live.hintCount,
+      }).rating;
+      const nextAppeal: FlashcardDraftAppeal = {
+        ...original,
+        turns: [...history, { role: 'user', content: text }, { role: 'assistant', content: result.reply }],
+        decision: result.decision,
+        finalCloseness: result.closeness,
+        finalSuggestedRating,
+        reason: result.reason,
+      };
+      if (
+        save({
+          ...latest.current,
+          active: {
+            ...live,
+            appeal: nextAppeal,
+            check: { ...liveCheck, closeness: result.closeness, suggestedRating: finalSuggestedRating },
+          },
+        })
+      ) {
+        setAppealInput('');
+        setStatus(
+          result.decision === 'change'
+            ? `Appeal updated to ${ratingNames[finalSuggestedRating - 1]}. Continue saves this rating; it is not an MTEL score or evidence.`
+            : 'Appeal upheld. Continue saves the original rating; it is not an MTEL score or evidence.',
+        );
+      }
+    } catch (cause) {
+      if (mounted.current && latest.current.active?.id === draft.id) {
+        setAppealError(errorMessage(cause));
+        setStatus('The appeal could not be completed. Your answer and saved rating are unchanged.');
+      }
+    } finally {
+      if (mounted.current) setAppealingId(value => (value === draft.id ? null : value));
+    }
   };
 
   const control = (
@@ -882,6 +1049,8 @@ export function Flashcards() {
       if (Date.now() < shortcutCooldown.current || busy || inFlight.current || batch) return;
       const key = event.key;
       const draft = latest.current.active;
+      // An in-flight appeal owns the keyboard; do not save a rating before its verdict arrives.
+      if (draft && appealingId === draft.id) return;
       if (draft) {
         if (!draft.revealedAt || draft.pending || held || !queue || checking) return;
         const check = draft.check;
@@ -917,6 +1086,11 @@ export function Flashcards() {
   const tone = view ? verdictTone(view.check, checking) : 'manual';
   const phaseLabel =
     phase === 'recall' ? 'Front · recall' : phase === 'revealed' ? 'Back · verdict' : phase === 'pending' ? 'Receipt pending' : 'On hold';
+  const checkIsAi = !!view && !!view.check && !('fallback' in view.check) && view.check.source === 'ai';
+  const appealable = checkIsAi && view?.revealedAt != null && aiStatus?.available === true;
+  const appealing = !!view && appealingId === view.id;
+  const appeal = view?.appeal && view.appeal.turns.length > 0 ? view.appeal : null;
+  const atAppealLimit = userAppealTurns(appeal?.turns ?? []) >= appealMaxUserTurns;
 
   const aiStrip = (
     <section className="fc-ai-strip" aria-label="AI checking">
@@ -1264,7 +1438,7 @@ export function Flashcards() {
                           <button
                             type="button"
                             className="primary"
-                            disabled={busy || !queue}
+                            disabled={busy || appealing || !queue}
                             onClick={() => {
                               if (view.check && !('fallback' in view.check)) grade(view.check.suggestedRating);
                             }}
@@ -1274,11 +1448,125 @@ export function Flashcards() {
                               ↵
                             </kbd>
                           </button>
-                          <button type="button" className="text-button" disabled={busy} onClick={() => setChangeRating(true)}>
+                          <button type="button" className="text-button" disabled={busy || appealing} onClick={() => setChangeRating(true)}>
                             Change rating
                           </button>
+                          {appealable && (
+                            <button
+                              type="button"
+                              className="text-button"
+                              aria-expanded={appealOpen}
+                              aria-controls="flashcard-appeal-panel"
+                              disabled={busy || appealing}
+                              onClick={() => {
+                                setAppealOpen(open => !open);
+                                setAppealError('');
+                              }}
+                            >
+                              Appeal / ask why
+                            </button>
+                          )}
                         </div>
                       </div>
+                      {appealable && (
+                        <div className="fc-appeal">
+                          {!appealOpen && appeal && (
+                            <button type="button" className="fc-appeal-badge" onClick={() => setAppealOpen(true)}>
+                              {appealBadgeLabel(appeal)}
+                            </button>
+                          )}
+                          {appealOpen && (
+                            <section id="flashcard-appeal-panel" className="fc-appeal-panel" aria-label="Appeal or ask why">
+                              <div className="fc-appeal-head">
+                                <h4>Appeal / ask why</h4>
+                                <button type="button" className="text-button" disabled={appealing} onClick={() => setAppealOpen(false)}>
+                                  Close
+                                </button>
+                              </div>
+                              <p className="tiny muted">{FLASHCARD_APPEAL_PRIVACY_NOTICE}</p>
+                              {!appeal && (
+                                <div className="fc-appeal-chips">
+                                  {appealStarterChips.map(chip => (
+                                    <button
+                                      type="button"
+                                      key={chip}
+                                      className="fc-appeal-chip"
+                                      disabled={appealing}
+                                      onClick={() => {
+                                        setAppealInput(chip);
+                                        setAppealError('');
+                                      }}
+                                    >
+                                      {chip}
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+                              {appeal && (
+                                <>
+                                  <div className="fc-appeal-thread" aria-label="Appeal conversation">
+                                    {appeal.turns.map((turn, index) => (
+                                      <div key={`${index}-${turn.role}`} className={`fc-appeal-msg fc-appeal-${turn.role}`}>
+                                        <span className="fc-appeal-role">{turn.role === 'user' ? 'You' : 'AI review'}</span>
+                                        <p>{turn.content}</p>
+                                      </div>
+                                    ))}
+                                  </div>
+                                  {appeal.decision && appeal.reason && (
+                                    <div className="fc-appeal-ruling" data-decision={appeal.decision}>
+                                      <strong>{appealRulingLabel(appeal)}</strong>
+                                      <p>{appeal.reason}</p>
+                                    </div>
+                                  )}
+                                </>
+                              )}
+                              <div className="fc-appeal-form">
+                                <label htmlFor="flashcard-appeal-message">Your question or appeal</label>
+                                <textarea
+                                  id="flashcard-appeal-message"
+                                  rows={2}
+                                  maxLength={FLASHCARD_APPEAL_MAX_MESSAGE_CHARS}
+                                  value={appealInput}
+                                  disabled={appealing || atAppealLimit}
+                                  placeholder="Ask why, or explain how your wording matches the target…"
+                                  onChange={event => setAppealInput(event.target.value)}
+                                  onKeyDown={event => {
+                                    if (event.key === 'Escape') {
+                                      event.preventDefault();
+                                      setAppealOpen(false);
+                                      return;
+                                    }
+                                    if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+                                      event.preventDefault();
+                                      if (!appealing && !atAppealLimit) void submitAppeal(appealInput);
+                                    }
+                                  }}
+                                />
+                                <div className="fc-appeal-actions">
+                                  <span className="tiny muted">
+                                    {atAppealLimit
+                                      ? 'Appeal limit reached for this card.'
+                                      : `${appealInput.length}/${FLASHCARD_APPEAL_MAX_MESSAGE_CHARS}`}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    className="primary"
+                                    disabled={appealing || atAppealLimit || !appealInput.trim()}
+                                    onClick={() => void submitAppeal(appealInput)}
+                                  >
+                                    {appealing ? 'Asking…' : 'Send'}
+                                  </button>
+                                </div>
+                                {appealError && (
+                                  <p className="error" role="alert">
+                                    {appealError}
+                                  </p>
+                                )}
+                              </div>
+                            </section>
+                          )}
+                        </div>
+                      )}
                     </>
                   ) : (
                     <p
