@@ -3,7 +3,9 @@ import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { CatalogSchema } from '../../packages/shared/src/index.js';
 import type { NativeQueueResponse, NativeReceipt, NativeReviewInput } from '../../packages/shared/src/native-fsrs.js';
+import type { FlashcardStatsResponse } from '../../packages/shared/src/flashcard-stats.js';
 import { createSeiServer } from './src/app.js';
+import { nativeContentVersion } from './src/native-scheduler.js';
 
 const catalog = CatalogSchema.parse(JSON.parse(readFileSync('content/catalog.json', 'utf8')));
 const apps: Awaited<ReturnType<typeof createSeiServer>>[] = [];
@@ -191,5 +193,81 @@ describe('native review API, isolated in-memory databases', () => {
     const accepted = await review(withTelemetry);
     expect(accepted.statusCode).toBe(200);
     expect(accepted.json<NativeReceipt>().version).toBe(2);
+  });
+
+  it('serves read-only zeroed stats before initialization without blocking export', async () => {
+    const app = await createSeiServer({ catalog, dbPath: ':memory:', clock: () => new Date('2026-11-09T17:00:00.000Z') });
+    apps.push(app);
+    const headers = { host: '127.0.0.1:4317' };
+    const state = (await app.inject({ url: '/api/state', headers })).json();
+    const response = await app.inject({ url: '/api/native-flashcards/stats', headers });
+    expect(response.statusCode).toBe(200);
+    const stats = response.json<FlashcardStatsResponse>();
+    expect(stats.serverNow).toBe('2026-11-09T17:00:00.000Z');
+    expect(stats.gamification).toMatchObject({
+      totalXp: 0, reviewedToday: 0, currentStreakDays: 0, longestStreakDays: 0, activeDays: 0,
+    });
+    expect(stats.gamification.objectiveLevels).toHaveLength(catalog.objectives.length);
+    expect(stats.gamification.objectiveLevels.every(item => item.xp === 0 && item.level === 0)).toBe(true);
+    expect(stats.schedulerData).toMatchObject({
+      activeScheduler: 'FSRS-6', totalReviews: 0, uniqueCardsReviewed: 0,
+      totalCatalogCards: catalog.cards.length, meanReviewsPerCard: 0, medianReviewsPerCard: 0,
+      cardsWithMinReviews: 0, daysOfHistory: 0, activeReviewDays: 0, firstReviewAt: null,
+      latestReviewAt: null, appealedReviews: 0, appealChangedReviews: 0, reviewsWithFullHistory: 0,
+    });
+    expect(stats.schedulerData.readiness.status).toBe('collecting');
+    expect((await app.inject({ url: '/api/state', headers })).json()).toEqual(state);
+    expect((await app.inject({ url: '/api/native-flashcards', headers })).json<NativeQueueResponse>().queue).toEqual([]);
+    expect((await app.inject({ url: '/api/export', headers })).statusCode).toBe(200);
+  });
+
+  it('reports streak, XP, objective levels, and scheduler readiness from multi-day appealed history', async () => {
+    let now = new Date('2026-11-09T17:00:00.000Z');
+    const app = await createSeiServer({ catalog, dbPath: ':memory:', clock: () => now }); apps.push(app);
+    const session = await app.inject({ url: '/api/session', headers: { host: '127.0.0.1:4317' } });
+    const headers = { host: '127.0.0.1:4317', origin: 'http://127.0.0.1:4317',
+      cookie: String(session.headers['set-cookie']).split(';')[0],
+      'x-csrf-token': session.json<{ csrfToken: string }>().csrfToken };
+    expect((await app.inject({ method: 'POST', url: '/api/native-flashcards/initialize', headers })).statusCode).toBe(200);
+    const review = (payload: NativeReviewInput) => app.inject({ method: 'POST', url: '/api/native-flashcards/reviews',
+      headers: { ...headers, 'content-type': 'application/json' }, payload: JSON.stringify(payload) });
+    const days = ['2026-11-09T17:00:00.000Z', '2026-11-10T17:00:00.000Z', '2026-11-12T17:00:00.000Z', '2026-11-13T17:00:00.000Z'];
+    const ratings = [4, 3, 3, 3] as const;
+    for (const [index, card] of catalog.cards.slice(0, 4).entries()) {
+      now = new Date(days[index]);
+      const base = { clientEventId: randomUUID(), cardId: card.id, cardFingerprint: nativeContentVersion(card),
+        expectedVersion: 1, clientNow: days[index], startedAt: days[index], revealedAt: days[index],
+        revealed: true as const, response: 'Students with interrupted formal education', hintCount: 0,
+        assistance: [], rating: ratings[index] };
+      const payload: NativeReviewInput = index === 0
+        ? { ...base, telemetry: { activeVisibleMs: 5000, gradeSource: 'ai', appealed: true,
+            appealOutcome: 'changed', appealReason: 'The wording captures the same rule.',
+            appealFinalCloseness: 'correct', appealFinalRating: 4, appealTurns: 2 } }
+        : { ...base, telemetry: { activeVisibleMs: 5000, gradeSource: 'ai', appealed: false } };
+      expect((await review(payload)).statusCode).toBe(200);
+    }
+    const state = (await app.inject({ url: '/api/state', headers })).json();
+    const response = await app.inject({ url: '/api/native-flashcards/stats', headers });
+    expect(response.statusCode).toBe(200);
+    const stats = response.json<FlashcardStatsResponse>();
+    expect(stats.serverNow).toBe(days[3]);
+    expect(stats.gamification).toMatchObject({ totalXp: 65, reviewedToday: 1, currentStreakDays: 2,
+      longestStreakDays: 2, activeDays: 4 });
+    const objective = stats.gamification.objectiveLevels.find(item => item.code === '0001')!;
+    expect(objective).toMatchObject({ xp: 65, level: 2, label: 'Building', nextLevelXp: 120,
+      xpIntoLevel: 5, xpForNextLevel: 60, objectiveId: 'mtel56.obj.0001' });
+    expect(stats.gamification.objectiveLevels.filter(item => item.code !== '0001').every(item => item.level === 0)).toBe(true);
+    expect(stats.schedulerData).toMatchObject({ activeScheduler: 'FSRS-6', totalReviews: 4,
+      uniqueCardsReviewed: 4, totalCatalogCards: catalog.cards.length, meanReviewsPerCard: 1,
+      medianReviewsPerCard: 1, cardsWithMinReviews: 0, daysOfHistory: 5, activeReviewDays: 4,
+      firstReviewAt: days[0], latestReviewAt: days[3], appealedReviews: 1, appealChangedReviews: 1,
+      reviewsWithFullHistory: 4 });
+    expect(stats.schedulerData.readiness.ready).toBe(false);
+    expect(stats.schedulerData.readiness.status).toBe('collecting');
+    expect(stats.schedulerData.readiness.checks).toEqual(expect.arrayContaining([
+      expect.objectContaining({ key: 'totalReviews', current: 4, target: 400, met: false }),
+      expect.objectContaining({ key: 'daysOfHistory', current: 5, target: 30, met: false }),
+    ]));
+    expect((await app.inject({ url: '/api/state', headers })).json()).toEqual(state);
   });
 });

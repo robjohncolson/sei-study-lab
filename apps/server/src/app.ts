@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { z } from 'zod';
 import { CatalogSchema, validateCatalog, type Catalog } from '../../../packages/shared/src/index.js';
+import { computeFlashcardStats } from '../../../packages/shared/src/flashcard-stats.js';
 import { SeiStore, ROOT } from './store.js';
 import { JsonSchema } from './types.js';
 import { approveProposal, createHandoff, inspectProposal } from './handoff.js';
@@ -97,6 +98,7 @@ export async function createSeiServer(options:{dbPath?:string;catalog?:Catalog;s
   app.get('/api/catalog',async()=>catalog);
   app.get('/api/state',async()=>store.state());
   app.get('/api/native-flashcards',async()=>store.native.queue());
+  app.get('/api/native-flashcards/stats',async()=>computeFlashcardStats({events:store.native.history(),cards:catalog.cards,objectives:catalog.objectives,nowIso:(options.clock?.()??new Date()).toISOString()}));
   app.post('/api/native-flashcards/initialize',async()=>store.native.initialize());
   app.post('/api/native-flashcards/reviews',async(req)=>store.native.review(req.body));
   app.post('/api/native-flashcards/controls',async(req)=>store.native.control(req.body));

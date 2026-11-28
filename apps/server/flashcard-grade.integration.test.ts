@@ -256,7 +256,7 @@ it('keeps every flashcard AI route behind hosted password sign-in', async () => 
   const app = await createHostedSeiServer({ config, pool: { connect } as unknown as Pool, catalog: fixture, ai: { env: keyed, fetch } });
   apps.push(app);
   const headers = { host: '127.0.0.1:4317', origin: 'http://127.0.0.1:4317', 'x-csrf-token': HOSTED_CSRF_TOKEN };
-  for (const [method, url] of [['GET', '/api/flashcard-grade/status'], ['POST', '/api/flashcard-grade/preview'], ['POST', '/api/flashcard-grade']] as const) {
+  for (const [method, url] of [['GET', '/api/flashcard-grade/status'], ['POST', '/api/flashcard-grade/preview'], ['POST', '/api/flashcard-grade'], ['GET', '/api/native-flashcards/stats']] as const) {
     const response = await app.inject({ method, url, headers, ...(method === 'POST' ? { payload: {} } : {}) });
     expect(response.statusCode).toBe(401); expect(response.json()).toEqual({ error: 'Sign in required' });
   }

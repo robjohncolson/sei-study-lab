@@ -4,6 +4,7 @@ import type { JWTVerifyGetKey } from 'jose';
 import type { Pool } from 'pg';
 import { z } from 'zod';
 import { CatalogSchema, validateCatalog, type Catalog } from '../../../packages/shared/src/index.js';
+import { computeFlashcardStats } from '../../../packages/shared/src/flashcard-stats.js';
 import bundledCatalog from '../../../content/catalog.json' with { type: 'json' };
 import { exportAnkiTsv } from './anki.js';
 import { createOwnerVerifier, HostedAuthError, type VerifiedOwnerClaims } from './hosted-auth.js';
@@ -141,6 +142,9 @@ export async function createHostedSeiServer(options: HostedServerOptions = {}) {
   app.get('/api/anki.tsv', async (_request, reply) => reply.type('text/tab-separated-values; charset=utf-8')
     .header('Content-Disposition', 'attachment; filename="sei-study-lab-anki.tsv"').send(exportAnkiTsv(catalog)));
   app.get('/api/native-flashcards', request => native(request, store => store.queue()));
+  app.get('/api/native-flashcards/stats', request => native(request, async store => computeFlashcardStats({
+    events: await store.history(), cards: catalog.cards, objectives: catalog.objectives,
+    nowIso: (options.clock?.() ?? new Date()).toISOString() })));
   app.post('/api/native-flashcards/initialize', request => native(request, store => store.initialize()));
   app.post('/api/native-flashcards/reviews', request => native(request, store => store.review(request.body)));
   app.post('/api/native-flashcards/controls', request => native(request, store => store.control(request.body)));

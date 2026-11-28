@@ -83,6 +83,8 @@ export type FlashcardStatsEvent = {
   cardSnapshot?: {tags?: readonly string[]} | null;
   request?: {
     rating?: number | null;
+    /** Control events carry an action and are ignored by the review counters. */
+    action?: string;
     telemetry?: {
       activeVisibleMs?: number | null;
       appealed?: boolean | null;
