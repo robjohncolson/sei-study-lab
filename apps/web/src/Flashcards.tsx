@@ -185,6 +185,80 @@ async function timedCheck<T>(request: (waiting: () => boolean) => Promise<T>): P
   }
 }
 
+const ratingTones = ['again', 'hard', 'good', 'easy'] as const;
+const autoAdvanceKey = 'sei.flashcard-auto-advance.v1';
+const momentumKey = 'sei.flashcard-session-momentum.v1';
+const autoAdvanceDelayMs = 900;
+const shortcutCooldownMs = 350;
+const momentumPipCount = 10;
+
+type SendResult = { receipt: NativeReceipt; queue: NativeQueue };
+type BatchProgress = { total: number; done: number; stopping: boolean };
+type BatchSummary = { kept: number; total: number; receipts: string[] };
+type Phase = 'recall' | 'revealed' | 'pending' | 'held';
+
+/** Session-only UI preferences. Never used as evidence or schedule state. */
+function readSessionFlag(key: string): boolean {
+  try {
+    return sessionStorage.getItem(key) === 'true';
+  } catch {
+    return false;
+  }
+}
+/** Session momentum counts confirmed review receipts in this tab only. It is not mastery or a pass prediction. */
+function readMomentum(): number {
+  try {
+    const value = Number(sessionStorage.getItem(momentumKey));
+    return Number.isInteger(value) && value > 0 ? Math.min(value, 100_000) : 0;
+  } catch {
+    return 0;
+  }
+}
+function isTypingTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
+}
+function isControlTarget(target: EventTarget | null): boolean {
+  return (
+    target instanceof HTMLElement &&
+    !!target.closest('button, a[href], summary, label, [role="button"], [role="link"], [role="checkbox"], [role="switch"], [role="tab"]')
+  );
+}
+function verdictTone(check: FlashcardCheck | undefined, checking: boolean): string {
+  if (checking) return 'checking';
+  if (!check || 'fallback' in check) return 'manual';
+  if (check.source === 'dont_know' || check.closeness === 'empty') return 'empty';
+  return check.closeness;
+}
+
+function ShortcutLegend({ start = false }: { start?: boolean }) {
+  return (
+    <p className="fc-legend">
+      <span className="fc-legend-title">Keys</span>
+      {start ? (
+        <span>
+          <kbd>Space</kbd> start next card
+        </span>
+      ) : (
+        <>
+          <span>
+            <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Enter</kbd> check
+          </span>
+          <span>
+            <kbd>Enter</kbd> continue
+          </span>
+          <span>
+            <kbd>1</kbd>–<kbd>4</kbd> rate
+          </span>
+          <span>
+            <kbd>Space</kbd> next card
+          </span>
+        </>
+      )}
+    </p>
+  );
+}
+
 export function Flashcards() {
   const navigation = useDraftNavigation();
   const [queue, setQueue] = useState<NativeQueue | null>(null);
@@ -209,6 +283,11 @@ export function Flashcards() {
   const [tick, setTick] = useState(Date.now());
   const [previewOpen, setPreviewOpen] = useState(false);
   const [preview, setPreview] = useState<PreviewState | null>(null);
+  const [autoAdvance, setAutoAdvance] = useState(() => readSessionFlag(autoAdvanceKey));
+  const [momentum, setMomentum] = useState(readMomentum);
+  const [lastDue, setLastDue] = useState<number | null>(null);
+  const [batch, setBatch] = useState<BatchProgress | null>(null);
+  const [batchSummary, setBatchSummary] = useState<BatchSummary | null>(null);
 
   const store = useRef<FlashcardDraftStorage | null>(null);
   const latest = useRef(file);
@@ -219,6 +298,13 @@ export function Flashcards() {
   const answerHeading = useRef<HTMLHeadingElement>(null);
   const frontHeading = useRef<HTMLHeadingElement>(null);
   const queueHeading = useRef<HTMLHeadingElement>(null);
+  const recallInput = useRef<HTMLTextAreaElement>(null);
+  const initialFocusDone = useRef(false);
+  const autoAdvanceRef = useRef(autoAdvance);
+  const momentumRef = useRef(momentum);
+  const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const shortcutCooldown = useRef(0);
+  const batchStop = useRef(false);
 
   const save = useCallback((next: FlashcardDraftFile): boolean => {
     latest.current = next;
@@ -235,7 +321,7 @@ export function Flashcards() {
     }
   }, []);
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (): Promise<NativeQueue> => {
     // Entering this workspace deliberately enrolls new cards through the protected
     // command. Share the request across concurrent refreshes; a failed/lost
     // response leaves it retryable, while successful refreshes only read.
@@ -249,8 +335,10 @@ export function Flashcards() {
     const result = await api<NativeQueue>('/native-flashcards');
     if (mounted.current) {
       setQueue(result);
+      setLastDue(result.summary?.due ?? result.queue.length);
       setQueueError('');
     }
+    return result;
   }, []);
 
   useEffect(() => {
@@ -290,6 +378,11 @@ export function Flashcards() {
       });
     return () => {
       mounted.current = false;
+      batchStop.current = true;
+      if (advanceTimer.current) {
+        clearTimeout(advanceTimer.current);
+        advanceTimer.current = null;
+      }
     };
   }, [refresh]);
 
@@ -323,6 +416,15 @@ export function Flashcards() {
     setPreviewOpen(false);
     setPreview(null);
   }, [active?.id]);
+
+  useEffect(() => {
+    if (initialFocusDone.current || !queue || active) return;
+    initialFocusDone.current = true;
+    const focused = document.activeElement;
+    if (!focused || focused === document.body || focused.tagName === 'MAIN' || focused.closest('nav')) {
+      queueHeading.current?.focus();
+    }
+  }, [queue, active]);
 
   useEffect(() => {
     if (!previewOpen || !aiStatus?.available || !active || isBlankRecall(active.response)) return;
@@ -408,6 +510,17 @@ export function Flashcards() {
     return () => document.removeEventListener('visibilitychange', onVisibilityChange);
   }, [active?.id, active?.revealedAt, active?.pending, held, loaded, save]);
 
+  /** Ignore stray repeat presses right after a state change (e.g. a double Enter). */
+  const holdShortcuts = () => {
+    shortcutCooldown.current = Date.now() + shortcutCooldownMs;
+  };
+  const cancelAdvance = () => {
+    if (advanceTimer.current) {
+      clearTimeout(advanceTimer.current);
+      advanceTimer.current = null;
+    }
+  };
+
   const change = (update: (draft: FlashcardDraft) => FlashcardDraft) => {
     const draft = latest.current.active;
     if (!draft || draft.revealedAt || draft.pending || inFlight.current) return;
@@ -419,17 +532,21 @@ export function Flashcards() {
 
   const begin = (item: NativeQueueItem) => {
     if (latest.current.active || inFlight.current || !loaded) return;
+    cancelAdvance();
     const next = freshFlashcardDraft(item, crypto.randomUUID(), new Date().toISOString(), !document.hidden);
     if (save({ ...latest.current, active: next })) {
       setTick(Date.now());
       setError('');
       setStatus('Front shown. Type what you remember, then check.');
-      requestAnimationFrame(() => frontHeading.current?.focus());
+      holdShortcuts();
+      // Land directly in the recall box; the prompt is attached via aria-describedby.
+      requestAnimationFrame(() => (recallInput.current ?? frontHeading.current)?.focus());
     }
   };
 
   const archive = () => {
     if (inFlight.current) return;
+    cancelAdvance();
     if (
       save(
         archiveFlashcardDraft(
@@ -448,17 +565,29 @@ export function Flashcards() {
     }
   };
 
-  const send = async (pending: PendingFlashcardWrite) => {
-    if (inFlight.current) return;
+  const scheduleAdvance = (next: NativeQueue) => {
+    cancelAdvance();
+    const upcoming = next.queue[0];
+    if (!autoAdvanceRef.current || !upcoming) return;
+    advanceTimer.current = setTimeout(() => {
+      advanceTimer.current = null;
+      if (!mounted.current || !autoAdvanceRef.current || latest.current.active || inFlight.current) return;
+      begin(upcoming);
+    }, autoAdvanceDelayMs);
+  };
+
+  const send = async (pending: PendingFlashcardWrite, options: { batch?: boolean } = {}): Promise<SendResult | null> => {
+    if (inFlight.current) return null;
     const draft = latest.current.active;
-    if (!draft || draft.pending?.request.clientEventId !== pending.request.clientEventId) return;
+    if (!draft || draft.pending?.request.clientEventId !== pending.request.clientEventId) return null;
     // Retry always uses these frozen bytes, including the original client time.
-    if (!save(latest.current)) return;
+    if (!save(latest.current)) return null;
     inFlight.current = true;
     setBusy(true);
     setError('');
-    setStatus('Saving review context and schedule…');
+    if (!options.batch) setStatus('Saving review context and schedule…');
     let receiptSaved = false;
+    let accepted: NativeReceipt | null = null;
     try {
       const result = await api<NativeReceipt>(
         `/native-flashcards/${pending.kind === 'review' ? 'reviews' : 'controls'}`,
@@ -482,26 +611,45 @@ export function Flashcards() {
         latest.current = next;
         unsaved.current = false;
         receiptSaved = true;
+        accepted = result;
         if (mounted.current) {
           setFile(next);
           setReceipt(result);
-          setQueue(null);
-          setStatus(
-            pending.kind === 'review'
-              ? 'Review saved. This schedules the card only; it creates no learning evidence.'
-              : 'Card control saved. Prior reviews remain in history.',
-          );
+          // A batch keeps the visible list steady; its controls stay disabled until it finishes.
+          if (!options.batch) setQueue(null);
+          if (pending.kind === 'review') {
+            const nextMomentum = momentumRef.current + 1;
+            momentumRef.current = nextMomentum;
+            setMomentum(nextMomentum);
+            try {
+              sessionStorage.setItem(momentumKey, String(nextMomentum));
+            } catch {
+              /* Momentum is a session-only display; losing it changes nothing saved. */
+            }
+          }
+          if (!options.batch) {
+            setStatus(
+              pending.kind === 'review'
+                ? 'Review saved. This schedules the card only; it creates no learning evidence.'
+                : 'Card control saved. Prior reviews remain in history.',
+            );
+          }
         }
       }
-      await refresh();
-      if (mounted.current) requestAnimationFrame(() => queueHeading.current?.focus());
+      const refreshed = await refresh();
+      if (mounted.current) {
+        holdShortcuts();
+        if (!options.batch) requestAnimationFrame(() => queueHeading.current?.focus());
+        if (accepted && pending.kind === 'review' && !options.batch) scheduleAdvance(refreshed);
+      }
+      return accepted ? { receipt: accepted, queue: refreshed } : null;
     } catch (cause) {
       if (mounted.current) {
         if (receiptSaved) {
           setError(
             `Your submission was accepted and its receipt saved, but due cards could not reload: ${errorMessage(cause)} Use Reload due cards to continue.`,
           );
-          return;
+          return null;
         }
         const message = errorMessage(cause);
         setError(message);
@@ -513,6 +661,7 @@ export function Flashcards() {
             : 'The receipt is unconfirmed. The exact pending request is retained; retry safely.',
         );
       }
+      return null;
     } finally {
       inFlight.current = false;
       if (mounted.current) setBusy(false);
@@ -524,6 +673,7 @@ export function Flashcards() {
     if (!draft || !draft.revealedAt || draft.pending || inFlight.current || held || !current || !draftMatchesCard(draft, current)) {
       return;
     }
+    holdShortcuts();
     const pending: PendingFlashcardWrite = {
       kind: 'review',
       request: {
@@ -545,8 +695,12 @@ export function Flashcards() {
     if (save({ ...latest.current, active: { ...draft, pending } })) void send(pending);
   };
 
-  const control = (item: NativeQueueItem, action: NativeControlInput['action']) => {
-    if (latest.current.active || inFlight.current || item.missing) return;
+  const control = (
+    item: NativeQueueItem,
+    action: NativeControlInput['action'],
+    options: { batch?: boolean } = {},
+  ): Promise<SendResult | null> => {
+    if (latest.current.active || inFlight.current || item.missing) return Promise.resolve(null);
     const now = new Date().toISOString();
     const draft = freshFlashcardDraft(item, crypto.randomUUID(), now);
     const pending: PendingFlashcardWrite = {
@@ -560,7 +714,67 @@ export function Flashcards() {
         clientNow: now,
       },
     };
-    if (save({ ...latest.current, active: { ...draft, pending } })) void send(pending);
+    if (save({ ...latest.current, active: { ...draft, pending } })) return send(pending, options);
+    return Promise.resolve(null);
+  };
+
+  /** Sends the existing per-card Keep control once per card, strictly in order. Each card keeps its own receipt. */
+  const keepAllUpdated = async (targets: NativeQueueItem[]) => {
+    if (batch || latest.current.active || inFlight.current || !loaded || targets.length < 2) return;
+    cancelAdvance();
+    batchStop.current = false;
+    const receipts: string[] = [];
+    let snapshot: NativeQueue | null = null;
+    let failed = false;
+    setError('');
+    setBatchSummary(null);
+    setBatch({ total: targets.length, done: 0, stopping: false });
+    setStatus(`Keeping the schedule for ${targets.length} updated cards, one receipt at a time…`);
+    for (const target of targets) {
+      if (!mounted.current || batchStop.current) break;
+      if (latest.current.active || inFlight.current) {
+        failed = true;
+        break;
+      }
+      // Use the freshest server copy so each request carries the card's current version.
+      const item: NativeQueueItem | undefined = snapshot ? snapshot.held.find(entry => entry.card.id === target.card.id) : target;
+      if (!item || !item.stale || item.missing) continue;
+      const result = await control(item, 'keep', { batch: true });
+      if (!result) {
+        failed = true;
+        break;
+      }
+      snapshot = result.queue;
+      receipts.push(result.receipt.eventId);
+      if (mounted.current) setBatch(value => (value ? { ...value, done: receipts.length } : value));
+    }
+    if (!mounted.current) return;
+    setBatch(null);
+    setBatchSummary({ kept: receipts.length, total: targets.length, receipts });
+    if (!failed) {
+      setStatus(
+        receipts.length === targets.length
+          ? `Kept the schedule for all ${receipts.length} updated cards. Each card has its own receipt; prior history is preserved.`
+          : `Kept the schedule for ${receipts.length} of ${targets.length} updated cards. Each saved card has its own receipt; the rest still need a choice.`,
+      );
+      requestAnimationFrame(() => queueHeading.current?.focus());
+    }
+  };
+
+  const stopBatch = () => {
+    batchStop.current = true;
+    setBatch(value => (value ? { ...value, stopping: true } : value));
+  };
+
+  const toggleAutoAdvance = (next: boolean) => {
+    autoAdvanceRef.current = next;
+    setAutoAdvance(next);
+    if (!next) cancelAdvance();
+    try {
+      sessionStorage.setItem(autoAdvanceKey, String(next));
+    } catch {
+      /* Preference lasts for this page only. */
+    }
   };
 
   const checkAnswer = async (dontKnow = false) => {
@@ -592,6 +806,7 @@ export function Flashcards() {
     setError('');
     setChangeRating(false);
     setStatus('Answer checked. Your recall and time are frozen.');
+    holdShortcuts();
     requestAnimationFrame(() => answerHeading.current?.focus());
     if (!('fallback' in initialCheck) || !useAi) return;
     setCheckingId(frozen.id);
@@ -657,66 +872,156 @@ export function Flashcards() {
     }
   };
 
+  // Keyboard loop. Re-registered every render so it always sees current state.
+  // Never fires while typing (Ctrl/Cmd+Enter in the recall box is handled there),
+  // and never hijacks Enter/Space on a focused control.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (isTypingTarget(event.target)) return;
+      if (Date.now() < shortcutCooldown.current || busy || inFlight.current || batch) return;
+      const key = event.key;
+      const draft = latest.current.active;
+      if (draft) {
+        if (!draft.revealedAt || draft.pending || held || !queue || checking) return;
+        const check = draft.check;
+        const ratingsOpen = changeRating || !check || 'fallback' in check;
+        if (ratingsOpen && /^[1-4]$/.test(key)) {
+          event.preventDefault();
+          grade(Number(key) as 1 | 2 | 3 | 4);
+        } else if (!ratingsOpen && key === 'Enter' && check && !('fallback' in check) && !isControlTarget(event.target)) {
+          event.preventDefault();
+          grade(check.suggestedRating);
+        }
+        return;
+      }
+      if ((key === 'Enter' || key === ' ') && queue && queue.queue.length > 0 && loaded && !isControlTarget(event.target)) {
+        event.preventDefault();
+        begin(queue.queue[0]!);
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  });
+
+  // While a batch request is in flight its transient control draft stays off-stage to avoid flicker;
+  // any failure clears `busy` and the retained pending request reappears with Retry.
+  const controlInFlight = !!batch && busy && active?.pending?.kind === 'control';
+  const view = controlInFlight ? null : active;
+  const focus = !!view && view.pending?.kind !== 'control';
+  const phase: Phase | null = !view ? null : view.pending ? 'pending' : held ? 'held' : view.revealedAt ? 'revealed' : 'recall';
+  const dueNow = queue?.summary?.due ?? lastDue;
+  const progressTotal = momentum + (dueNow ?? 0);
+  const progressPct = progressTotal > 0 ? Math.min(100, Math.round((momentum / progressTotal) * 100)) : 0;
+  const staleItems = queue ? queue.held.filter(item => item.stale && !item.missing) : [];
+  const tone = view ? verdictTone(view.check, checking) : 'manual';
+  const phaseLabel =
+    phase === 'recall' ? 'Front · recall' : phase === 'revealed' ? 'Back · verdict' : phase === 'pending' ? 'Receipt pending' : 'On hold';
+
+  const aiStrip = (
+    <section className="fc-ai-strip" aria-label="AI checking">
+      {aiStatus?.available ? (
+        <>
+          <label className="checkbox">
+            <input
+              type="checkbox"
+              checked={aiConsent}
+              disabled={checking}
+              onChange={event => {
+                const consent = event.target.checked;
+                try {
+                  sessionStorage.setItem(consentKey, String(consent));
+                  setAiConsent(consent);
+                } catch {
+                  setAiConsent(false);
+                  setError('Session consent could not be saved. Choose a rating yourself.');
+                }
+              }}
+            />
+            Use AI checking for this session
+          </label>
+          <p className="fc-ai-notice">{FLASHCARD_AI_PRIVACY_NOTICE}</p>
+        </>
+      ) : (
+        <p className="fc-ai-notice">
+          {aiStatus ? `${aiStatus.reason ?? 'AI checking is unavailable.'} Ratings are chosen manually.` : 'Checking AI availability…'}
+        </p>
+      )}
+    </section>
+  );
+
   return (
-    <>
+    <div className={`fc-workspace${focus ? ' is-focus' : ''}`}>
       <PageHeading
         eyebrow="SPACED RETRIEVAL FLASHCARDS"
         title="Recall, check, revisit."
         text="Type what you remember before revealing the answer. Ratings schedule when you see each card next—they build memory, not formal evidence or a pass prediction."
       />
 
-      {queue?.summary && (
-        <section className="deck-stats" aria-label="Deck status">
-          <div>
-            <strong>{queue.summary.due}</strong>
-            <span>due now</span>
-          </div>
-          <div>
-            <strong>{queue.summary.learning}</strong>
-            <span>in learning</span>
-          </div>
-          <div>
-            <strong>{queue.summary.review}</strong>
-            <span>long-term review</span>
-          </div>
-          <div>
-            <strong>{queue.summary.total}</strong>
-            <span>total cards</span>
-          </div>
-        </section>
-      )}
-
-      <section className="notice compact-notice" aria-label="AI checking">
-        {aiStatus?.available ? (
-          <>
-            <label className="checkbox">
-              <input
-                type="checkbox"
-                checked={aiConsent}
-                disabled={checking}
-                onChange={event => {
-                  const consent = event.target.checked;
-                  try {
-                    sessionStorage.setItem(consentKey, String(consent));
-                    setAiConsent(consent);
-                  } catch {
-                    setAiConsent(false);
-                    setError('Session consent could not be saved. Choose a rating yourself.');
-                  }
-                }}
-              />
-              Use AI checking for this session
-            </label>
-            <p className="small">{FLASHCARD_AI_PRIVACY_NOTICE}</p>
-          </>
-        ) : (
-          <p className="small">
-            {aiStatus ? `${aiStatus.reason ?? 'AI checking is unavailable.'} Ratings are chosen manually.` : 'Checking AI availability…'}
+      <section className="fc-hud" aria-label="Session progress">
+        <div className="fc-hud-main">
+          <p className="fc-hud-count">
+            <strong>{momentum}</strong> reviewed · <strong>{dueNow ?? '–'}</strong> due
           </p>
+          <div
+            className="fc-progress"
+            role="progressbar"
+            aria-label="Cards reviewed this session"
+            aria-valuemin={0}
+            aria-valuemax={Math.max(progressTotal, 1)}
+            aria-valuenow={momentum}
+          >
+            <span style={{ width: `${progressPct}%` }} />
+          </div>
+          {phase === 'recall' && view && (
+            <span className="fc-timer" aria-live="off">
+              Time: {(effectiveElapsedMs(view, tick) / 1000).toFixed(1)} s
+            </span>
+          )}
+        </div>
+        <div className="fc-hud-meta">
+          <span
+            className="fc-momentum"
+            title="Session momentum: cards reviewed in this browser session. Momentum only, not mastery, readiness, or an exam score."
+          >
+            Session momentum
+            <span className="fc-pips" aria-hidden="true">
+              {Array.from({ length: momentumPipCount }, (_, index) => (
+                <span key={index} className={index < Math.min(momentum, momentumPipCount) ? 'fc-pip is-on' : 'fc-pip'} />
+              ))}
+            </span>
+          </span>
+          <label className="fc-toggle">
+            <input
+              type="checkbox"
+              role="switch"
+              checked={autoAdvance}
+              onChange={event => toggleAutoAdvance(event.target.checked)}
+            />
+            Auto-advance
+          </label>
+        </div>
+        {!focus && queue?.summary && (
+          <ul className="fc-deck-pills" aria-label="Deck status">
+            <li>
+              <strong>{queue.summary.due}</strong> due now
+            </li>
+            <li>
+              <strong>{queue.summary.learning}</strong> in learning
+            </li>
+            <li>
+              <strong>{queue.summary.review}</strong> long-term review
+            </li>
+            <li>
+              <strong>{queue.summary.total}</strong> total cards
+            </li>
+          </ul>
         )}
       </section>
 
-      <p className="small muted space-top" role="status" aria-live="polite">
+      {!focus && aiStrip}
+
+      <p className="fc-status" role="status" aria-live="polite">
         {status}
       </p>
       {error && (
@@ -742,61 +1047,103 @@ export function Flashcards() {
           Save current work as a recovery copy
         </button>
       )}
-      {receipt && (
-        <section className="notice">
-          <strong>
-            {receipt.suspended ? 'Saved schedule (card suspended)' : 'Next due'}: {flashcardTime(receipt.schedule.due)}
-          </strong>
+      {batch && (
+        <section className="fc-batch fc-batch-live" aria-label="Keeping updated cards">
           <p className="small">
-            UTC schedule: <time dateTime={receipt.schedule.due}>{receipt.schedule.due}</time>
-            <br />
-            Receipt: {receipt.eventId}
+            <strong>
+              Keeping schedule: {batch.done} of {batch.total} saved
+            </strong>
           </p>
+          <div
+            className="fc-progress"
+            role="progressbar"
+            aria-label="Updated cards kept"
+            aria-valuemin={0}
+            aria-valuemax={batch.total}
+            aria-valuenow={batch.done}
+          >
+            <span style={{ width: `${Math.round((batch.done / Math.max(batch.total, 1)) * 100)}%` }} />
+          </div>
+          <button type="button" className="text-button" disabled={batch.stopping} onClick={stopBatch}>
+            {batch.stopping ? 'Stopping after this card…' : 'Stop after this card'}
+          </button>
+        </section>
+      )}
+      {batchSummary && !batch && !focus && (
+        <details className="tiny-details fc-batch-summary">
+          <summary>
+            Kept {batchSummary.kept} of {batchSummary.total} updated cards · per-card receipts
+          </summary>
+          <ul className="fc-receipt-list">
+            {batchSummary.receipts.map(id => (
+              <li key={id}>
+                <code>{id}</code>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      {receipt && (
+        <section className="fc-receipt" aria-label="Latest saved receipt" key={receipt.eventId}>
+          <span className="fc-receipt-icon" aria-hidden="true">
+            ✓
+          </span>
+          <div className="fc-receipt-body">
+            <strong>
+              {receipt.suspended ? 'Saved schedule (card suspended)' : 'Next due'}: {flashcardTime(receipt.schedule.due)}
+            </strong>
+            <p>
+              UTC schedule: <time dateTime={receipt.schedule.due}>{receipt.schedule.due}</time>
+              <br />
+              Receipt: {receipt.eventId}
+            </p>
+          </div>
         </section>
       )}
       {!queue && (
-        <button disabled={busy} type="button" onClick={() => void refresh().catch(cause => setQueueError(errorMessage(cause)))}>
+        <button
+          className="fc-reload"
+          disabled={busy}
+          type="button"
+          onClick={() => void refresh().catch(cause => setQueueError(errorMessage(cause)))}
+        >
           Reload due cards
         </button>
       )}
 
-      {active && (
-        <article className="panel flashcard-panel" aria-label="Current flashcard">
-          <div className="spread">
-            <p className="eyebrow">AUTHORED RECALL CARD · {active.card.id}</p>
-            {!active.revealedAt && !active.pending && !held && (
-              <span className="tiny muted" aria-live="off">
-                Time: {(effectiveElapsedMs(active, tick) / 1000).toFixed(1)} s
-              </span>
-            )}
-          </div>
-          <h2 tabIndex={-1} ref={frontHeading}>
-            {active.card.front}
+      {view && (
+        <article className="fc-card" data-phase={phase ?? undefined} aria-label="Current flashcard" key={view.id}>
+          <header className="fc-card-head">
+            <p className="eyebrow">AUTHORED RECALL CARD · {view.card.id}</p>
+            <span className="fc-phase-chip">{phaseLabel}</span>
+          </header>
+          <h2 id="flashcard-front" className="fc-prompt" tabIndex={-1} ref={frontHeading}>
+            {view.card.front}
           </h2>
 
-          {active.pending ? (
-            <section className="notice">
-              <h3>{active.heldReason ? 'Held submission' : 'Pending receipt'}</h3>
+          {view.pending ? (
+            <section className="fc-alert-card">
+              <h3>{view.heldReason ? 'Held submission' : 'Pending receipt'}</h3>
               <p>
-                {active.heldReason ??
+                {view.heldReason ??
                   'The exact submission is saved in this browser. A retry uses the original submission ID and cannot create a second accepted review.'}
               </p>
-              {active.pending.kind === 'review' && (
+              {view.pending.kind === 'review' && (
                 <>
-                  <p>Recall rating: {ratingNames[active.pending.request.rating - 1]}</p>
-                  <pre aria-label="Pending response">{active.response || '(Blank response)'}</pre>
+                  <p>Recall rating: {ratingNames[view.pending.request.rating - 1]}</p>
+                  <pre aria-label="Pending response">{view.response || '(Blank response)'}</pre>
                   <p>
-                    Hints: {active.hintCount} · Assistance: {active.assistance.join(', ') || 'None reported'}
+                    Hints: {view.hintCount} · Assistance: {view.assistance.join(', ') || 'None reported'}
                   </p>
                 </>
               )}
-              {active.pending.kind === 'control' && <p>Card control: {active.pending.request.action}</p>}
+              {view.pending.kind === 'control' && <p>Card control: {view.pending.request.action}</p>}
               <div className="button-row">
                 <button
                   type="button"
                   className="primary"
                   disabled={busy}
-                  onClick={() => active.pending && void send(active.pending)}
+                  onClick={() => view.pending && void send(view.pending)}
                 >
                   {busy ? 'Waiting for receipt…' : 'Retry original submission'}
                 </button>
@@ -806,15 +1153,15 @@ export function Flashcards() {
               </div>
             </section>
           ) : held ? (
-            <section className="notice">
+            <section className="fc-alert-card">
               <h3>Draft held for its original card version</h3>
               <p>
-                {active.heldReason ??
+                {view.heldReason ??
                   'The card content, schedule, or availability changed. This response has not been attached to the current card.'}
               </p>
-              <pre aria-label="Held response">{active.response || '(Blank response)'}</pre>
+              <pre aria-label="Held response">{view.response || '(Blank response)'}</pre>
               <p>
-                Hints: {active.hintCount} · Assistance: {active.assistance.join(', ') || 'None reported'}
+                Hints: {view.hintCount} · Assistance: {view.assistance.join(', ') || 'None reported'}
               </p>
               <button type="button" onClick={archive}>
                 Keep a recovery copy and close
@@ -822,212 +1169,144 @@ export function Flashcards() {
             </section>
           ) : (
             <>
-              <label htmlFor="flashcard-response">Your recall</label>
-              <textarea
-                id="flashcard-response"
-                maxLength={150000}
-                value={active.response}
-                readOnly={!!active.revealedAt}
-                disabled={!queue || busy}
-                onChange={event => {
-                  const nextResponse = event.target.value;
-                  change(draft => ({
-                    ...draft,
-                    response: nextResponse,
-                    firstKeystrokeAt:
-                      draft.firstKeystrokeAt ?? (nextResponse.length > 0 ? new Date().toISOString() : null),
-                  }));
-                }}
-                onKeyDown={event => {
-                  if ((event.ctrlKey || event.metaKey) && event.key === 'Enter' && !active.revealedAt && !busy && queue) {
-                    event.preventDefault();
-                    void checkAnswer();
-                  }
-                }}
-                onPaste={() =>
-                  change(draft => ({ ...draft, assistance: [...new Set([...draft.assistance, 'pasted_text'])] }))
-                }
-                rows={4}
-                placeholder="Type what you remember in your own words… (Ctrl+Enter to check)"
-                aria-describedby="flashcard-recall-help"
-              />
-              <p id="flashcard-recall-help" className="tiny muted">
-                Your wording is saved as written. Leave it blank if you prefer; checking freezes both your text and timer.
-                {active.assistance.includes('pasted_text') && ' Pasted text was noted; suggested rating will cap at Hard.'}
-              </p>
-              <label className="checkbox">
-                <input
-                  type="checkbox"
-                  checked={active.assistance.includes('consulted_materials')}
-                  disabled={active.assistance.includes('consulted_materials') || !!active.revealedAt || busy || !queue}
-                  onChange={() =>
-                    change(draft => ({
-                      ...draft,
-                      assistance: [...new Set([...draft.assistance, 'consulted_materials'])],
-                    }))
-                  }
-                />
-                I consulted materials or received help
-              </label>
-              <div className="button-row">
-                {!active.revealedAt && (
-                  <>
+              {!view.revealedAt && (
+                <div className="fc-recall">
+                  <label htmlFor="flashcard-response" className="fc-recall-label">
+                    Your recall
+                  </label>
+                  <textarea
+                    id="flashcard-response"
+                    ref={recallInput}
+                    maxLength={150000}
+                    value={view.response}
+                    disabled={!queue || busy}
+                    onChange={event => {
+                      const nextResponse = event.target.value;
+                      change(draft => ({
+                        ...draft,
+                        response: nextResponse,
+                        firstKeystrokeAt:
+                          draft.firstKeystrokeAt ?? (nextResponse.length > 0 ? new Date().toISOString() : null),
+                      }));
+                    }}
+                    onKeyDown={event => {
+                      if ((event.ctrlKey || event.metaKey) && event.key === 'Enter' && !view.revealedAt && !busy && queue) {
+                        event.preventDefault();
+                        void checkAnswer();
+                      }
+                    }}
+                    onPaste={() =>
+                      change(draft => ({ ...draft, assistance: [...new Set([...draft.assistance, 'pasted_text'])] }))
+                    }
+                    rows={4}
+                    placeholder="Type what you remember in your own words…"
+                    aria-describedby="flashcard-front flashcard-recall-help"
+                  />
+                  <p id="flashcard-recall-help" className="fc-help">
+                    Your wording is saved as written. Leave it blank if you prefer; checking freezes both your text and timer.
+                    {view.assistance.includes('pasted_text') && ' Pasted text was noted; suggested rating will cap at Hard.'}
+                  </p>
+                  <div className="fc-actions">
                     <button type="button" className="primary" disabled={busy || !queue} onClick={() => void checkAnswer()}>
                       Check answer
+                      <kbd className="fc-kbd" aria-hidden="true">
+                        Ctrl ↵
+                      </kbd>
                     </button>
                     <button type="button" disabled={busy || !queue} onClick={() => void checkAnswer(true)}>
                       I don't know
                     </button>
-                  </>
-                )}
-                <button
-                  type="button"
-                  disabled={active.hintCount >= 1000 || !!active.revealedAt || busy || !queue}
-                  onClick={() =>
-                    change(draft => ({
-                      ...draft,
-                      hintCount: Math.min(1000, draft.hintCount + 1),
-                      assistance: [...new Set([...draft.assistance, 'study_hint'])],
-                    }))
-                  }
-                >
-                  Use a recall hint
-                </button>
-              </div>
-              {active.hintCount > 0 && (
-                <aside className="notice">
-                  <strong>Hints used: {active.hintCount}</strong>
-                  <p>
-                    Name the core concept first, then add one clear limit or distinction (what it does <em>not</em> mean). Hint use stays attached to your response.
-                  </p>
-                </aside>
+                  </div>
+                </div>
               )}
-              {aiStatus?.available && (
-                <details
-                  open={previewOpen}
-                  onToggle={event => {
-                    const opened = event.currentTarget.open;
-                    if (isBlankRecall(active.response)) {
-                      event.currentTarget.open = false;
-                      setPreviewOpen(false);
-                    } else setPreviewOpen(opened);
-                  }}
-                >
-                  <summary
-                    aria-disabled={isBlankRecall(active.response)}
-                    onClick={event => {
-                      if (isBlankRecall(active.response)) event.preventDefault();
-                    }}
-                  >
-                    Show exactly what will be sent
-                  </summary>
-                  {previewOpen && !isBlankRecall(active.response) && (
-                    <>
-                      <p className="small">{FLASHCARD_AI_PRIVACY_NOTICE}</p>
-                      {preview?.key === previewKey(active) && preview.value ? (
-                        <>
-                          <h3>Card prompt</h3>
-                          <pre aria-label="Preview prompt">{preview.value.sentData.front}</pre>
-                          <h3>Target answer</h3>
-                          <pre aria-label="Preview target answer">
-                            {active.revealedAt
-                              ? preview.value.sentData.back
-                              : '[Target answer — held until you click Check answer]'}
-                          </pre>
-                          {!active.revealedAt && (
-                            <p className="tiny muted">
-                              The card&apos;s target answer will also be sent when you click Check answer.
-                            </p>
-                          )}
-                          <h3>Your recall</h3>
-                          <pre aria-label="Preview recall">{preview.value.sentData.response}</pre>
-                        </>
-                      ) : preview?.key === previewKey(active) && preview.error ? (
-                        <p role="alert" className="error">
-                          {preview.error}
-                        </p>
-                      ) : (
-                        <p role="status">Loading preview…</p>
-                      )}
-                    </>
-                  )}
-                </details>
-              )}
-              {active.revealedAt && (
-                <section className="feedback" aria-label="Revealed answer">
-                  <div className="spread">
+              {view.revealedAt && (
+                <section className="feedback fc-reveal" data-verdict={tone} aria-label="Revealed answer">
+                  <div className="fc-reveal-head">
                     <h3 tabIndex={-1} ref={answerHeading}>
                       Answer checked
                     </h3>
-                    <span className="small muted">You answered in {formatElapsed(effectiveElapsedMs(active))}</span>
+                    <span className="fc-elapsed">You answered in {formatElapsed(effectiveElapsedMs(view))}</span>
                   </div>
+                  {view.check && !('fallback' in view.check) && !checking && (
+                    <span className="fc-verdict-pill" data-tone={tone}>
+                      {verdict(view.check)}
+                    </span>
+                  )}
                   <div className="flashcard-compare">
-                    <div>
+                    <div className="fc-side">
                       <h4>Your recall</h4>
-                      <pre aria-label="Frozen recall">{isBlankRecall(active.response) ? '(Blank)' : active.response}</pre>
+                      <pre aria-label="Frozen recall">{isBlankRecall(view.response) ? '(Blank)' : view.response}</pre>
                     </div>
-                    <div>
+                    <div className="fc-side fc-side-target">
                       <h4>Target answer</h4>
-                      <p className="prose">{active.card.back}</p>
-                      <p className="tiny muted">Source: {active.card.source}</p>
+                      <p className="prose">{view.card.back}</p>
+                      <p className="tiny muted">Source: {view.card.source}</p>
                     </div>
                   </div>
                   {checking ? (
-                    <p role="status">Checking with DeepSeek…</p>
-                  ) : active.check && !('fallback' in active.check) ? (
+                    <p role="status" className="fc-checking">
+                      Checking with DeepSeek…
+                    </p>
+                  ) : view.check && !('fallback' in view.check) ? (
                     <>
-                      <p>
-                        <strong>{verdict(active.check)}</strong>
-                      </p>
-                      {active.check.explanation && <p>{active.check.explanation}</p>}
-                      {active.check.source === 'ai' && (
-                        <p className="small muted">
+                      {view.check.explanation && <p className="fc-explanation">{view.check.explanation}</p>}
+                      {view.check.source === 'ai' && (
+                        <p className="tiny muted">
                           Unofficial AI closeness check. It is not an MTEL score and does not count as evidence.
                         </p>
                       )}
-                      <p>
-                        <strong>Rating to save: {ratingNames[active.check.suggestedRating - 1]}</strong>
-                        <br />
-                        <span className="small">{ratingReason(active, active.check)}</span>
-                      </p>
-                      <div className="button-row">
-                        <button
-                          type="button"
-                          className="primary"
-                          disabled={busy || !queue}
-                          onClick={() => {
-                            if (active.check && !('fallback' in active.check)) grade(active.check.suggestedRating);
-                          }}
-                        >
-                          Continue
-                        </button>
-                        <button type="button" className="text-button" disabled={busy} onClick={() => setChangeRating(true)}>
-                          Change rating
-                        </button>
+                      <div className="fc-suggest" data-rating={ratingTones[view.check.suggestedRating - 1]}>
+                        <div className="fc-suggest-text">
+                          <strong>Rating to save: {ratingNames[view.check.suggestedRating - 1]}</strong>
+                          <span className="small">{ratingReason(view, view.check)}</span>
+                        </div>
+                        <div className="fc-suggest-actions">
+                          <button
+                            type="button"
+                            className="primary"
+                            disabled={busy || !queue}
+                            onClick={() => {
+                              if (view.check && !('fallback' in view.check)) grade(view.check.suggestedRating);
+                            }}
+                          >
+                            Continue
+                            <kbd className="fc-kbd" aria-hidden="true">
+                              ↵
+                            </kbd>
+                          </button>
+                          <button type="button" className="text-button" disabled={busy} onClick={() => setChangeRating(true)}>
+                            Change rating
+                          </button>
+                        </div>
                       </div>
                     </>
                   ) : (
                     <p
+                      className="fc-fallback"
                       role={
-                        active.check &&
-                        'fallback' in active.check &&
-                        active.check.reason !== 'AI checking is off; choose a rating.'
+                        view.check && 'fallback' in view.check && view.check.reason !== 'AI checking is off; choose a rating.'
                           ? 'alert'
                           : undefined
                       }
                     >
-                      {active.check && 'fallback' in active.check
-                        ? active.check.reason
-                        : 'Recovered answer; choose a rating yourself.'}
+                      {view.check && 'fallback' in view.check ? view.check.reason : 'Recovered answer; choose a rating yourself.'}
                     </p>
                   )}
-                  {!checking && (changeRating || !active.check || 'fallback' in active.check) && (
-                    <fieldset disabled={busy || !queue}>
+                  {!checking && (changeRating || !view.check || 'fallback' in view.check) && (
+                    <fieldset className="fc-ratings-group" disabled={busy || !queue}>
                       <legend>Choose a rating</legend>
-                      <div className="button-row flashcard-ratings">
+                      <div className="flashcard-ratings">
                         {ratingNames.map((name, index) => (
-                          <button type="button" key={name} onClick={() => grade((index + 1) as 1 | 2 | 3 | 4)}>
-                            {name}
+                          <button
+                            type="button"
+                            key={name}
+                            className={`fc-rate fc-rate-${ratingTones[index]}`}
+                            onClick={() => grade((index + 1) as 1 | 2 | 3 | 4)}
+                          >
+                            <kbd className="fc-kbd" aria-hidden="true">
+                              {index + 1}
+                            </kbd>
+                            <span>{name}</span>
                           </button>
                         ))}
                       </div>
@@ -1038,63 +1317,191 @@ export function Flashcards() {
                   )}
                 </section>
               )}
-              <div className="spread space-top">
-                <button type="button" className="text-button" disabled={busy} onClick={archive}>
+
+              <div className="fc-utility" role="group" aria-label="Card options">
+                <label className="checkbox">
+                  <input
+                    type="checkbox"
+                    checked={view.assistance.includes('consulted_materials')}
+                    disabled={view.assistance.includes('consulted_materials') || !!view.revealedAt || busy || !queue}
+                    onChange={() =>
+                      change(draft => ({
+                        ...draft,
+                        assistance: [...new Set([...draft.assistance, 'consulted_materials'])],
+                      }))
+                    }
+                  />
+                  I consulted materials or received help
+                </label>
+                {!view.revealedAt && (
+                  <button
+                    type="button"
+                    className="fc-quiet"
+                    disabled={view.hintCount >= 1000 || busy || !queue}
+                    onClick={() =>
+                      change(draft => ({
+                        ...draft,
+                        hintCount: Math.min(1000, draft.hintCount + 1),
+                        assistance: [...new Set([...draft.assistance, 'study_hint'])],
+                      }))
+                    }
+                  >
+                    Use a recall hint
+                  </button>
+                )}
+                <button type="button" className="fc-quiet" disabled={busy} onClick={archive}>
                   Keep a recovery copy and close
                 </button>
               </div>
-              <details className="tiny-details">
+              {view.hintCount > 0 && (
+                <aside className="fc-hint">
+                  <strong>Hints used: {view.hintCount}</strong>
+                  <p>
+                    Name the core concept first, then add one clear limit or distinction (what it does <em>not</em> mean). Hint use stays attached to your response.
+                  </p>
+                </aside>
+              )}
+              {aiStatus?.available && (
+                <details
+                  className="fc-disclosure"
+                  open={previewOpen}
+                  onToggle={event => {
+                    const opened = event.currentTarget.open;
+                    if (isBlankRecall(view.response)) {
+                      event.currentTarget.open = false;
+                      setPreviewOpen(false);
+                    } else setPreviewOpen(opened);
+                  }}
+                >
+                  <summary
+                    aria-disabled={isBlankRecall(view.response)}
+                    onClick={event => {
+                      if (isBlankRecall(view.response)) event.preventDefault();
+                    }}
+                  >
+                    Show exactly what will be sent
+                  </summary>
+                  {previewOpen && !isBlankRecall(view.response) && (
+                    <>
+                      <p className="small">{FLASHCARD_AI_PRIVACY_NOTICE}</p>
+                      {preview?.key === previewKey(view) && preview.value ? (
+                        <>
+                          <h3>Card prompt</h3>
+                          <pre aria-label="Preview prompt">{preview.value.sentData.front}</pre>
+                          <h3>Target answer</h3>
+                          <pre aria-label="Preview target answer">
+                            {view.revealedAt
+                              ? preview.value.sentData.back
+                              : '[Target answer — held until you click Check answer]'}
+                          </pre>
+                          {!view.revealedAt && (
+                            <p className="tiny muted">
+                              The card&apos;s target answer will also be sent when you click Check answer.
+                            </p>
+                          )}
+                          <h3>Your recall</h3>
+                          <pre aria-label="Preview recall">{preview.value.sentData.response}</pre>
+                        </>
+                      ) : preview?.key === previewKey(view) && preview.error ? (
+                        <p role="alert" className="error">
+                          {preview.error}
+                        </p>
+                      ) : (
+                        <p role="status">Loading preview…</p>
+                      )}
+                    </>
+                  )}
+                </details>
+              )}
+              <details className="tiny-details fc-disclosure">
                 <summary>Card technical details</summary>
                 <p className="tiny muted flashcard-fingerprint">
-                  Card version: {active.cardFingerprint} · schedule version {active.expectedVersion}
+                  Card version: {view.cardFingerprint} · schedule version {view.expectedVersion}
                 </p>
               </details>
+              <ShortcutLegend />
             </>
           )}
         </article>
       )}
 
-      {queue && !active && (
-        <section className="panel space-top">
-          <h2 tabIndex={-1} ref={queueHeading}>
-            {queue.queue.length ? 'Ready to review' : 'No cards due now'}
-          </h2>
-          <p>
-            {queue.queue.length} {queue.queue.length === 1 ? 'card' : 'cards'} in this due queue. Learning and relearning cards come first.
-          </p>
-          <div className="button-row">
-            {queue.queue.length > 0 && (
-              <button type="button" className="primary" disabled={!loaded || busy} onClick={() => begin(queue.queue[0]!)}>
-                Review next card
-              </button>
-            )}
-            <button
-              type="button"
-              className="text-button"
-              disabled={busy}
-              onClick={() => void refresh().catch(cause => setQueueError(errorMessage(cause)))}
-            >
-              Refresh due cards
-            </button>
+      {focus && aiStrip}
+
+      {queue && !view && (
+        <section className="panel fc-ready">
+          <div className="fc-ready-deck" aria-hidden="true">
+            <span />
+            <span />
+            <span>{queue.queue.length}</span>
           </div>
-          {queue.nextDue && (
-            <p className="small muted">
-              Next scheduled review: {flashcardTime(queue.nextDue)}
-              <br />
-              <time dateTime={queue.nextDue}>{queue.nextDue}</time> UTC
+          <div className="fc-ready-body">
+            <h2 tabIndex={-1} ref={queueHeading}>
+              {queue.queue.length ? 'Ready to review' : 'No cards due now'}
+            </h2>
+            <p>
+              {queue.queue.length} {queue.queue.length === 1 ? 'card' : 'cards'} in this due queue. Learning and relearning cards come first.
             </p>
-          )}
+            <div className="button-row">
+              {queue.queue.length > 0 && (
+                <button
+                  type="button"
+                  className="primary fc-start"
+                  disabled={!loaded || busy || !!batch}
+                  onClick={() => begin(queue.queue[0]!)}
+                >
+                  Review next card
+                  <kbd className="fc-kbd" aria-hidden="true">
+                    Space
+                  </kbd>
+                </button>
+              )}
+              <button
+                type="button"
+                className="text-button"
+                disabled={busy || !!batch}
+                onClick={() => void refresh().catch(cause => setQueueError(errorMessage(cause)))}
+              >
+                Refresh due cards
+              </button>
+            </div>
+            {queue.nextDue && (
+              <p className="small muted">
+                Next scheduled review: {flashcardTime(queue.nextDue)}
+                <br />
+                <time dateTime={queue.nextDue}>{queue.nextDue}</time> UTC
+              </p>
+            )}
+            {queue.queue.length > 0 && <ShortcutLegend start />}
+          </div>
         </section>
       )}
 
-      {queue && queue.held.length > 0 && (
-        <section className="space-top">
-          <h2>Cards needing attention</h2>
+      {queue && queue.held.length > 0 && !focus && (
+        <section className="fc-attention space-top" aria-labelledby="fc-attention-heading">
+          <div className="fc-attention-head">
+            <h2 id="fc-attention-heading">Cards needing attention</h2>
+            <span className="badge amber">{queue.held.length}</span>
+          </div>
           <p className="small muted">
             Changed content needs a deliberate choice. Keep retains the schedule; Reset starts fresh. Suspend pauses the card until you resume it. Prior history is always preserved.
           </p>
+          {staleItems.length >= 2 && !batch && (
+            <div className="fc-batch">
+              <button
+                type="button"
+                className="primary"
+                disabled={!!active || busy || !loaded}
+                onClick={() => void keepAllUpdated(staleItems)}
+              >
+                Keep schedule for all {staleItems.length} updated cards
+              </button>
+              <p className="tiny muted">
+                Sends the same Keep request once per card, in order. Each card gets its own receipt, and you can stop at any time.
+              </p>
+            </div>
+          )}
           {queue.held.map(item => (
-            <article className="panel" key={item.card.id}>
+            <article className="panel fc-held-card" key={item.card.id}>
               <h3>{item.card.front}</h3>
               <p>
                 {item.missing
@@ -1114,21 +1521,21 @@ export function Flashcards() {
                 <div className="button-row">
                   {item.stale && (
                     <>
-                      <button type="button" disabled={!!active || busy || !loaded} onClick={() => control(item, 'keep')}>
+                      <button type="button" disabled={!!active || busy || !loaded || !!batch} onClick={() => void control(item, 'keep')}>
                         Keep schedule and acknowledge content
                       </button>
-                      <button type="button" disabled={!!active || busy || !loaded} onClick={() => control(item, 'reset')}>
+                      <button type="button" disabled={!!active || busy || !loaded || !!batch} onClick={() => void control(item, 'reset')}>
                         Reset schedule and acknowledge content
                       </button>
                     </>
                   )}
                   {(!item.suspended || item.stale) && (
-                    <button type="button" disabled={!!active || busy || !loaded} onClick={() => control(item, 'suspend')}>
+                    <button type="button" disabled={!!active || busy || !loaded || !!batch} onClick={() => void control(item, 'suspend')}>
                       Suspend card
                     </button>
                   )}
                   {item.suspended && !item.stale && (
-                    <button type="button" disabled={!!active || busy || !loaded} onClick={() => control(item, 'resume')}>
+                    <button type="button" disabled={!!active || busy || !loaded || !!batch} onClick={() => void control(item, 'resume')}>
                       Resume card
                     </button>
                   )}
@@ -1139,7 +1546,7 @@ export function Flashcards() {
         </section>
       )}
 
-      {file.recovery.length > 0 && (
+      {file.recovery.length > 0 && !focus && (
         <section className="space-top">
           <h2>Browser recovery copies</h2>
           <p className="small">
@@ -1164,12 +1571,14 @@ export function Flashcards() {
         </section>
       )}
 
-      <details className="space-top">
-        <summary>How flashcard storage & backups work</summary>
-        <p className="small muted">
-          FSRS-6 schedules reviews locally. Unfinished drafts live in this browser—use one active flashcard tab at a time. Accepted review history lives in local SQLite. Anki TSV remains a one-way export (reviews are not synchronized), and legacy JSON export does not include native flashcard history; run <code>npm run db:backup</code> for a full backup.
-        </p>
-      </details>
-    </>
+      {!focus && (
+        <details className="space-top">
+          <summary>How flashcard storage &amp; backups work</summary>
+          <p className="small muted">
+            FSRS-6 schedules reviews locally. Unfinished drafts live in this browser—use one active flashcard tab at a time. Accepted review history lives in local SQLite. Anki TSV remains a one-way export (reviews are not synchronized), and legacy JSON export does not include native flashcard history; run <code>npm run db:backup</code> for a full backup.
+          </p>
+        </details>
+      )}
+    </div>
   );
 }

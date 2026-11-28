@@ -432,3 +432,109 @@ test('a revealed version-one draft without a check recovers into manual ratings 
   expect(service.previews).toEqual([]);
   expect(service.checks).toEqual([]);
 });
+
+test('keyboard loop auto-focuses recall and completes manual and suggested reviews without mouse clicks', async ({ page }) => {
+  await mockCardCheck(page, { closeness: 'close' });
+  await openDeck(page);
+  await expect(page.getByRole('heading', { name: 'Ready to review', exact: true })).toBeVisible();
+  const writes: NativeReviewInput[] = [];
+  page.on('request', request => {
+    if (request.url().endsWith('/native-flashcards/reviews')) writes.push(request.postDataJSON() as NativeReviewInput);
+  });
+  // Space starts next card and auto-focuses the recall textarea.
+  await page.keyboard.press('Space');
+  const recall = page.getByLabel('Your recall', { exact: true });
+  await expect(recall).toBeFocused();
+  await recall.fill('Manual keyboard recall.');
+  await page.keyboard.press('Control+Enter');
+  await expect(page.getByRole('heading', { name: 'Answer checked', exact: true })).toBeFocused();
+  await expect(page.getByRole('group', { name: 'Choose a rating', exact: true })).toBeVisible();
+  await page.waitForTimeout(400);
+  await page.keyboard.press('3');
+  await expect(page.getByText('Review saved. This schedules the card only; it creates no learning evidence.', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Ready to review', exact: true })).toBeVisible();
+  expect(writes).toHaveLength(1);
+  expect(writes[0].rating).toBe(3);
+
+  // With AI checking on, Enter accepts the suggested rating after reveal.
+  await page.getByRole('checkbox', { name: 'Use AI checking for this session', exact: true }).check();
+  await page.getByRole('heading', { name: 'Ready to review', exact: true }).focus();
+  await page.waitForTimeout(400);
+  await page.keyboard.press('Space');
+  await expect(recall).toBeFocused();
+  await recall.fill('Second card recalled with AI suggestion.');
+  await page.keyboard.press('Control+Enter');
+  await expect(page.getByText('Rating to save: Hard', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Answer checked', exact: true })).toBeFocused();
+  await page.waitForTimeout(400);
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Review saved. This schedules the card only; it creates no learning evidence.', { exact: true })).toBeVisible();
+  expect(writes).toHaveLength(2);
+  expect(writes[1].rating).toBe(2);
+});
+
+test('auto-advance toggle defaults off and smoothly opens the next due card while keeping the receipt visible', async ({ page }) => {
+  await openDeck(page);
+  const toggle = page.getByRole('switch', { name: 'Auto-advance', exact: true });
+  await expect(toggle).not.toBeChecked();
+  await toggle.check();
+  await page.getByRole('button', { name: 'Review next card', exact: true }).click();
+  const firstPrompt = await page.locator('#flashcard-front').textContent();
+  await page.getByLabel('Your recall', { exact: true }).fill('Auto-advance test recall.');
+  await page.getByRole('button', { name: 'Check answer', exact: true }).click();
+  await page.getByRole('button', { name: 'Good', exact: true }).click();
+  await expect(page.getByText(/^UTC schedule:/)).toBeVisible();
+  await expect(page.getByText(/Receipt:/)).toBeVisible();
+  await expect(page.getByLabel('Your recall', { exact: true })).toBeFocused({ timeout: 5000 });
+  expect(await page.locator('#flashcard-front').textContent()).not.toBe(firstPrompt);
+  await expect(page.getByText(/^UTC schedule:/)).toBeVisible();
+});
+
+test('batch keep schedule sequentially acknowledges updated cards with per-card receipts', async ({ page }) => {
+  const realQueue = await (await page.request.get('/api/native-flashcards')).json() as NativeQueueResponse;
+  const stalePair = realQueue.queue.slice(0, 2).map(item => ({
+    ...item,
+    stale: true,
+    acknowledgedFingerprint: '0'.repeat(64),
+  }));
+  const remaining = new Map(stalePair.map(item => [item.card.id, item]));
+  const controlCalls: Array<{ clientEventId: string; cardId: string; action: string; expectedVersion: number }> = [];
+
+  await page.route('**/api/native-flashcards', async route => {
+    if (route.request().method() !== 'GET') return route.continue();
+    const response = await route.fetch();
+    const json = await response.json() as NativeQueueResponse;
+    const held = Array.from(remaining.values());
+    await route.fulfill({ json: { ...json, held, summary: { ...json.summary, held: held.length } } });
+  });
+  await page.route('**/api/native-flashcards/controls', async route => {
+    const body = route.request().postDataJSON() as {
+      clientEventId: string; cardId: string; cardFingerprint: string; expectedVersion: number; action: string;
+    };
+    controlCalls.push(body);
+    const target = remaining.get(body.cardId)!;
+    remaining.delete(body.cardId);
+    await route.fulfill({
+      json: {
+        clientEventId: body.clientEventId,
+        eventId: `evt-batch-${controlCalls.length}`,
+        cardId: body.cardId,
+        version: body.expectedVersion + 1,
+        cardFingerprint: body.cardFingerprint,
+        schedule: target.schedule,
+        suspended: false,
+        serverNow: new Date().toISOString(),
+      },
+    });
+  });
+
+  await openDeck(page);
+  const batchButton = page.getByRole('button', { name: 'Keep schedule for all 2 updated cards', exact: true });
+  await expect(batchButton).toBeVisible();
+  await batchButton.click();
+  await expect(page.getByText('Kept the schedule for all 2 updated cards. Each card has its own receipt; prior history is preserved.', { exact: true })).toBeVisible();
+  expect(controlCalls).toHaveLength(2);
+  expect(controlCalls.map(call => call.action)).toEqual(['keep', 'keep']);
+  expect(new Set(controlCalls.map(call => call.clientEventId)).size).toBe(2);
+  await expect(page.getByText('Kept 2 of 2 updated cards · per-card receipts', { exact: true })).toBeVisible();
+});
