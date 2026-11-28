@@ -1,7 +1,7 @@
 import {describe,expect,it} from 'vitest';
 import {archiveFlashcardDraft,decodeFlashcardDraftFile,draftMatchesCard,FLASHCARD_DRAFT_KEY,FlashcardDraftStorage,freshFlashcardDraft,type FlashcardDraftFile} from '../apps/web/src/native-flashcard-draft';
 import {flashcardTime} from '../apps/web/src/flashcard-time';
-import type {NativeQueueItem} from '../packages/shared/src/native-fsrs';
+import type {NativeQueueItem,NativeReviewTelemetry} from '../packages/shared/src/native-fsrs';
 
 const t0='2026-11-09T00:00:00.000Z';
 const item:NativeQueueItem={card:{id:'synthetic.card',front:'Synthetic question',back:'Synthetic answer',source:'Synthetic source',tags:[]},cardFingerprint:'a'.repeat(64),acknowledgedFingerprint:'a'.repeat(64),version:1,suspended:false,stale:false,missing:false,schedule:{due:t0,stability:0,difficulty:0,elapsed_days:0,scheduled_days:0,learning_steps:0,reps:0,lapses:0,state:0}};
@@ -12,6 +12,30 @@ function pendingFile():FlashcardDraftFile {
   draft.hintCount=1;draft.assistance=['study_hint','pasted_text'];draft.revealedAt=t0;
   draft.pending={kind:'review',request:{clientEventId:'3d1318b0-ab5d-4928-8e92-3f3a467169a5',cardId:item.card.id,cardFingerprint:item.cardFingerprint,expectedVersion:1,response:draft.response,hintCount:1,assistance:[...draft.assistance],rating:3,revealed:true,revealedAt:t0,startedAt:t0,clientNow:t0}};
   return {schemaVersion:1,active:draft,recovery:[]};
+}
+const appealReason='The response names the same statutory rule.';
+function appealDraft(){
+  return {
+    originalCloseness:'close' as const,originalExplanation:'Name the missing concept.',originalSuggestedRating:2 as const,
+    turns:[
+      {role:'user' as const,content:"Why wasn't this marked correct?\nMy wording captures the rule."},
+      {role:'assistant' as const,content:'The rule is present; updating the grade.'},
+    ],
+    decision:'change' as const,finalCloseness:'correct' as const,finalSuggestedRating:3 as const,reason:appealReason,
+  };
+}
+function appealFile():FlashcardDraftFile {
+  const file=pendingFile();
+  file.active!.check={closeness:'close',source:'ai',explanation:'Name the missing concept.',suggestedRating:2,model:'deepseek-flash'};
+  file.active!.appeal=appealDraft();
+  if(file.active!.pending?.kind==='review'){
+    file.active!.pending.request.telemetry={
+      gradeSource:'ai',aiModel:'deepseek-flash',aiCloseness:'close',aiExplanation:'Name the missing concept.',
+      suggestedRating:2,ratingOverridden:true,appealed:true,appealOutcome:'changed',
+      appealReason,appealFinalCloseness:'correct',appealFinalRating:3,appealTurns:1,
+    };
+  }
+  return file;
 }
 
 describe('native flashcard unfinished work',()=>{
@@ -127,6 +151,59 @@ describe('native flashcard unfinished work',()=>{
     const roundTripped=decodeFlashcardDraftFile(JSON.stringify(file));
     expect(roundTripped).toEqual(file);
     expect(()=>decodeFlashcardDraftFile(JSON.stringify({...file,active:{...file.active,tabHiddenCount:-1}}))).toThrow('not been overwritten');
+  });
+  it('round-trips appeal chat, ruling and appeal telemetry without altering frozen review bytes',()=>{
+    const storage=memoryStorage(),file=appealFile(),rawPending=JSON.stringify(file.active!.pending);
+    new FlashcardDraftStorage(storage).write(file);
+    const reloaded=new FlashcardDraftStorage(storage).read();
+    expect(reloaded).toEqual(file);
+    expect(reloaded.active?.appeal).toEqual(file.active?.appeal);
+    expect(JSON.stringify(reloaded.active?.pending)).toBe(rawPending);
+  });
+  it('rejects malformed appeal state instead of silently accepting or replacing saved work',()=>{
+    const base=appealDraft();
+    const withoutReason=Object.fromEntries(Object.entries(base).filter(([key])=>key!=='reason'));
+    const invalid:unknown[]=[
+      null,{},
+      {...base,originalCloseness:'empty'},{...base,finalCloseness:'mastered'},
+      {...base,originalSuggestedRating:0},{...base,originalSuggestedRating:2.5},{...base,finalSuggestedRating:5},
+      {...base,decision:'accepted'},{...base,reason:''},{...base,reason:' '},{...base,reason:'a'.repeat(201)},
+      {...base,reason:'Line\nbreak'},{...base,reason:'Null\u0000'},
+      {...base,originalExplanation:''},{...base,originalExplanation:'a'.repeat(301)},{...base,originalExplanation:'Line\nbreak'},
+      {...base,turns:'nope'},{...base,turns:[{role:'system',content:'Synthetic'}]},
+      {...base,turns:[{role:'user',content:''}]},{...base,turns:[{role:'user',content:' '}]},
+      {...base,turns:[{role:'user',content:'a'.repeat(801)}]},{...base,turns:[{role:'user',content:'Null\u0000'}]},
+      {...base,turns:[{role:'user',content:'Synthetic',extra:true}]},
+      {...base,turns:Array.from({length:13},()=>({role:'user',content:'Synthetic'}))},
+      {...base,extra:true},withoutReason,
+    ];
+    for(const appeal of invalid){
+      const file=appealFile(),storage=memoryStorage();
+      const raw=JSON.stringify({...file,active:{...file.active,appeal}});
+      storage.setItem(FLASHCARD_DRAFT_KEY,raw);
+      expect(()=>new FlashcardDraftStorage(storage).read()).toThrow('not been overwritten');
+      expect(storage.getItem(FLASHCARD_DRAFT_KEY)).toBe(raw);
+    }
+  });
+  it('rejects appeal state before reveal and malformed appeal telemetry',()=>{
+    const file=appealFile();
+    expect(()=>decodeFlashcardDraftFile(JSON.stringify({...file,active:{...file.active,revealedAt:null,pending:null,check:undefined}}))).toThrow('not been overwritten');
+    const pending=file.active!.pending;
+    if(pending?.kind!=='review')throw new Error('Expected a frozen review draft');
+    const telemetry=pending.request.telemetry;
+    const invalid:unknown[]=[
+      {...telemetry,appealed:'yes'},{...telemetry,appealOutcome:'other'},
+      {...telemetry,appealReason:'a'.repeat(201)},{...telemetry,appealReason:5},
+      {...telemetry,appealFinalCloseness:'empty'},{...telemetry,appealFinalRating:5},
+      {...telemetry,appealTurns:21},{...telemetry,appealTurns:-1},{...telemetry,appealTurns:1.5},
+      {...telemetry,appeal:true},
+    ];
+    for(const next of invalid){
+      const broken=appealFile(),brokenPending=broken.active!.pending;
+      if(brokenPending?.kind!=='review')throw new Error('Expected a frozen review draft');
+      brokenPending.request.telemetry=next as NativeReviewTelemetry;
+      expect(()=>decodeFlashcardDraftFile(JSON.stringify(broken))).toThrow('not been overwritten');
+    }
   });
 });
 

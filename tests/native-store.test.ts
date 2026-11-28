@@ -440,4 +440,49 @@ describe('native immutable flashcard storage', () => {
     expect(reopened.history('card-a')[3].configHash).toBe(altConfig.hash);
     expect(readProjection(db, 'card-a')).toBe(canonicalJson(afterProjection));
   });
+
+  it('preserves appeal telemetry through review, rebuild, and reopen while legacy events replay cleanly', () => {
+    const { db, store, catalog, clock, advance } = setup(['card-a']);
+    const telemetry = {
+      gradeSource: 'ai' as const,
+      aiModel: 'deepseek-flash',
+      aiCloseness: 'close' as const,
+      aiExplanation: 'Name the missing concept.',
+      suggestedRating: 2 as const,
+      ratingOverridden: false,
+      appealed: true,
+      appealOutcome: 'changed' as const,
+      appealReason: 'The response names the same statutory rule.',
+      appealFinalCloseness: 'correct' as const,
+      appealFinalRating: 3 as const,
+      appealTurns: 2,
+    };
+    store.review(review(store.queue().queue[0], { rating: 3, telemetry }));
+    const event = store.history('card-a')[1];
+    expect(event.request).toMatchObject({ rating: 3, telemetry });
+    const projection = readProjection(db, 'card-a');
+    store.rebuild();
+    expect(readProjection(db, 'card-a')).toBe(projection);
+    expect(store.history('card-a')[1].request).toMatchObject({ rating: 3, telemetry });
+
+    // A legacy-shaped review without any appeal fields must still replay identically.
+    const later = '2026-11-09T00:10:00.000Z';
+    advance(later);
+    const second = store.queue().queue[0];
+    expect(second.version).toBe(2);
+    store.review(review(second, {
+      rating: 4,
+      startedAt: later,
+      revealedAt: later,
+      clientNow: later,
+      telemetry: { gradeSource: 'exact', suggestedRating: 4 },
+    }));
+    const legacyProjection = readProjection(db, 'card-a');
+    store.rebuild();
+    expect(readProjection(db, 'card-a')).toBe(legacyProjection);
+    expect(store.history('card-a')).toHaveLength(3);
+    expect(store.history('card-a')[2].request).toMatchObject({ rating: 4, telemetry: { gradeSource: 'exact', suggestedRating: 4 } });
+    const reopened = new NativeStore(db, catalog, clock);
+    expect(reopened.history('card-a')).toEqual(store.history('card-a'));
+  });
 });

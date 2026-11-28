@@ -86,6 +86,12 @@ export const NativeReviewTelemetrySchema = z.object({
   aiExplanation: z.string().max(300).nullable().optional(),
   suggestedRating: NativeRatingSchema.nullable().optional(),
   ratingOverridden: z.boolean().optional(),
+  appealed: z.boolean().optional(),
+  appealOutcome: z.enum(['upheld', 'changed']).nullable().optional(),
+  appealReason: z.string().max(200).nullable().optional(),
+  appealFinalCloseness: z.enum(['correct', 'close', 'incorrect']).nullable().optional(),
+  appealFinalRating: NativeRatingSchema.nullable().optional(),
+  appealTurns: z.number().int().min(0).max(20).optional(),
 }).strict();
 export type NativeReviewTelemetry = z.infer<typeof NativeReviewTelemetrySchema>;
 

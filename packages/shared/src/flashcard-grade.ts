@@ -5,6 +5,25 @@ export type RecallSpeed = 'fast' | 'typical' | 'slow';
 
 export const FLASHCARD_AI_PRIVACY_NOTICE = "Sends this card's prompt, its target answer and your typed recall to DeepSeek. DeepSeek (Hangzhou DeepSeek AI Co.) states that it processes and stores data in the People's Republic of China. Do not include names or student information.";
 
+export const FLASHCARD_APPEAL_PRIVACY_NOTICE = "Sends this card's prompt, its target answer, your typed recall, the original AI verdict and this appeal chat to DeepSeek. DeepSeek (Hangzhou DeepSeek AI Co.) states that it processes and stores data in the People's Republic of China. Do not include names or student information.";
+
+export const FLASHCARD_APPEAL_MAX_HISTORY_MESSAGES = 10;
+export const FLASHCARD_APPEAL_MAX_MESSAGE_CHARS = 800;
+export const FLASHCARD_APPEAL_MAX_REPLY_CHARS = 800;
+export const FLASHCARD_APPEAL_MAX_REASON_CHARS = 200;
+
+export type FlashcardAppealTurn = { role: 'user' | 'assistant'; content: string };
+export type FlashcardAppealDecision = 'uphold' | 'change';
+export type FlashcardAppealResult = {
+  reply: string;
+  decision: FlashcardAppealDecision;
+  closeness: Closeness;
+  reason: string;
+  model: string;
+  remainingFlashcardRequestsToday: number;
+  warning: string;
+};
+
 export function normalizeRecall(text: string): string {
   return text.normalize('NFC').trim().replace(/\s+/gu, ' ').toLocaleLowerCase('en-US').replace(/[.!?;:]+$/u, '');
 }

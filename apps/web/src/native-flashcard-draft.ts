@@ -1,5 +1,5 @@
 import type {NativeCardContent,NativeControlInput,NativeQueueItem,NativeReviewInput} from '../../../packages/shared/src/native-fsrs';
-import type {Closeness,RatingSource} from '../../../packages/shared/src/flashcard-grade';
+import type {Closeness,FlashcardAppealDecision,FlashcardAppealTurn,RatingSource} from '../../../packages/shared/src/flashcard-grade';
 
 export const FLASHCARD_DRAFT_KEY='sei.native-flashcards.draft.v1';
 export type PendingFlashcardWrite=
@@ -8,24 +8,53 @@ export type PendingFlashcardWrite=
 export type FlashcardCheck=
   |{closeness:Closeness|'empty';source:RatingSource;explanation:string|null;suggestedRating:1|2|3|4;model?:string|null}
   |{fallback:true;reason:string};
+export type FlashcardDraftAppeal={
+  originalCloseness:Closeness;
+  originalExplanation:string|null;
+  originalSuggestedRating:1|2|3|4;
+  turns:FlashcardAppealTurn[];
+  decision:FlashcardAppealDecision|null;
+  finalCloseness:Closeness;
+  finalSuggestedRating:1|2|3|4;
+  reason:string|null;
+};
 export type FlashcardDraft={
   id:string;card:NativeCardContent;cardFingerprint:string;expectedVersion:number;
   response:string;hintCount:number;assistance:string[];startedAt:string;
   revealedAt:string|null;pending:PendingFlashcardWrite|null;heldReason:string|null;
   firstKeystrokeAt?:string|null;activeVisibleMs?:number;tabHiddenCount?:number;lastVisibleAt?:string|null;
-  check?:FlashcardCheck;
+  check?:FlashcardCheck;appeal?:FlashcardDraftAppeal;
 };
 export type FlashcardRecovery={draft:FlashcardDraft;archivedAt:string;reason:string};
 export type FlashcardDraftFile={schemaVersion:1;active:FlashcardDraft|null;recovery:FlashcardRecovery[]};
 type StoragePort=Pick<Storage,'getItem'|'setItem'>;
 
 const checkKeys=new Set(['closeness','source','explanation','suggestedRating','model']);
+const appealKeys=new Set(['originalCloseness','originalExplanation','originalSuggestedRating','turns','decision','finalCloseness','finalSuggestedRating','reason']);
 const gradeSources=new Set(['ai','exact','blank','dont_know','manual_ai_off','manual_timeout','manual_error','manual_recovered']);
-const telemetryKeys=new Set(['firstKeystrokeAt','activeVisibleMs','tabHiddenCount','gradeSource','aiModel','aiCloseness','aiExplanation','suggestedRating','ratingOverridden']);
+const closenesses=new Set(['correct','close','incorrect']);
+const decisions=new Set(['uphold','change']);
+const telemetryKeys=new Set(['firstKeystrokeAt','activeVisibleMs','tabHiddenCount','gradeSource','aiModel','aiCloseness','aiExplanation','suggestedRating','ratingOverridden','appealed','appealOutcome','appealReason','appealFinalCloseness','appealFinalRating','appealTurns']);
 
 function record(value:unknown):value is Record<string,unknown>{return typeof value==='object'&&value!==null&&!Array.isArray(value);}
 function strings(value:unknown):value is string[]{return Array.isArray(value)&&value.every(item=>typeof item==='string');}
 function instant(value:unknown):value is string{return typeof value==='string'&&Number.isFinite(new Date(value).getTime());}
+function closeness(value:unknown):value is Closeness{return typeof value==='string'&&closenesses.has(value);}
+function rating(value:unknown):value is 1|2|3|4{return typeof value==='number'&&[1,2,3,4].includes(value);}
+function validAppealTurn(value:unknown):value is FlashcardAppealTurn {
+  if(!record(value)||Object.keys(value).length!==2||typeof value.role!=='string'||!['user','assistant'].includes(value.role)||typeof value.content!=='string')return false;
+  // Appeal turns are chat text: newlines are welcome, other control characters are not.
+  return value.content.trim().length>0&&value.content.length<=800&&!/\p{Cc}/u.test(value.content.replace(/\n/gu,''));
+}
+function validAppeal(value:unknown):value is FlashcardDraftAppeal {
+  if(!record(value)||Object.keys(value).length!==8||!Object.keys(value).every(k=>appealKeys.has(k)))return false;
+  if(!closeness(value.originalCloseness)||!closeness(value.finalCloseness)||!rating(value.originalSuggestedRating)||!rating(value.finalSuggestedRating))return false;
+  if(value.originalExplanation!==null&&(typeof value.originalExplanation!=='string'||value.originalExplanation.trim().length===0||value.originalExplanation.length>300||/\p{Cc}/u.test(value.originalExplanation)))return false;
+  // The AI's one-line ruling reason stays single-line and bounded.
+  if(value.reason!==null&&(typeof value.reason!=='string'||value.reason.trim().length===0||value.reason.length>200||/\p{Cc}/u.test(value.reason)))return false;
+  if(value.decision!==null&&(typeof value.decision!=='string'||!decisions.has(value.decision)))return false;
+  return Array.isArray(value.turns)&&value.turns.length<=12&&value.turns.every(validAppealTurn);
+}
 function validCheck(value:unknown):value is FlashcardCheck {
   if(!record(value))return false;
   if('fallback' in value)return Object.keys(value).length===2&&value.fallback===true&&typeof value.reason==='string'&&value.reason.trim().length>0;
@@ -45,6 +74,12 @@ function validTelemetry(value:unknown):boolean {
   if('aiExplanation' in value&&value.aiExplanation!==null&&(typeof value.aiExplanation!=='string'||value.aiExplanation.length>300))return false;
   if('suggestedRating' in value&&value.suggestedRating!==null&&(typeof value.suggestedRating!=='number'||![1,2,3,4].includes(value.suggestedRating)))return false;
   if('ratingOverridden' in value&&typeof value.ratingOverridden!=='boolean')return false;
+  if('appealed' in value&&typeof value.appealed!=='boolean')return false;
+  if('appealOutcome' in value&&value.appealOutcome!==null&&(typeof value.appealOutcome!=='string'||!['upheld','changed'].includes(value.appealOutcome)))return false;
+  if('appealReason' in value&&value.appealReason!==null&&(typeof value.appealReason!=='string'||value.appealReason.length>200))return false;
+  if('appealFinalCloseness' in value&&value.appealFinalCloseness!==null&&!closeness(value.appealFinalCloseness))return false;
+  if('appealFinalRating' in value&&value.appealFinalRating!==null&&!rating(value.appealFinalRating))return false;
+  if('appealTurns' in value&&(typeof value.appealTurns!=='number'||!Number.isInteger(value.appealTurns)||value.appealTurns<0||value.appealTurns>20))return false;
   return true;
 }
 function validDraft(value:unknown):value is FlashcardDraft {
@@ -55,6 +90,7 @@ function validDraft(value:unknown):value is FlashcardDraft {
   if('tabHiddenCount' in value&&(typeof value.tabHiddenCount!=='number'||!Number.isInteger(value.tabHiddenCount)||value.tabHiddenCount<0||value.tabHiddenCount>10_000))return false;
   if('lastVisibleAt' in value&&value.lastVisibleAt!==null&&!instant(value.lastVisibleAt))return false;
   if('check' in value&&(!validCheck(value.check)||value.revealedAt===null))return false;
+  if('appeal' in value&&(!validAppeal(value.appeal)||value.revealedAt===null))return false;
   if(value.pending!==null){
     if(!record(value.pending)||!['review','control'].includes(String(value.pending.kind))||!record(value.pending.request))return false;
     const pending=value.pending.request;
